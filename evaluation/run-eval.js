@@ -1,0 +1,841 @@
+// Bộ đo đánh giá T36–T38: chấm bóc tách CV, tách yêu cầu JD và đối chiếu so với nhãn đúng (evaluation/ground-truth.json).
+//
+// Chạy (từ thư mục gốc repo):
+//   node evaluation/run-eval.js                      chế độ rule, kết quả ở evaluation/results/rule/
+//   node evaluation/run-eval.js --mode=rule --out=evaluation/results/rule
+//   node evaluation/run-eval.js --mode=hybrid --allow-gemini --out=evaluation/results/hybrid   (T37, đọc cache trước)
+//   thêm --refresh-cache để bỏ qua cache và gọi Gemini lại (tốn hạn mức); --cache-only để chỉ đọc cache, trượt cache thì
+//   dừng chứ không gọi mạng
+//
+// Nguyên tắc:
+// - Gọi TRỰC TIẾP tầng parser và matcher của backend (text-extraction, hybrid.parser, requirement.extractor,
+//   requirement.classifier, normalizer, matcher.resolveEvidence, coverage). KHÔNG qua HTTP, KHÔNG qua tầng service ghi DB.
+//   Hồ sơ ứng viên và yêu cầu của tin dựng trong bộ nhớ đúng như cv.service.js: parseAndSave và
+//   job.requirement.service.js: parseJobDescription sẽ lưu.
+// - Chỉ ĐỌC bảng Skill (từ điển) của DB test (backend/.env.test). Đếm số dòng các bảng trước và sau khi chạy để
+//   chứng minh không ghi gì. DATABASE_URL không phải cv_matching_test thì dừng.
+// - Chế độ rule: không gọi Gemini (GEMINI_API_KEY bị đặt rỗng, mọi lệnh fetch bị chặn và đếm).
+//   Chế độ hybrid (T37) gọi Gemini nên phải thêm --allow-gemini; T36 không dùng.
+// - Không sửa nhãn. Cách so khớp với nhãn ghi ở README đầu từng phần bên dưới và trong results/<mode>/ket-qua.md.
+// - Chạy lại cho cùng kết quả (chế độ rule): raw.json và các file CSV không chứa thời gian chạy; thời gian ghi riêng ở
+//   run-info.json.
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const BACKEND = path.join(ROOT, 'backend');
+const DATASET = path.join(__dirname, 'dataset');
+const TEST_DB_NAME = 'cv_matching_test';
+const JD_MARKER = /^---\s*Dán phần dưới đây.*---\s*$/m;
+const STATUSES = ['SUPPORTED', 'UNCERTAIN', 'NOT_FOUND'];
+
+// ===== Tham số =====
+function parseArgs(argv) {
+  const args = { mode: 'rule', out: null, allowGemini: false, refreshCache: false, cacheOnly: false };
+  for (const arg of argv) {
+    if (arg.startsWith('--mode=')) args.mode = arg.slice(7).trim().toLowerCase();
+    else if (arg.startsWith('--out=')) args.out = arg.slice(6).trim();
+    else if (arg === '--allow-gemini') args.allowGemini = true;
+    else if (arg === '--refresh-cache') args.refreshCache = true;
+    else if (arg === '--cache-only') args.cacheOnly = true;
+    else throw new Error(`Tham số không hiểu: ${arg}`);
+  }
+  if (!['rule', 'hybrid'].includes(args.mode)) throw new Error('--mode chỉ nhận rule hoặc hybrid.');
+  args.out = path.resolve(ROOT, args.out || path.join('evaluation', 'results', args.mode));
+  return args;
+}
+
+const args = parseArgs(process.argv.slice(2));
+if (args.mode === 'hybrid' && !args.allowGemini) {
+  console.error('Chế độ hybrid gọi Gemini (tốn hạn mức). Thêm --allow-gemini nếu thật sự muốn chạy (T37).');
+  process.exit(1);
+}
+
+// ===== Môi trường: chỉ DB test =====
+// Nạp backend/.env.test trước khi require backend (env.js đọc biến lúc require). dotenv trong env.js chỉ bù biến còn
+// thiếu từ .env của thư mục đang đứng; chạy từ gốc repo thì không có file đó
+process.loadEnvFile(path.join(BACKEND, '.env.test'));
+const dbName = decodeURIComponent(new URL(process.env.DATABASE_URL).pathname.replace(/^\//, ''));
+if (dbName !== TEST_DB_NAME) {
+  console.error(`Từ chối chạy: DATABASE_URL trỏ tới "${dbName}", chỉ được chạy trên ${TEST_DB_NAME}.`);
+  process.exit(1);
+}
+process.env.NLP_MODE = args.mode;
+if (args.mode === 'rule') {
+  // Bảo đảm không gọi Gemini dù code nào đó lỡ gọi
+  process.env.GEMINI_API_KEY = '';
+}
+
+// ===== Lớp bọc fetch: chặn mạng (rule), cache lời gọi Gemini (hybrid, T37) =====
+// Chỉ bọc trong tiến trình bộ đo, KHÔNG đụng luồng chạy thật của hệ thống (nlp.parser / classifier vẫn gọi fetch như cũ).
+// - Rule: mọi lệnh fetch bị chặn và đếm.
+// - Hybrid: lời gọi tới Gemini đọc evaluation/cache/<khóa>.json trước; có thì trả phản hồi đã lưu, KHÔNG gọi mạng.
+//   Khóa = SHA-256 của (body gửi đi + tên model + phiên bản prompt). Body chứa nguyên system prompt, văn bản CV, schema
+//   và cấu hình sinh, nên đổi prompt / CV / model thì khóa đổi. Phiên bản prompt = 12 ký tự đầu SHA-256 của system prompt
+//   + generationConfig (ghi vào file cache để người đọc biết bản prompt nào).
+// - Không có cache (hoặc --refresh-cache): gọi mạng thật, tối đa MAX_NETWORK_CALLS lần cả lượt chạy; gặp 429 thì dừng
+//   ngay, không thử lại, không gọi thêm lần nào. Chỉ lưu cache phản hồi 200 và 400 (400 là lỗi cố định, vd model không
+//   nhận schema); 429 / 5xx / 401 / 403 không lưu.
+// - File cache: khóa, thời điểm gọi, model, phiên bản prompt, mã CV / JD, mã HTTP, thời gian gọi, phản hồi THÔ. Không lưu
+//   API key (key chỉ nằm ở header của request, không bao giờ ghi ra file hay in ra màn hình).
+const crypto = require('crypto');
+const CACHE_DIR = path.join(__dirname, 'cache');
+const MAX_NETWORK_CALLS = 12;
+const network = {
+  calls: 0,
+  blocked: 0,
+  cacheHits: 0,
+  cacheWrites: 0,
+  statuses: {},
+  durationsMs: [],
+  quotaHit: false,
+  capHit: false,
+  // Token do Gemini báo trong usageMetadata (cộng cả phản hồi đọc từ cache: là chi phí của lần gọi gốc)
+  tokens: { prompt: 0, output: 0, thoughts: 0, total: 0 },
+};
+function addUsage(text) {
+  try {
+    const usage = JSON.parse(text).usageMetadata || {};
+    network.tokens.prompt += usage.promptTokenCount || 0;
+    network.tokens.output += usage.candidatesTokenCount || 0;
+    network.tokens.thoughts += usage.thoughtsTokenCount || 0;
+    network.tokens.total += usage.totalTokenCount || 0;
+  } catch {
+    // phản hồi không phải JSON (lỗi): không có token
+  }
+}
+let currentSubject = null; // mã CV / JD đang xử lý, ghi vào file cache để lần ra được
+const realFetch = globalThis.fetch;
+const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
+
+globalThis.fetch = async (url, init = {}) => {
+  if (args.mode === 'rule') {
+    network.calls += 1;
+    network.blocked += 1;
+    throw new Error('run-eval: chế độ rule không được gọi mạng');
+  }
+  const href = String(url);
+  if (!/generativelanguage\.googleapis\.com/.test(href)) {
+    network.blocked += 1;
+    throw new Error(`run-eval: chỉ cho phép gọi Gemini, chặn ${new URL(href).host}`);
+  }
+  const body = typeof init.body === 'string' ? init.body : '';
+  const model = (href.match(/models\/([^:/?]+)/) || [])[1] || 'unknown';
+  let promptVersion = 'unknown';
+  try {
+    const parsedBody = JSON.parse(body);
+    promptVersion = sha256(JSON.stringify([parsedBody.systemInstruction || null, parsedBody.generationConfig || null])).slice(0, 12);
+  } catch {
+    promptVersion = 'unparsed';
+  }
+  const key = sha256(JSON.stringify({ body, model, promptVersion }));
+  const cacheFile = path.join(CACHE_DIR, `${key}.json`);
+
+  if (!args.refreshCache && fs.existsSync(cacheFile)) {
+    const cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
+    network.cacheHits += 1;
+    addUsage(cached.response);
+    return new Response(cached.response, { status: cached.httpStatus, headers: { 'content-type': 'application/json' } });
+  }
+
+  if (args.cacheOnly) {
+    // --cache-only: kiểm lần chạy lại chỉ đọc cache; trượt cache thì báo lỗi, KHÔNG gọi mạng
+    network.blocked += 1;
+    network.capHit = true;
+    throw new Error('run-eval: --cache-only mà không có cache cho lời gọi này');
+  }
+  if (network.quotaHit) {
+    throw new Error('run-eval: đã gặp 429, dừng, không gọi thêm');
+  }
+  if (network.calls >= MAX_NETWORK_CALLS) {
+    network.capHit = true;
+    throw new Error(`run-eval: đã gọi mạng ${MAX_NETWORK_CALLS} lần, dừng theo giới hạn của bộ đo`);
+  }
+  network.calls += 1;
+  const started = Date.now();
+  const res = await realFetch(url, init);
+  const text = await res.text();
+  const durationMs = Date.now() - started;
+  network.durationsMs.push(durationMs);
+  network.statuses[res.status] = (network.statuses[res.status] || 0) + 1;
+  console.log(`[run-eval] Gọi Gemini thật lần ${network.calls} (${currentSubject}): HTTP ${res.status}, ${durationMs} ms`);
+  addUsage(text);
+  if (res.status === 429) {
+    network.quotaHit = true;
+  } else if (res.status === 200 || res.status === 400) {
+    fs.mkdirSync(CACHE_DIR, { recursive: true });
+    fs.writeFileSync(
+      cacheFile,
+      `${JSON.stringify({ key, subject: currentSubject, calledAt: new Date().toISOString(), model, promptVersion, httpStatus: res.status, durationMs, response: text }, null, 2)}\n`,
+      'utf8',
+    );
+    network.cacheWrites += 1;
+  }
+  return new Response(text, { status: res.status, headers: { 'content-type': 'application/json' } });
+};
+
+const backend = (p) => require(path.join(BACKEND, 'src', p));
+const prisma = backend('config/prisma');
+const { extractText } = backend('modules/ai/text-extraction');
+const { parseCV } = backend('modules/ai/cv-parser/hybrid.parser');
+const { findObjective } = backend('modules/ai/cv-parser/rule.parser');
+const { extractRequirements } = backend('modules/ai/jd-parser/requirement.extractor');
+const { classifyBatch, REQUIREMENT_TYPES } = backend('modules/ai/jd-parser/requirement.classifier');
+const {
+  loadSkillIndex,
+  normalizeSkillName,
+  resolveSkillId,
+  expandSkillName,
+  lookupSkillId,
+  normalizeText,
+} = backend('modules/ai/normalization/normalizer');
+const { resolveEvidence, toStatus } = backend('modules/ai/matching/matcher');
+const { calculateCoverage } = backend('modules/ai/matching/coverage');
+
+// ===== Tiện ích =====
+const round = (value, digits = 4) => (value === null ? null : Math.round(value * 10 ** digits) / 10 ** digits);
+const ratio = (a, b) => (b === 0 ? null : a / b);
+function prf(tp, fp, fn) {
+  const precision = ratio(tp, tp + fp);
+  const recall = ratio(tp, tp + fn);
+  const f1 = precision === null || recall === null || precision + recall === 0 ? (tp === 0 ? 0 : null) : (2 * precision * recall) / (precision + recall);
+  return { precision: round(precision), recall: round(recall), f1: round(f1) };
+}
+const mean = (values) => {
+  const list = values.filter((v) => v !== null);
+  return list.length ? round(list.reduce((a, b) => a + b, 0) / list.length) : null;
+};
+const pct = (value) => (value === null ? '' : (value * 100).toFixed(1));
+
+function csvCell(value) {
+  if (value === null || value === undefined) return '';
+  const text = Array.isArray(value) ? value.join('; ') : String(value);
+  return /[",\n;]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+function writeCsv(file, header, rows) {
+  const lines = [header.map(csvCell).join(','), ...rows.map((row) => row.map(csvCell).join(','))];
+  // BOM để Excel đọc đúng tiếng Việt
+  fs.writeFileSync(file, `﻿${lines.join('\r\n')}\r\n`, 'utf8');
+}
+
+// Đếm số dòng các bảng (chỉ đọc) để chứng minh bộ đo không ghi DB
+const COUNTED_TABLES = ['user', 'candidateProfile', 'cV', 'candidateSkill', 'candidateExperience', 'candidateEducation', 'skill', 'job', 'jobRequirement', 'application', 'notification'];
+async function countTables() {
+  const result = {};
+  for (const table of COUNTED_TABLES) result[table] = await prisma[table].count();
+  return result;
+}
+
+// ===== Kiểm nhãn: tổng phải khớp, lệch thì dừng =====
+function validateGroundTruth(gt) {
+  const sum = (list, key) => list.reduce((acc, item) => acc + item[key], 0);
+  const actual = {
+    skills: gt.cvs.reduce((acc, cv) => acc + cv.skills.length, 0),
+    experiences: sum(gt.cvs, 'experienceCount'),
+    educations: sum(gt.cvs, 'educationCount'),
+    cvsWithObjective: gt.cvs.filter((cv) => cv.hasObjective).length,
+    labeledPairs: gt.pairs.length,
+    jdRequirements: gt.jds.reduce((acc, jd) => acc + jd.required.length + jd.preferred.length, 0),
+  };
+  const problems = Object.keys(gt.totals).filter((key) => actual[key] !== gt.totals[key]).map((key) => `${key}: nhãn ghi ${gt.totals[key]}, đếm được ${actual[key]}`);
+  for (const pair of gt.pairs) {
+    const jd = gt.jds.find((item) => item.id === pair.jd);
+    const [num, den] = pair.expectedCoverage.split('/').map(Number);
+    const supported = pair.requirements.filter((r) => r.expected === 'SUPPORTED').length;
+    if (pair.requirements.length !== den || den !== jd.required.length + jd.preferred.length || supported !== num) {
+      problems.push(`cặp JD ${pair.jd} x CV ${pair.cv}: ${pair.requirements.length} yêu cầu, ${supported} có bằng chứng, kỳ vọng ${pair.expectedCoverage}`);
+    }
+  }
+  if (problems.length) {
+    console.error(`DỪNG: số liệu nhãn lệch:\n- ${problems.join('\n- ')}`);
+    process.exit(1);
+  }
+  return actual;
+}
+
+// ===== B1: bóc kỹ năng =====
+// So theo DANH TÍNH Skill: nhãn tra ra Skill bằng lookupSkillId (name / alias), kỹ năng hệ thống dùng skillId đã lưu.
+// Cùng Skill -> đúng. Bên nào không tra ra Skill thì so tên đã chuẩn hóa (normalizeText, bỏ phần trong ngoặc).
+// Ghép MỘT-MỘT: một kỹ năng hệ thống chỉ khớp một nhãn (hai nhãn cùng một Skill thì nhãn thứ hai tính thiếu).
+function matchSkills(labels, systemSkills, skillIndex) {
+  const labelItems = labels.map((name) => ({ name, id: lookupSkillId(name, skillIndex), key: normalizeText(name) }));
+  const used = new Set();
+  const tp = [];
+  const fn = [];
+  for (const label of labelItems) {
+    const hit = systemSkills.findIndex(
+      (sys, i) => !used.has(i) && ((label.id && sys.skillId === label.id) || sys.key === label.key || sys.rawKey === label.key),
+    );
+    if (hit >= 0) {
+      used.add(hit);
+      tp.push({ label: label.name, system: systemSkills[hit].name });
+    } else {
+      fn.push(label.name);
+    }
+  }
+  const fp = systemSkills.filter((_, i) => !used.has(i)).map((sys) => sys.name);
+  return { tp, fp, fn, labelSkillNames: labelItems.map((l) => ({ label: l.name, skillId: l.id })) };
+}
+
+// ===== B4 / B5: ghép yêu cầu nhãn với yêu cầu hệ thống tách được =====
+// 1) Nhãn có số năm ghép với yêu cầu hệ thống có minYears bằng đúng số đó (câu "Tối thiểu N năm ...").
+// 2) Nhãn còn lại ghép theo Skill (lookupSkillId của tên nhãn = skillId hệ thống) hoặc tên đã chuẩn hóa trùng nhau,
+//    ưu tiên yêu cầu không kèm số năm. Một-một. Yêu cầu hệ thống không ghép được là "thừa".
+function alignRequirements(labelReqs, sysReqs, skillIndex) {
+  const used = new Set();
+  const links = labelReqs.map(() => -1);
+  labelReqs.forEach((label, li) => {
+    if (!label.years) return;
+    const hit = sysReqs.findIndex((sys, si) => !used.has(si) && sys.minYears === label.years);
+    if (hit >= 0) {
+      used.add(hit);
+      links[li] = hit;
+    }
+  });
+  labelReqs.forEach((label, li) => {
+    if (links[li] >= 0) return;
+    const id = lookupSkillId(label.name, skillIndex);
+    const key = normalizeText(label.name);
+    const same = (sys) => (id && sys.skillId === id) || normalizeText(sys.normalizedName) === key;
+    let hit = sysReqs.findIndex((sys, si) => !used.has(si) && !sys.minYears && same(sys));
+    if (hit < 0) hit = sysReqs.findIndex((sys, si) => !used.has(si) && same(sys));
+    if (hit >= 0) {
+      used.add(hit);
+      links[li] = hit;
+    }
+  });
+  // 3) Nhãn vẫn chưa ghép: tên hệ thống và tên nhãn (đã chuẩn hóa) chứa nhau, vd hệ thống gọt "Có chứng chỉ Kế toán
+  //    trưởng" thành "Kế toán trưởng" trong khi nhãn ghi "Chứng chỉ Kế toán trưởng". Chỉ xét yêu cầu chưa gắn Skill
+  //    khác với Skill của nhãn
+  labelReqs.forEach((label, li) => {
+    if (links[li] >= 0) return;
+    const id = lookupSkillId(label.name, skillIndex);
+    const key = normalizeText(label.name);
+    const hit = sysReqs.findIndex((sys, si) => {
+      if (used.has(si) || (sys.skillId && id && sys.skillId !== id)) return false;
+      const sysKey = normalizeText(sys.normalizedName);
+      return sysKey.length >= 3 && key.length >= 3 && (key.includes(sysKey) || sysKey.includes(key));
+    });
+    if (hit >= 0) {
+      used.add(hit);
+      links[li] = hit;
+    }
+  });
+  const extra = sysReqs.map((_, si) => si).filter((si) => !used.has(si));
+  return { links, extra };
+}
+
+// ===== C1, C2 (T37): chấm kinh nghiệm, học vấn theo bảng tham chiếu evaluation/reference-details.json =====
+// Bảng tham chiếu chép nguyên văn từ CV, CHƯA phải nhãn chính thức (nhãn chính thức chỉ có số lượng 18 / 10).
+// Ghép một-một: mục tham chiếu ghép với mục hệ thống trùng tên công ty (đã chuẩn hóa, cho phép chứa nhau), không có thì
+// trùng chức danh. Ngày so theo năm-tháng (UTC); tham chiếu chỉ có năm thì so năm; end null = đang làm.
+const reference = JSON.parse(fs.readFileSync(path.join(__dirname, 'reference-details.json'), 'utf8'));
+const sameText = (a, b) => Boolean(a) && Boolean(b) && normalizeText(a) === normalizeText(b);
+const looseText = (a, b) => {
+  if (!a || !b) return false;
+  const x = normalizeText(a);
+  const y = normalizeText(b);
+  return x === y || x.includes(y) || y.includes(x);
+};
+function ymOf(value) {
+  if (!value) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+function sameDate(refValue, sysValue) {
+  if (refValue === null) return sysValue === null;
+  const ym = ymOf(sysValue);
+  if (!ym) return false;
+  return refValue.length === 4 ? ym.startsWith(refValue) : ym === refValue;
+}
+function pairOneToOne(refs, items, primary, secondary) {
+  const used = new Set();
+  return refs.map((ref) => {
+    let hit = items.findIndex((item, i) => !used.has(i) && primary(ref, item));
+    if (hit < 0) hit = items.findIndex((item, i) => !used.has(i) && secondary(ref, item));
+    if (hit >= 0) used.add(hit);
+    return hit >= 0 ? items[hit] : null;
+  });
+}
+function gradeExperiences(refs, items) {
+  const matched = pairOneToOne(refs, items, (r, it) => looseText(r.company, it.companyName), (r, it) => looseText(r.position, it.position));
+  return refs.map((ref, i) => {
+    const sys = matched[i];
+    return {
+      ref,
+      system: sys ? { position: sys.position, companyName: sys.companyName, start: ymOf(sys.startDate), end: ymOf(sys.endDate), dateSource: sys.dateSource || null } : null,
+      found: Boolean(sys),
+      positionOk: Boolean(sys) && sameText(ref.position, sys.position),
+      companyOk: Boolean(sys) && sameText(ref.company, sys.companyName),
+      startOk: Boolean(sys) && sameDate(ref.start, sys.startDate),
+      endOk: Boolean(sys) && sameDate(ref.end, sys.endDate),
+      isCurrent: ref.end === null,
+    };
+  }).concat(
+    items.filter((it) => !matched.includes(it)).map((it) => ({ ref: null, system: { position: it.position, companyName: it.companyName, start: ymOf(it.startDate), end: ymOf(it.endDate) }, extra: true })),
+  );
+}
+function gradeEducations(refs, items) {
+  const matched = pairOneToOne(refs, items, (r, it) => looseText(r.school, it.school), (r, it) => looseText(r.major, it.major));
+  return refs.map((ref, i) => {
+    const sys = matched[i];
+    return {
+      ref,
+      system: sys ? { school: sys.school, major: sys.major, degree: sys.degree, start: ymOf(sys.startDate), end: ymOf(sys.endDate) } : null,
+      found: Boolean(sys),
+      schoolOk: Boolean(sys) && sameText(ref.school, sys.school),
+      majorOk: Boolean(sys) && sameText(ref.major, sys.major),
+    };
+  }).concat(items.filter((it) => !matched.includes(it)).map((it) => ({ ref: null, system: { school: it.school, major: it.major }, extra: true })));
+}
+
+// ===== Chạy =====
+(async () => {
+  const started = Date.now();
+  const gt = JSON.parse(fs.readFileSync(path.join(__dirname, 'ground-truth.json'), 'utf8'));
+  const gtTotals = validateGroundTruth(gt);
+  const countsBefore = await countTables();
+
+  const skillIndex = await loadSkillIndex();
+  const skillRows = await prisma.skill.findMany({ select: { id: true, name: true } });
+  const skillNameById = new Map(skillRows.map((row) => [row.id, row.name]));
+
+  // ----- CV: trích chữ + phân tích, dựng hồ sơ trong bộ nhớ như parseAndSave -----
+  const cvResults = [];
+  const profiles = new Map();
+  for (const cv of gt.cvs) {
+    const file = path.join(DATASET, 'cv', cv.file);
+    const fileType = path.extname(file).slice(1).toUpperCase();
+    const rawText = await extractText(file, fileType);
+    currentSubject = `CV ${cv.id}`;
+    const parsed = await parseCV(rawText, { mode: args.mode, skillIndex });
+
+    // Hybrid mà NLP lỗi: hệ thống thật trả 503 và KHÔNG lưu gì (cv.service.js: parseAndSave), nên hồ sơ coi như rỗng
+    const nlpFailed = args.mode === 'hybrid' && Boolean(parsed.errors && parsed.errors.nlp);
+    if (nlpFailed) {
+      console.error(`[run-eval] CV ${cv.id}: NLP lỗi (${parsed.errors.nlp}), hệ thống sẽ trả 503 và không lưu hồ sơ`);
+      parsed.skills = [];
+      parsed.experiences = [];
+      parsed.educations = [];
+      parsed.objective = null;
+    }
+
+    const skills = [];
+    for (const skill of parsed.skills) {
+      const { canonical } = normalizeSkillName(skill.rawName);
+      const skillId = skill.skillId !== null && skill.skillId !== undefined ? skill.skillId : await resolveSkillId(canonical, skillIndex);
+      skills.push({ rawName: skill.rawName, skillId, evidence: skill.evidence, source: skill.source, isConfirmed: false, canonical });
+    }
+    profiles.set(cv.id, { id: Number(cv.id), fullName: parsed.fullName, skills, experiences: parsed.experiences, educations: parsed.educations });
+    const experienceDetails = gradeExperiences(reference.experiences[cv.id] || [], parsed.experiences);
+    const educationDetails = gradeEducations(reference.educations[cv.id] || [], parsed.educations);
+
+    const systemSkills = skills.map((s) => {
+      const name = s.skillId ? skillNameById.get(s.skillId) : s.canonical;
+      return { name, rawName: s.rawName, skillId: s.skillId, evidence: s.evidence, key: normalizeText(name), rawKey: normalizeText(s.rawName) };
+    });
+    const match = matchSkills(cv.skills, systemSkills, skillIndex);
+    const objective = parsed.objective ? parsed.objective.trim() : '';
+    cvResults.push({
+      id: cv.id,
+      file: cv.file,
+      textLength: rawText.length,
+      skills: {
+        label: cv.skills,
+        system: systemSkills.map((s) => ({ name: s.name, rawName: s.rawName, skillId: s.skillId, evidence: s.evidence })),
+        tp: match.tp,
+        fp: match.fp,
+        fn: match.fn,
+        counts: { tp: match.tp.length, fp: match.fp.length, fn: match.fn.length },
+        ...prf(match.tp.length, match.fp.length, match.fn.length),
+        labelSkillNames: match.labelSkillNames.map((l) => ({ label: l.label, skill: l.skillId ? skillNameById.get(l.skillId) : null })),
+      },
+      experiences: { label: cv.experienceCount, system: parsed.experiences.length, details: experienceDetails },
+      educations: { label: cv.educationCount, system: parsed.educations.length, details: educationDetails },
+      nlpFailed,
+      objective: {
+        label: cv.hasObjective,
+        labelHeading: cv.objectiveHeading,
+        system: Boolean(objective),
+        correct: Boolean(objective) === cv.hasObjective,
+        ruleReason: findObjective(rawText).reason,
+        length: objective.length,
+        text: objective,
+      },
+      parserErrors: parsed.errors,
+    });
+
+    // Gặp 429 hoặc chạm giới hạn số lần gọi mạng: dừng ngay, lưu phần đã chạy, không gọi thêm
+    if (network.quotaHit || network.capHit) {
+      const done = cvResults.filter((item) => !item.nlpFailed).map((item) => item.id);
+      const reason = network.quotaHit ? 'Gemini trả 429 (hết hạn mức)' : `đã gọi mạng ${MAX_NETWORK_CALLS} lần (giới hạn của bộ đo)`;
+      fs.mkdirSync(args.out, { recursive: true });
+      fs.writeFileSync(
+        path.join(args.out, 'partial.json'),
+        `${JSON.stringify({ stoppedAt: `CV ${cv.id}`, reason, completedCvs: done, cvs: cvResults, network: { ...network, durationsMs: undefined } }, null, 2)}\n`,
+        'utf8',
+      );
+      console.error(`\nDỪNG ở CV ${cv.id}: ${reason}. CV phân tích xong: ${done.join(', ') || 'không có'}. Kết quả dở: ${path.relative(ROOT, path.join(args.out, 'partial.json'))}`);
+      console.error('Chạy tiếp hôm sau bằng đúng lệnh cũ: CV đã có cache sẽ đọc từ cache, chỉ CV còn thiếu mới gọi Gemini.');
+      await prisma.$disconnect();
+      process.exit(2);
+    }
+  }
+
+  // ----- JD: tách + phân loại + chuẩn hóa như parseJobDescription -----
+  const jdResults = [];
+  const jdRequirements = new Map();
+  for (const jd of gt.jds) {
+    const content = fs.readFileSync(path.join(DATASET, 'jd', jd.file), 'utf8');
+    const marker = content.match(JD_MARKER);
+    const description = (marker ? content.slice(marker.index + marker[0].length) : content).trim();
+    const extracted = extractRequirements(description, { skillIndex });
+    currentSubject = `JD ${jd.id}`;
+    const { types, unresolvedCount } = await classifyBatch(extracted);
+    const sysReqs = [];
+    extracted.forEach((item, i) => {
+      for (const expanded of expandSkillName(item.candidateName, skillIndex)) {
+        const normalizedName = expanded.canonical.slice(0, 255);
+        if (!normalizedName) continue;
+        sysReqs.push({
+          id: sysReqs.length + 1,
+          rawText: item.rawText,
+          normalizedName,
+          skillId: expanded.skillId,
+          skillName: expanded.skillId ? skillNameById.get(expanded.skillId) : null,
+          type: REQUIREMENT_TYPES.includes(types[i]) ? types[i] : 'OPTIONAL',
+          minYears: item.minYears,
+        });
+      }
+    });
+    jdRequirements.set(jd.id, sysReqs);
+
+    const labelReqs = [...jd.required.map((r) => ({ ...r, type: 'REQUIRED' })), ...jd.preferred.map((r) => ({ ...r, type: 'PREFERRED' }))];
+    const { links, extra } = alignRequirements(labelReqs, sysReqs, skillIndex);
+    const aligned = labelReqs.map((label, li) => {
+      const sys = links[li] >= 0 ? sysReqs[links[li]] : null;
+      return {
+        label: label.name,
+        labelType: label.type,
+        labelYears: label.years || null,
+        system: sys ? sys.normalizedName : null,
+        systemType: sys ? sys.type : null,
+        systemYears: sys ? sys.minYears : null,
+        systemSkill: sys ? sys.skillName : null,
+        typeCorrect: sys ? sys.type === label.type : false,
+        yearsCorrect: sys ? (sys.minYears || null) === (label.years || null) : false,
+      };
+    });
+    const matched = aligned.filter((a) => a.system !== null);
+    const checks = {};
+    if (jd.id === '01') {
+      const fromLine = sysReqs.filter((r) => /HTML, CSS, JavaScript/.test(r.rawText));
+      checks.htmlCssJs = { names: fromLine.map((r) => r.normalizedName), pass: fromLine.length === 3 && ['HTML', 'CSS', 'JavaScript'].every((n) => fromLine.some((r) => r.normalizedName === n)) };
+    }
+    if (jd.id === '04') {
+      const cicd = sysReqs.filter((r) => /ci\/cd/i.test(r.rawText) || /^(CI|CD|CI\/CD)$/i.test(r.normalizedName));
+      checks.cicd = { names: cicd.map((r) => r.normalizedName), pass: sysReqs.filter((r) => r.normalizedName === 'CI/CD').length === 1 && !sysReqs.some((r) => /^(CI|CD)$/i.test(r.normalizedName)) };
+    }
+    jdResults.push({
+      id: jd.id,
+      file: jd.file,
+      label: { total: labelReqs.length, required: jd.required.length, preferred: jd.preferred.length },
+      system: {
+        total: sysReqs.length,
+        required: sysReqs.filter((r) => r.type === 'REQUIRED').length,
+        preferred: sysReqs.filter((r) => r.type === 'PREFERRED').length,
+        optional: sysReqs.filter((r) => r.type === 'OPTIONAL').length,
+        withSkill: sysReqs.filter((r) => r.skillId).length,
+        unresolvedCount,
+      },
+      matched: matched.length,
+      missing: aligned.filter((a) => a.system === null).map((a) => a.label),
+      extra: extra.map((si) => ({ name: sysReqs[si].normalizedName, type: sysReqs[si].type, rawText: sysReqs[si].rawText })),
+      typeCorrect: matched.filter((a) => a.typeCorrect).length,
+      yearsCorrect: aligned.filter((a) => a.labelYears && a.yearsCorrect).length,
+      yearsLabeled: aligned.filter((a) => a.labelYears).length,
+      aligned,
+      requirements: sysReqs,
+      checks,
+    });
+  }
+
+  // ----- Đối chiếu một cặp: chạy resolveEvidence của matcher cho mọi yêu cầu hệ thống tách được -----
+  function runPair(jdId, cvId) {
+    const reqs = jdRequirements.get(jdId);
+    const profile = profiles.get(cvId);
+    const matrix = reqs.map((req) => {
+      const { matchType, evidence } = resolveEvidence(req, profile, skillIndex);
+      return { requirement: req, type: req.type, status: toStatus(matchType), evidence };
+    });
+    return { matrix, ...calculateCoverage(matrix) };
+  }
+
+  // ----- B5: 10 cặp có nhãn -----
+  const confusion = {};
+  for (const e of STATUSES) {
+    confusion[e] = {};
+    for (const s of [...STATUSES, 'MISSING']) confusion[e][s] = 0;
+  }
+  const pairResults = [];
+  for (const pair of gt.pairs) {
+    const result = runPair(pair.jd, pair.cv);
+    const sysReqs = jdRequirements.get(pair.jd);
+    const { links } = alignRequirements(pair.requirements, sysReqs, skillIndex);
+    const rows = pair.requirements.map((label, li) => {
+      const cell = links[li] >= 0 ? result.matrix[links[li]] : null;
+      const status = cell ? cell.status : 'MISSING';
+      confusion[label.expected][status] += 1;
+      return {
+        label: label.name,
+        labelText: label.labelText,
+        years: label.years || null,
+        expected: label.expected,
+        system: status,
+        correct: status === label.expected,
+        systemRequirement: cell ? cell.requirement.normalizedName : null,
+        systemRawText: cell ? cell.requirement.rawText : null,
+        evidence: cell && cell.evidence ? cell.evidence.text || null : null,
+        evidenceSource: cell && cell.evidence ? cell.evidence.source || null : null,
+        note: label.note || null,
+      };
+    });
+    const [num, den] = pair.expectedCoverage.split('/').map(Number);
+    const labeledSupported = rows.filter((r) => r.system === 'SUPPORTED').length;
+    pairResults.push({
+      jd: pair.jd,
+      cv: pair.cv,
+      expected: { supported: num, total: den, percent: round((num / den) * 100, 1) },
+      system: { supported: result.supported, uncertain: result.uncertain, notFound: result.notFound, total: result.total, coverage: result.coverage },
+      onLabeled: { supported: labeledSupported, total: den, percent: round((labeledSupported / den) * 100, 1) },
+      correct: rows.filter((r) => r.correct).length,
+      rows,
+      extraRequirements: result.matrix.filter((_, i) => !links.includes(i)).map((cell) => ({ name: cell.requirement.normalizedName, status: cell.status })),
+    });
+  }
+
+  // ----- B6: ma trận 8 JD x 10 CV -----
+  const matrix = {};
+  for (const jd of gt.jds) {
+    matrix[jd.id] = {};
+    for (const cv of gt.cvs) {
+      const r = runPair(jd.id, cv.id);
+      matrix[jd.id][cv.id] = { supported: r.supported, uncertain: r.uncertain, total: r.total, coverage: r.coverage };
+    }
+  }
+  const diagonal = gt.jds.map((jd) => {
+    const own = gt.expectedMatrix.matchingCv[jd.id];
+    const row = matrix[jd.id];
+    const others = Object.entries(row).filter(([cvId]) => cvId !== own).map(([, cell]) => cell.coverage);
+    return {
+      jd: jd.id,
+      cv: own,
+      coverage: row[own].coverage,
+      maxOther: Math.max(...others),
+      meanOther: round(others.reduce((a, b) => a + b, 0) / others.length, 1),
+      isStrictMax: others.every((value) => row[own].coverage > value),
+    };
+  });
+
+  // ----- Tổng hợp -----
+  const sumOf = (key) => cvResults.reduce((acc, cv) => acc + cv.skills.counts[key], 0);
+  const micro = { tp: sumOf('tp'), fp: sumOf('fp'), fn: sumOf('fn') };
+  const totalLabeledReqs = pairResults.reduce((acc, p) => acc + p.rows.length, 0);
+  const correctReqs = pairResults.reduce((acc, p) => acc + p.correct, 0);
+  const matchedJdReqs = jdResults.reduce((acc, jd) => acc + jd.matched, 0);
+  const summary = {
+    mode: args.mode,
+    skills: {
+      micro: { ...micro, ...prf(micro.tp, micro.fp, micro.fn) },
+      macro: {
+        precision: mean(cvResults.map((cv) => cv.skills.precision)),
+        recall: mean(cvResults.map((cv) => cv.skills.recall)),
+        f1: mean(cvResults.map((cv) => cv.skills.f1)),
+      },
+      systemTotal: micro.tp + micro.fp,
+      labelTotal: gtTotals.skills,
+    },
+    experiences: (() => {
+      const rows = cvResults.flatMap((cv) => cv.experiences.details.filter((d) => !d.extra));
+      const count = (key) => rows.filter((d) => d[key]).length;
+      return {
+        label: gtTotals.experiences,
+        system: cvResults.reduce((acc, cv) => acc + cv.experiences.system, 0),
+        found: count('found'),
+        positionOk: count('positionOk'),
+        companyOk: count('companyOk'),
+        startOk: count('startOk'),
+        endOk: count('endOk'),
+        allFieldsOk: rows.filter((d) => d.positionOk && d.companyOk && d.startOk && d.endOk).length,
+        currentTotal: rows.filter((d) => d.isCurrent).length,
+        currentOk: rows.filter((d) => d.isCurrent && d.endOk).length,
+        extra: cvResults.reduce((acc, cv) => acc + cv.experiences.details.filter((d) => d.extra).length, 0),
+      };
+    })(),
+    educations: (() => {
+      const rows = cvResults.flatMap((cv) => cv.educations.details.filter((d) => !d.extra));
+      return {
+        label: gtTotals.educations,
+        system: cvResults.reduce((acc, cv) => acc + cv.educations.system, 0),
+        found: rows.filter((d) => d.found).length,
+        schoolOk: rows.filter((d) => d.schoolOk).length,
+        majorOk: rows.filter((d) => d.majorOk).length,
+        extra: cvResults.reduce((acc, cv) => acc + cv.educations.details.filter((d) => d.extra).length, 0),
+      };
+    })(),
+    nlpFailedCvs: cvResults.filter((cv) => cv.nlpFailed).map((cv) => cv.id),
+    objective: {
+      correct: cvResults.filter((cv) => cv.objective.correct).length,
+      total: cvResults.length,
+      found: cvResults.filter((cv) => cv.objective.system).length,
+      labelHas: gtTotals.cvsWithObjective,
+    },
+    jd: {
+      labelTotal: gtTotals.jdRequirements,
+      systemTotal: jdResults.reduce((acc, jd) => acc + jd.system.total, 0),
+      matched: matchedJdReqs,
+      missing: jdResults.reduce((acc, jd) => acc + jd.missing.length, 0),
+      extra: jdResults.reduce((acc, jd) => acc + jd.extra.length, 0),
+      typeCorrect: jdResults.reduce((acc, jd) => acc + jd.typeCorrect, 0),
+      typeAccuracyOnMatched: round(ratio(jdResults.reduce((acc, jd) => acc + jd.typeCorrect, 0), matchedJdReqs)),
+      withSkill: jdResults.reduce((acc, jd) => acc + jd.system.withSkill, 0),
+      unresolved: jdResults.reduce((acc, jd) => acc + jd.system.unresolvedCount, 0),
+      yearsCorrect: jdResults.reduce((acc, jd) => acc + jd.yearsCorrect, 0),
+      checks: Object.assign({}, ...jdResults.map((jd) => jd.checks)),
+    },
+    pairs: {
+      correct: correctReqs,
+      total: totalLabeledReqs,
+      accuracy: round(ratio(correctReqs, totalLabeledReqs)),
+      confusion,
+      coverageExactMatches: pairResults.filter((p) => p.onLabeled.supported === p.expected.supported).length,
+      // C4 (T37): yêu cầu có số năm. React tối thiểu 1 năm (JD 01 x CV 01) nhãn Chưa chắc chắn, kiểm riêng
+      years: (() => {
+        const rows = pairResults.flatMap((p) => p.rows.map((r) => ({ ...r, jd: p.jd, cv: p.cv }))).filter((r) => r.years);
+        const supportedRows = rows.filter((r) => r.expected === 'SUPPORTED');
+        const react = rows.find((r) => r.jd === '01' && r.cv === '01');
+        return {
+          labeledSupported: supportedRows.length,
+          correctOnSupported: supportedRows.filter((r) => r.correct).length,
+          react0101: react ? { expected: react.expected, system: react.system, evidence: react.evidence } : null,
+          all: rows.map((r) => ({ jd: r.jd, cv: r.cv, label: r.label, years: r.years, expected: r.expected, system: r.system, evidence: r.evidence })),
+        };
+      })(),
+    },
+    matrix: {
+      diagonalStrictMaxRows: diagonal.filter((d) => d.isStrictMax).length,
+      meanDiagonal: round(diagonal.reduce((a, d) => a + d.coverage, 0) / diagonal.length, 1),
+      meanOffDiagonal: round(diagonal.reduce((a, d) => a + d.meanOther, 0) / diagonal.length, 1),
+    },
+  };
+
+  // ----- Ghi file -----
+  fs.mkdirSync(args.out, { recursive: true });
+  writeCsv(
+    path.join(args.out, 'skills.csv'),
+    ['CV', 'File', 'Nhãn', 'Hệ thống', 'TP', 'FP', 'FN', 'Precision', 'Recall', 'F1', 'Thừa (FP)', 'Thiếu (FN)', 'Kinh nghiệm nhãn', 'Kinh nghiệm hệ thống', 'Học vấn nhãn', 'Học vấn hệ thống', 'Mục tiêu nhãn', 'Mục tiêu hệ thống', 'Mục tiêu đúng'],
+    cvResults.map((cv) => [
+      cv.id, cv.file, cv.skills.label.length, cv.skills.system.length, cv.skills.counts.tp, cv.skills.counts.fp, cv.skills.counts.fn,
+      cv.skills.precision, cv.skills.recall, cv.skills.f1, cv.skills.fp, cv.skills.fn,
+      cv.experiences.label, cv.experiences.system, cv.educations.label, cv.educations.system,
+      cv.objective.label ? 'Có' : 'Không', cv.objective.system ? 'Có' : 'Không', cv.objective.correct ? 'Đúng' : 'Sai',
+    ]),
+  );
+  writeCsv(
+    path.join(args.out, 'requirements.csv'),
+    ['JD', 'File', 'Nhãn tổng', 'Nhãn bắt buộc', 'Nhãn ưu tiên', 'Hệ thống tổng', 'Hệ thống bắt buộc', 'Hệ thống ưu tiên', 'Hệ thống không bắt buộc', 'Ghép được với nhãn', 'Thiếu so với nhãn', 'Thừa so với nhãn', 'Phân loại đúng (trên số ghép được)', 'Gắn được Skill', 'Rule không phân loại được', 'Số năm đúng', 'Yêu cầu thiếu', 'Yêu cầu thừa'],
+    jdResults.map((jd) => [
+      jd.id, jd.file, jd.label.total, jd.label.required, jd.label.preferred, jd.system.total, jd.system.required, jd.system.preferred, jd.system.optional,
+      jd.matched, jd.missing.length, jd.extra.length, `${jd.typeCorrect}/${jd.matched}`, `${jd.system.withSkill}/${jd.system.total}`, jd.system.unresolvedCount,
+      `${jd.yearsCorrect}/${jd.yearsLabeled}`, jd.missing, jd.extra.map((e) => e.name),
+    ]),
+  );
+  writeCsv(
+    path.join(args.out, 'pairs.csv'),
+    ['JD', 'CV', 'Yêu cầu (nhãn)', 'Dòng trong bảng nhãn', 'Số năm', 'Nhãn đúng', 'Hệ thống trả về', 'Khớp', 'Yêu cầu hệ thống ghép được', 'Câu gốc trong JD', 'Nguồn bằng chứng', 'Bằng chứng', 'Ghi chú của nhãn'],
+    pairResults.flatMap((p) =>
+      p.rows.map((r) => [p.jd, p.cv, r.label, r.labelText, r.years, r.expected, r.system, r.correct ? 'Đúng' : 'Sai', r.systemRequirement, r.systemRawText, r.evidenceSource, r.evidence, r.note]),
+    ),
+  );
+  writeCsv(
+    path.join(args.out, 'matrix.csv'),
+    ['JD \\ CV', ...gt.cvs.map((cv) => `CV ${cv.id}`)],
+    gt.jds.map((jd) => [`JD ${jd.id}`, ...gt.cvs.map((cv) => {
+      const c = matrix[jd.id][cv.id];
+      return `${c.supported}/${c.total} (${c.coverage}%)`;
+    })]),
+  );
+  const yn = (value) => (value ? 'Đúng' : 'Sai');
+  writeCsv(
+    path.join(args.out, 'experiences.csv'),
+    ['CV', 'Chức danh (tham chiếu)', 'Công ty (tham chiếu)', 'Ngày trong CV', 'Bắt đầu (tham chiếu)', 'Kết thúc (tham chiếu)', 'Hệ thống: chức danh', 'Hệ thống: công ty', 'Hệ thống: bắt đầu', 'Hệ thống: kết thúc', 'Nguồn ngày', 'Bóc được', 'Chức danh', 'Công ty', 'Bắt đầu', 'Kết thúc', 'Ghi chú'],
+    cvResults.flatMap((cv) =>
+      cv.experiences.details.map((d) =>
+        d.extra
+          ? [cv.id, '', '', '', '', '', d.system.position, d.system.companyName, d.system.start, d.system.end, '', '', '', '', '', '', 'Mục thừa (không có trong tham chiếu)']
+          : [cv.id, d.ref.position, d.ref.company, d.ref.text, d.ref.start, d.ref.end === null ? 'nay' : d.ref.end,
+              d.system ? d.system.position : '', d.system ? d.system.companyName : '', d.system ? d.system.start : '',
+              d.system ? (d.system.end === null ? 'nay (null)' : d.system.end) : '', d.system ? d.system.dateSource : '',
+              d.found ? 'Có' : 'Không', d.found ? yn(d.positionOk) : '', d.found ? yn(d.companyOk) : '', d.found ? yn(d.startOk) : '', d.found ? yn(d.endOk) : '', ''],
+      ),
+    ),
+  );
+  writeCsv(
+    path.join(args.out, 'educations.csv'),
+    ['CV', 'Trường (tham chiếu)', 'Ngành (tham chiếu)', 'Hệ thống: trường', 'Hệ thống: ngành', 'Hệ thống: bằng', 'Bóc được', 'Trường', 'Ngành', 'Ghi chú'],
+    cvResults.flatMap((cv) =>
+      cv.educations.details.map((d) =>
+        d.extra
+          ? [cv.id, '', '', d.system.school, d.system.major, '', '', '', '', 'Mục thừa']
+          : [cv.id, d.ref.school, d.ref.major, d.system ? d.system.school : '', d.system ? d.system.major : '', d.system ? d.system.degree : '',
+              d.found ? 'Có' : 'Không', d.found ? yn(d.schoolOk) : '', d.found ? yn(d.majorOk) : '', ''],
+      ),
+    ),
+  );
+  const raw = { summary, cvs: cvResults, jds: jdResults, pairs: pairResults, matrix, diagonal, expectedMatrix: gt.expectedMatrix };
+  fs.writeFileSync(path.join(args.out, 'raw.json'), `${JSON.stringify(raw, null, 2)}\n`, 'utf8');
+
+  const countsAfter = await countTables();
+  const dbUnchanged = COUNTED_TABLES.every((t) => countsBefore[t] === countsAfter[t]);
+  const durationMs = Date.now() - started;
+  fs.writeFileSync(
+    path.join(args.out, 'run-info.json'),
+    `${JSON.stringify({
+      mode: args.mode,
+      database: dbName,
+      model: args.mode === 'hybrid' ? process.env.GEMINI_MODEL || 'gemini-3.5-flash' : null,
+      refreshCache: args.refreshCache,
+      ranAt: new Date().toISOString(),
+      durationMs,
+      node: process.version,
+      network: { ...network, avgCallMs: network.durationsMs.length ? Math.round(network.durationsMs.reduce((a, b) => a + b, 0) / network.durationsMs.length) : null },
+      dbCountsBefore: countsBefore,
+      dbCountsAfter: countsAfter,
+      dbUnchanged,
+    }, null, 2)}\n`,
+    'utf8',
+  );
+  await prisma.$disconnect();
+
+  // ----- In tóm tắt -----
+  const s = summary;
+  console.log(`\n=== KẾT QUẢ (${args.mode}) -> ${path.relative(ROOT, args.out)} ===`);
+  console.log(`B1 Kỹ năng: micro P=${pct(s.skills.micro.precision)}% R=${pct(s.skills.micro.recall)}% F1=${pct(s.skills.micro.f1)}% (TP ${micro.tp}, FP ${micro.fp}, FN ${micro.fn}); macro P=${pct(s.skills.macro.precision)}% R=${pct(s.skills.macro.recall)}% F1=${pct(s.skills.macro.f1)}%`);
+  console.log(`B2 Kinh nghiệm ${s.experiences.system}/${s.experiences.label} (khớp tham chiếu ${s.experiences.found}, chức danh đúng ${s.experiences.positionOk}, công ty ${s.experiences.companyOk}, bắt đầu ${s.experiences.startOk}, kết thúc ${s.experiences.endOk}, "nay" ${s.experiences.currentOk}/${s.experiences.currentTotal}, thừa ${s.experiences.extra}); học vấn ${s.educations.system}/${s.educations.label} (trường đúng ${s.educations.schoolOk}, ngành ${s.educations.majorOk})`);
+  console.log(`C4 Yêu cầu có số năm (nhãn Có bằng chứng): đúng ${s.pairs.years.correctOnSupported}/${s.pairs.years.labeledSupported}; React JD 01 x CV 01: nhãn ${s.pairs.years.react0101 && s.pairs.years.react0101.expected}, hệ thống ${s.pairs.years.react0101 && s.pairs.years.react0101.system}`);
+  console.log(`B3 Mục tiêu đúng ${s.objective.correct}/${s.objective.total} (lấy được ${s.objective.found}, nhãn có ${s.objective.labelHas})`);
+  console.log(`B4 Yêu cầu: hệ thống ${s.jd.systemTotal}, nhãn ${s.jd.labelTotal}, ghép được ${s.jd.matched}, thiếu ${s.jd.missing}, thừa ${s.jd.extra}; phân loại đúng ${s.jd.typeCorrect}/${s.jd.matched}; gắn Skill ${s.jd.withSkill}/${s.jd.systemTotal}; HTML/CSS/JS=${JSON.stringify(s.jd.checks.htmlCssJs)} CI/CD=${JSON.stringify(s.jd.checks.cicd)}`);
+  console.log(`B5 Đối chiếu: đúng ${s.pairs.correct}/${s.pairs.total} (${pct(s.pairs.accuracy)}%)`);
+  for (const e of STATUSES) console.log(`   nhãn ${e.padEnd(9)} -> ${[...STATUSES, 'MISSING'].map((x) => `${x} ${confusion[e][x]}`).join(', ')}`);
+  console.log(`B6 Ma trận: đường chéo cao nhất hàng ${s.matrix.diagonalStrictMaxRows}/8; TB đường chéo ${s.matrix.meanDiagonal}%, TB ô khác ${s.matrix.meanOffDiagonal}%`);
+  console.log(`Gọi mạng thật: ${network.calls} (chặn ${network.blocked}); đọc cache: ${network.cacheHits}; ghi cache: ${network.cacheWrites}; token: ${JSON.stringify(network.tokens)}; NLP lỗi: ${s.nlpFailedCvs.join(', ') || 'không'}`);
+  console.log(`DB không đổi: ${dbUnchanged ? 'đúng' : 'SAI'}; thời gian ${durationMs} ms`);
+  if (!dbUnchanged) process.exitCode = 1;
+})().catch(async (err) => {
+  console.error(err);
+  await prisma.$disconnect().catch(() => {});
+  process.exit(1);
+});

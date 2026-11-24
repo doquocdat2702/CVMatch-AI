@@ -1,0 +1,25 @@
+Tiêu đề: Chuyên viên Phân tích dữ liệu
+Địa điểm: TP. Hồ Chí Minh
+Hình thức: Toàn thời gian
+
+--- Dán phần dưới đây vào ô Mô tả công việc ---
+
+Mô tả công việc
+- Tổng hợp số liệu kinh doanh hằng tuần từ các hệ thống nội bộ phục vụ ban giám đốc
+- Xây dựng báo cáo trực quan theo dõi doanh thu của từng chi nhánh
+- Phối hợp với các phòng ban để làm rõ nhu cầu số liệu trước khi phân tích
+
+Yêu cầu ứng viên
+- Tối thiểu 2 năm kinh nghiệm phân tích dữ liệu
+- Thành thạo SQL, Power BI
+- Yêu cầu sử dụng tốt Python, Pandas
+
+Ưu tiên
+- Ưu tiên ứng viên biết Tableau
+- Biết thêm Machine Learning là lợi thế
+
+Quyền lợi
+- Thu nhập thỏa thuận theo năng lực, trao đổi cụ thể khi phỏng vấn
+- Đóng bảo hiểm xã hội đầy đủ theo quy định, khám sức khỏe định kỳ hằng năm
+- Thưởng tháng 13 và du lịch công ty mỗi năm
+- Làm việc từ thứ Hai đến thứ Sáu, 12 ngày phép năm

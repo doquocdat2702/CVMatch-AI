@@ -1,0 +1,26 @@
+Tiêu đề: Kỹ sư DevOps
+Địa điểm: Hà Nội
+Hình thức: Toàn thời gian
+
+--- Dán phần dưới đây vào ô Mô tả công việc ---
+
+Mô tả công việc
+- Vận hành hạ tầng máy chủ cho các sản phẩm phần mềm của công ty
+- Xây dựng và duy trì quy trình triển khai tự động
+- Thiết lập giám sát, cảnh báo và xử lý sự cố hệ thống
+
+Yêu cầu ứng viên
+- Tối thiểu 2 năm kinh nghiệm với Linux
+- Thành thạo Docker, Kubernetes
+- Yêu cầu sử dụng tốt CI/CD, Jenkins
+- Bắt buộc biết sử dụng Git
+
+Ưu tiên
+- Ưu tiên ứng viên biết AWS
+- Biết thêm Terraform là lợi thế
+
+Quyền lợi
+- Thu nhập thỏa thuận theo năng lực, trao đổi cụ thể khi phỏng vấn
+- Đóng bảo hiểm xã hội đầy đủ theo quy định, khám sức khỏe định kỳ hằng năm
+- Thưởng tháng 13 và du lịch công ty mỗi năm
+- Làm việc từ thứ Hai đến thứ Sáu, 12 ngày phép năm

@@ -1,0 +1,392 @@
+{
+  "_ghiChu": [
+    "Nhãn đúng chép NGUYÊN từ dataset/cv/00_DOC_TRUOC_dap-an.md và dataset/jd/00_DOC_TRUOC_dap-an-JD.md (chủ dự án đặt).",
+    "Không sửa nhãn cho khớp kết quả hệ thống. Nhãn nghi có vấn đề được ghi trong báo cáo, không sửa ở đây.",
+    "cvs[].skills: mục 2 file đáp án CV. cvs[].experienceCount / educationCount / hasObjective / objectiveHeading: mục 3.",
+    "jds[].required / preferred: mục 1 'Chi tiết từng JD'; years là số năm tối thiểu ghi trong ngoặc.",
+    "pairs: mục 3 file đáp án JD. Dòng gộp nhiều kỹ năng trong bảng (vd 'MySQL / REST API / ... | đủ cả 6') tách thành từng yêu cầu, labelText giữ nguyên chữ của dòng trong bảng; name lấy theo danh sách mục 1 của cùng JD.",
+    "expectedMatrix: mục 2 file đáp án JD (mức trần lý thuyết, KHÔNG phải nhãn chính thức, chưa tính số năm).",
+    "T36b: nhãn được chủ dự án cho sửa (task T36b). Mỗi thay đổi ghi trong 'changes' bên dưới và ở mục 'Lịch sử thay đổi nhãn' của hai file đáp án."
+  ],
+  "changes": [
+    { "task": "T36b", "id": "C1", "what": "Thêm 7 kỹ năng có thật vào nhãn: CV 01 TOEIC; CV 04 System Administration; CV 05 Tiếng Anh giao tiếp, IELTS; CV 07 UI/UX; CV 08 Quản lý hồ sơ; CV 09 Thuế. Tổng kỹ năng 74 -> 81.", "why": "Cụm nằm trong văn bản CV và là Skill hợp lệ của bảng Skill. Automation Testing (CV 02, 03) chỉ có trong câu mục tiêu nên là bắt nhầm, giữ nguyên nhãn." },
+    { "task": "T36b", "id": "C2", "what": "CV 02 giữ nguyên 10 kỹ năng (Node.js và Express).", "why": "Seed T36b tách Express thành Skill riêng." },
+    { "task": "T36b", "id": "C3", "what": "JD 03, yêu cầu 'Tối thiểu 1 năm kinh nghiệm kiểm thử phần mềm': nhãn Manual Testing -> Kiểm thử phần mềm (cả mục jds và cặp JD 03 x CV 03).", "why": "Seed T36b thêm Skill Kiểm thử phần mềm, cụm trong JD tra ra Skill này." },
+    { "task": "T36b", "id": "C4", "what": "JD 07, yêu cầu 'Tối thiểu 2 năm kinh nghiệm thiết kế giao diện': nhãn UI Design -> UI/UX (cả mục jds và cặp JD 07 x CV 07).", "why": "Trong bảng Skill, 'thiết kế giao diện' là alias của Skill UI/UX." },
+    { "task": "T36b", "id": "C5", "what": "Cặp JD 08 x CV 09, 'Chứng chỉ Kế toán trưởng (ưu tiên)': NOT_FOUND -> SUPPORTED; kỳ vọng 6/7 -> 7/7.", "why": "CV 09 ghi 'Chứng chỉ Kế toán trưởng (2023)' ở mục Chứng chỉ, trùng nguyên văn yêu cầu: hồ sơ có bằng cấp đúng với yêu cầu (docs/cach-phan-tich-va-doi-chieu.md mục 8.4, Có bằng chứng). Nhãn cũ đặt theo dự đoán hệ thống bỏ sót, không theo sự thật." }
+  ],
+  "totals": {
+    "skills": 81,
+    "experiences": 18,
+    "educations": 10,
+    "cvsWithObjective": 9,
+    "labeledPairs": 10,
+    "jdRequirements": 60
+  },
+  "cvs": [
+    {
+      "id": "01",
+      "file": "CV_01_Frontend_Fresher.pdf",
+      "skills": ["JavaScript", "React", "HTML", "CSS", "Git", "REST API", "Figma", "TOEIC"],
+      "experienceCount": 1,
+      "educationCount": 1,
+      "hasObjective": true,
+      "objectiveHeading": "MỤC TIÊU NGHỀ NGHIỆP"
+    },
+    {
+      "id": "02",
+      "file": "CV_02_Backend_3years.pdf",
+      "skills": ["Node.js", "Express", "TypeScript", "MySQL", "PostgreSQL", "Docker", "Redis", "REST API", "Git", "Linux"],
+      "experienceCount": 2,
+      "educationCount": 1,
+      "hasObjective": true,
+      "objectiveHeading": "Career Objective"
+    },
+    {
+      "id": "03",
+      "file": "CV_03_Tester_QA.docx",
+      "skills": ["Manual Testing", "Test Case", "Jira", "Postman", "Selenium", "SQL", "QA"],
+      "experienceCount": 2,
+      "educationCount": 1,
+      "hasObjective": true,
+      "objectiveHeading": "Mục tiêu"
+    },
+    {
+      "id": "04",
+      "file": "CV_04_DevOps.pdf",
+      "skills": ["Docker", "Kubernetes", "CI/CD", "Jenkins", "Linux", "Nginx", "AWS", "Terraform", "Git", "Networking", "System Administration"],
+      "experienceCount": 2,
+      "educationCount": 1,
+      "hasObjective": true,
+      "objectiveHeading": "ĐỊNH HƯỚNG NGHỀ NGHIỆP"
+    },
+    {
+      "id": "05",
+      "file": "CV_05_Data_Analyst.pdf",
+      "skills": ["SQL", "Power BI", "Python", "Pandas", "Excel", "Tableau", "Data Analysis", "ETL", "Tiếng Anh giao tiếp", "IELTS"],
+      "experienceCount": 2,
+      "educationCount": 1,
+      "hasObjective": true,
+      "objectiveHeading": "Giới thiệu bản thân"
+    },
+    {
+      "id": "06",
+      "file": "CV_06_BA_khong_tieu_de_muc_tieu.pdf",
+      "skills": ["Business Analysis", "UML", "BPMN", "User Story", "Agile", "Scrum", "SQL", "Jira"],
+      "experienceCount": 2,
+      "educationCount": 1,
+      "hasObjective": true,
+      "objectiveHeading": null,
+      "objectiveNote": "không có tiêu đề"
+    },
+    {
+      "id": "07",
+      "file": "CV_07_UIUX_hai_cot.pdf",
+      "skills": ["Figma", "Adobe XD", "UI Design", "UX Research", "Wireframe", "Prototype", "Photoshop", "HTML", "CSS", "UI/UX"],
+      "experienceCount": 2,
+      "educationCount": 1,
+      "hasObjective": true,
+      "objectiveHeading": "VỀ TÔI"
+    },
+    {
+      "id": "08",
+      "file": "CV_08_Tuyen_dung_HR.docx",
+      "skills": ["Tuyển dụng", "Employer Branding", "Đào tạo nội bộ", "Luật Lao động", "Excel", "Đàm phán", "Quản lý hồ sơ"],
+      "experienceCount": 2,
+      "educationCount": 1,
+      "hasObjective": true,
+      "objectiveHeading": "MỤC TIÊU NGHỀ NGHIỆP"
+    },
+    {
+      "id": "09",
+      "file": "CV_09_Ke_toan.pdf",
+      "skills": ["Kế toán tổng hợp", "Kế toán thuế", "MISA", "Báo cáo tài chính", "Excel", "Phân tích tài chính", "Thuế"],
+      "experienceCount": 2,
+      "educationCount": 1,
+      "hasObjective": true,
+      "objectiveHeading": "MỤC TIÊU CÔNG VIỆC"
+    },
+    {
+      "id": "10",
+      "file": "CV_10_Kinh_doanh_ngan.docx",
+      "skills": ["B2B Sales", "CRM", "Đàm phán"],
+      "experienceCount": 1,
+      "educationCount": 1,
+      "hasObjective": false,
+      "objectiveHeading": null
+    }
+  ],
+  "jds": [
+    {
+      "id": "01",
+      "file": "JD_01_Frontend_React.txt",
+      "required": [
+        { "name": "React", "years": 1 },
+        { "name": "HTML" },
+        { "name": "CSS" },
+        { "name": "JavaScript" },
+        { "name": "TypeScript" },
+        { "name": "Git" }
+      ],
+      "preferred": [{ "name": "Next.js" }, { "name": "Figma" }]
+    },
+    {
+      "id": "02",
+      "file": "JD_02_Backend_Nodejs.txt",
+      "required": [
+        { "name": "Node.js", "years": 2 },
+        { "name": "MySQL" },
+        { "name": "REST API" },
+        { "name": "TypeScript" },
+        { "name": "Express" },
+        { "name": "Git" },
+        { "name": "Linux" }
+      ],
+      "preferred": [{ "name": "Docker" }, { "name": "Redis" }]
+    },
+    {
+      "id": "03",
+      "file": "JD_03_Tester_QA.txt",
+      "required": [
+        { "name": "Kiểm thử phần mềm", "years": 1 },
+        { "name": "Manual Testing" },
+        { "name": "Test Case" },
+        { "name": "Jira" },
+        { "name": "Postman" }
+      ],
+      "preferred": [{ "name": "Selenium" }, { "name": "SQL" }]
+    },
+    {
+      "id": "04",
+      "file": "JD_04_DevOps.txt",
+      "required": [
+        { "name": "Linux", "years": 2 },
+        { "name": "Docker" },
+        { "name": "Kubernetes" },
+        { "name": "CI/CD" },
+        { "name": "Jenkins" },
+        { "name": "Git" }
+      ],
+      "preferred": [{ "name": "AWS" }, { "name": "Terraform" }]
+    },
+    {
+      "id": "05",
+      "file": "JD_05_Data_Analyst.txt",
+      "required": [
+        { "name": "Data Analysis", "years": 2 },
+        { "name": "SQL" },
+        { "name": "Power BI" },
+        { "name": "Python" },
+        { "name": "Pandas" }
+      ],
+      "preferred": [{ "name": "Tableau" }, { "name": "Machine Learning" }]
+    },
+    {
+      "id": "06",
+      "file": "JD_06_Business_Analyst.txt",
+      "required": [
+        { "name": "Business Analysis", "years": 2 },
+        { "name": "Business Analysis" },
+        { "name": "UML" },
+        { "name": "BPMN" },
+        { "name": "User Story" }
+      ],
+      "preferred": [{ "name": "Agile" }, { "name": "SQL" }]
+    },
+    {
+      "id": "07",
+      "file": "JD_07_UIUX_Designer.txt",
+      "required": [
+        { "name": "UI/UX", "years": 2 },
+        { "name": "Figma" },
+        { "name": "UI Design" },
+        { "name": "UX Research" },
+        { "name": "Wireframe" }
+      ],
+      "preferred": [{ "name": "Adobe XD" }, { "name": "Prototype" }]
+    },
+    {
+      "id": "08",
+      "file": "JD_08_Ke_toan_tong_hop.txt",
+      "required": [
+        { "name": "Kế toán tổng hợp", "years": 3 },
+        { "name": "Kế toán thuế" },
+        { "name": "Báo cáo tài chính" },
+        { "name": "MISA" },
+        { "name": "Excel" }
+      ],
+      "preferred": [{ "name": "Phân tích tài chính" }, { "name": "Chứng chỉ Kế toán trưởng" }]
+    }
+  ],
+  "pairs": [
+    {
+      "jd": "01",
+      "cv": "01",
+      "expectedCoverage": "5/8",
+      "expectedPercent": 63,
+      "requirements": [
+        { "name": "React", "years": 1, "labelText": "React, tối thiểu 1 năm", "expected": "UNCERTAIN", "note": "có kỹ năng React nhưng thực tập chỉ 6 tháng, chưa đủ 1 năm" },
+        { "name": "HTML", "labelText": "HTML", "expected": "SUPPORTED" },
+        { "name": "CSS", "labelText": "CSS", "expected": "SUPPORTED" },
+        { "name": "JavaScript", "labelText": "JavaScript", "expected": "SUPPORTED", "note": "CV ghi `JavaScript (ES6+)`, phải chuẩn hóa về JavaScript" },
+        { "name": "TypeScript", "labelText": "TypeScript", "expected": "NOT_FOUND" },
+        { "name": "Git", "labelText": "Git", "expected": "SUPPORTED" },
+        { "name": "Next.js", "labelText": "Next.js (ưu tiên)", "expected": "NOT_FOUND" },
+        { "name": "Figma", "labelText": "Figma (ưu tiên)", "expected": "SUPPORTED", "note": "CV ghi `Figma (cơ bản)`" }
+      ]
+    },
+    {
+      "jd": "02",
+      "cv": "02",
+      "expectedCoverage": "9/9",
+      "expectedPercent": 100,
+      "requirements": [
+        { "name": "Node.js", "years": 2, "labelText": "Node.js, tối thiểu 2 năm", "expected": "SUPPORTED", "note": "kinh nghiệm từ 03/2023 tới nay, hơn 2 năm" },
+        { "name": "MySQL", "labelText": "MySQL / REST API / TypeScript / Express / Git / Linux", "expected": "SUPPORTED", "note": "đủ cả 6" },
+        { "name": "REST API", "labelText": "MySQL / REST API / TypeScript / Express / Git / Linux", "expected": "SUPPORTED", "note": "đủ cả 6" },
+        { "name": "TypeScript", "labelText": "MySQL / REST API / TypeScript / Express / Git / Linux", "expected": "SUPPORTED", "note": "đủ cả 6" },
+        { "name": "Express", "labelText": "MySQL / REST API / TypeScript / Express / Git / Linux", "expected": "SUPPORTED", "note": "đủ cả 6" },
+        { "name": "Git", "labelText": "MySQL / REST API / TypeScript / Express / Git / Linux", "expected": "SUPPORTED", "note": "đủ cả 6" },
+        { "name": "Linux", "labelText": "MySQL / REST API / TypeScript / Express / Git / Linux", "expected": "SUPPORTED", "note": "đủ cả 6" },
+        { "name": "Docker", "labelText": "Docker, Redis (ưu tiên)", "expected": "SUPPORTED", "note": "đủ cả 2" },
+        { "name": "Redis", "labelText": "Docker, Redis (ưu tiên)", "expected": "SUPPORTED", "note": "đủ cả 2" }
+      ]
+    },
+    {
+      "jd": "03",
+      "cv": "03",
+      "expectedCoverage": "7/7",
+      "expectedPercent": 100,
+      "requirements": [
+        { "name": "Kiểm thử phần mềm", "years": 1, "labelText": "Kiểm thử phần mềm, tối thiểu 1 năm", "expected": "SUPPORTED", "note": "từ T3/2022 tới nay" },
+        { "name": "Manual Testing", "labelText": "Manual Testing / Test Case / Jira / Postman", "expected": "SUPPORTED" },
+        { "name": "Test Case", "labelText": "Manual Testing / Test Case / Jira / Postman", "expected": "SUPPORTED" },
+        { "name": "Jira", "labelText": "Manual Testing / Test Case / Jira / Postman", "expected": "SUPPORTED" },
+        { "name": "Postman", "labelText": "Manual Testing / Test Case / Jira / Postman", "expected": "SUPPORTED" },
+        { "name": "Selenium", "labelText": "Selenium, SQL (ưu tiên)", "expected": "SUPPORTED" },
+        { "name": "SQL", "labelText": "Selenium, SQL (ưu tiên)", "expected": "SUPPORTED" }
+      ]
+    },
+    {
+      "jd": "04",
+      "cv": "04",
+      "expectedCoverage": "8/8",
+      "expectedPercent": 100,
+      "requirements": [
+        { "name": "Linux", "years": 2, "labelText": "Linux, tối thiểu 2 năm", "expected": "SUPPORTED", "note": "từ Tháng 5/2021 tới nay" },
+        { "name": "Docker", "labelText": "Docker / Kubernetes / CI/CD / Jenkins / Git", "expected": "SUPPORTED" },
+        { "name": "Kubernetes", "labelText": "Docker / Kubernetes / CI/CD / Jenkins / Git", "expected": "SUPPORTED" },
+        { "name": "CI/CD", "labelText": "Docker / Kubernetes / CI/CD / Jenkins / Git", "expected": "SUPPORTED", "note": "`CI/CD` phải là MỘT yêu cầu, không tách thành CI và CD" },
+        { "name": "Jenkins", "labelText": "Docker / Kubernetes / CI/CD / Jenkins / Git", "expected": "SUPPORTED" },
+        { "name": "Git", "labelText": "Docker / Kubernetes / CI/CD / Jenkins / Git", "expected": "SUPPORTED" },
+        { "name": "AWS", "labelText": "AWS, Terraform (ưu tiên)", "expected": "SUPPORTED" },
+        { "name": "Terraform", "labelText": "AWS, Terraform (ưu tiên)", "expected": "SUPPORTED" }
+      ]
+    },
+    {
+      "jd": "05",
+      "cv": "05",
+      "expectedCoverage": "6/7",
+      "expectedPercent": 86,
+      "requirements": [
+        { "name": "Data Analysis", "years": 2, "labelText": "Phân tích dữ liệu, tối thiểu 2 năm", "expected": "SUPPORTED", "note": "từ Tháng 3/2022 tới Tháng 11/2025" },
+        { "name": "SQL", "labelText": "SQL / Power BI / Python / Pandas", "expected": "SUPPORTED" },
+        { "name": "Power BI", "labelText": "SQL / Power BI / Python / Pandas", "expected": "SUPPORTED" },
+        { "name": "Python", "labelText": "SQL / Power BI / Python / Pandas", "expected": "SUPPORTED" },
+        { "name": "Pandas", "labelText": "SQL / Power BI / Python / Pandas", "expected": "SUPPORTED" },
+        { "name": "Tableau", "labelText": "Tableau (ưu tiên)", "expected": "SUPPORTED" },
+        { "name": "Machine Learning", "labelText": "Machine Learning (ưu tiên)", "expected": "NOT_FOUND" }
+      ]
+    },
+    {
+      "jd": "06",
+      "cv": "06",
+      "expectedCoverage": "7/7",
+      "expectedPercent": 100,
+      "requirements": [
+        { "name": "Business Analysis", "years": 2, "labelText": "Phân tích nghiệp vụ, tối thiểu 2 năm", "expected": "SUPPORTED", "note": "từ 01/2022 tới 10/2025" },
+        { "name": "Business Analysis", "labelText": "Business Analysis / UML / BPMN / User Story", "expected": "SUPPORTED" },
+        { "name": "UML", "labelText": "Business Analysis / UML / BPMN / User Story", "expected": "SUPPORTED" },
+        { "name": "BPMN", "labelText": "Business Analysis / UML / BPMN / User Story", "expected": "SUPPORTED" },
+        { "name": "User Story", "labelText": "Business Analysis / UML / BPMN / User Story", "expected": "SUPPORTED" },
+        { "name": "Agile", "labelText": "Agile, SQL (ưu tiên)", "expected": "SUPPORTED" },
+        { "name": "SQL", "labelText": "Agile, SQL (ưu tiên)", "expected": "SUPPORTED" }
+      ]
+    },
+    {
+      "jd": "07",
+      "cv": "07",
+      "expectedCoverage": "7/7",
+      "expectedPercent": 100,
+      "requirements": [
+        { "name": "UI/UX", "years": 2, "labelText": "Thiết kế giao diện, tối thiểu 2 năm", "expected": "SUPPORTED", "note": "từ 04/2023 tới nay cộng việc trước đó" },
+        { "name": "Figma", "labelText": "Figma / UI Design / UX Research / Wireframe", "expected": "SUPPORTED", "note": "CV này hai cột, chú ý việc trích chữ" },
+        { "name": "UI Design", "labelText": "Figma / UI Design / UX Research / Wireframe", "expected": "SUPPORTED", "note": "CV này hai cột, chú ý việc trích chữ" },
+        { "name": "UX Research", "labelText": "Figma / UI Design / UX Research / Wireframe", "expected": "SUPPORTED", "note": "CV này hai cột, chú ý việc trích chữ" },
+        { "name": "Wireframe", "labelText": "Figma / UI Design / UX Research / Wireframe", "expected": "SUPPORTED", "note": "CV này hai cột, chú ý việc trích chữ" },
+        { "name": "Adobe XD", "labelText": "Adobe XD, Prototype (ưu tiên)", "expected": "SUPPORTED" },
+        { "name": "Prototype", "labelText": "Adobe XD, Prototype (ưu tiên)", "expected": "SUPPORTED" }
+      ]
+    },
+    {
+      "jd": "08",
+      "cv": "09",
+      "expectedCoverage": "7/7",
+      "expectedPercent": 100,
+      "requirements": [
+        { "name": "Kế toán tổng hợp", "years": 3, "labelText": "Kế toán tổng hợp, tối thiểu 3 năm", "expected": "SUPPORTED", "note": "từ Tháng 4/2021 tới Tháng 10/2025" },
+        { "name": "Kế toán thuế", "labelText": "Kế toán thuế / Báo cáo tài chính / MISA / Excel", "expected": "SUPPORTED", "note": "CV ghi `Excel (nâng cao)`" },
+        { "name": "Báo cáo tài chính", "labelText": "Kế toán thuế / Báo cáo tài chính / MISA / Excel", "expected": "SUPPORTED", "note": "CV ghi `Excel (nâng cao)`" },
+        { "name": "MISA", "labelText": "Kế toán thuế / Báo cáo tài chính / MISA / Excel", "expected": "SUPPORTED", "note": "CV ghi `Excel (nâng cao)`" },
+        { "name": "Excel", "labelText": "Kế toán thuế / Báo cáo tài chính / MISA / Excel", "expected": "SUPPORTED", "note": "CV ghi `Excel (nâng cao)`" },
+        { "name": "Phân tích tài chính", "labelText": "Phân tích tài chính (ưu tiên)", "expected": "SUPPORTED" },
+        { "name": "Chứng chỉ Kế toán trưởng", "labelText": "Chứng chỉ Kế toán trưởng (ưu tiên)", "expected": "SUPPORTED", "note": "T36b: CV 09 ghi 'Chứng chỉ Kế toán trưởng (2023)' ở mục Chứng chỉ, trùng nguyên văn yêu cầu nên nhãn theo sự thật là Có bằng chứng (trước T36b nhãn là Không tìm thấy, đặt theo dự đoán hệ thống bỏ sót). Đây không phải kỹ năng trong từ điển nên hệ thống nhiều khả năng bỏ sót: điểm đáng bàn trong khóa luận." }
+      ]
+    },
+    {
+      "jd": "01",
+      "cv": "08",
+      "expectedCoverage": "0/8",
+      "expectedPercent": 0,
+      "requirements": [
+        { "name": "React", "years": 1, "labelText": "Toàn bộ 8 yêu cầu", "expected": "NOT_FOUND", "note": "cặp lệch ngành, dùng để kiểm tra hệ thống không khớp bừa" },
+        { "name": "HTML", "labelText": "Toàn bộ 8 yêu cầu", "expected": "NOT_FOUND" },
+        { "name": "CSS", "labelText": "Toàn bộ 8 yêu cầu", "expected": "NOT_FOUND" },
+        { "name": "JavaScript", "labelText": "Toàn bộ 8 yêu cầu", "expected": "NOT_FOUND" },
+        { "name": "TypeScript", "labelText": "Toàn bộ 8 yêu cầu", "expected": "NOT_FOUND" },
+        { "name": "Git", "labelText": "Toàn bộ 8 yêu cầu", "expected": "NOT_FOUND" },
+        { "name": "Next.js", "labelText": "Toàn bộ 8 yêu cầu", "expected": "NOT_FOUND" },
+        { "name": "Figma", "labelText": "Toàn bộ 8 yêu cầu", "expected": "NOT_FOUND" }
+      ]
+    },
+    {
+      "jd": "05",
+      "cv": "10",
+      "expectedCoverage": "0/7",
+      "expectedPercent": 0,
+      "requirements": [
+        { "name": "Data Analysis", "years": 2, "labelText": "Toàn bộ 7 yêu cầu", "expected": "NOT_FOUND", "note": "cặp lệch ngành, hồ sơ chỉ có 3 kỹ năng" },
+        { "name": "SQL", "labelText": "Toàn bộ 7 yêu cầu", "expected": "NOT_FOUND" },
+        { "name": "Power BI", "labelText": "Toàn bộ 7 yêu cầu", "expected": "NOT_FOUND" },
+        { "name": "Python", "labelText": "Toàn bộ 7 yêu cầu", "expected": "NOT_FOUND" },
+        { "name": "Pandas", "labelText": "Toàn bộ 7 yêu cầu", "expected": "NOT_FOUND" },
+        { "name": "Tableau", "labelText": "Toàn bộ 7 yêu cầu", "expected": "NOT_FOUND" },
+        { "name": "Machine Learning", "labelText": "Toàn bộ 7 yêu cầu", "expected": "NOT_FOUND" }
+      ]
+    }
+  ],
+  "expectedMatrix": {
+    "cvOrder": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"],
+    "rows": {
+      "01": { "total": 8, "supported": [6, 2, 0, 1, 0, 0, 3, 0, 0, 0] },
+      "02": { "total": 9, "supported": [2, 9, 0, 3, 0, 0, 0, 0, 0, 0] },
+      "03": { "total": 7, "supported": [0, 0, 7, 0, 1, 2, 0, 0, 0, 0] },
+      "04": { "total": 8, "supported": [1, 3, 0, 8, 0, 0, 0, 0, 0, 0] },
+      "05": { "total": 7, "supported": [0, 0, 1, 0, 6, 1, 0, 0, 0, 0] },
+      "06": { "total": 7, "supported": [0, 0, 1, 0, 1, 7, 0, 0, 0, 0] },
+      "07": { "total": 7, "supported": [1, 0, 0, 0, 0, 0, 7, 0, 0, 0] },
+      "08": { "total": 7, "supported": [0, 0, 0, 0, 1, 0, 0, 1, 6, 0] }
+    },
+    "matchingCv": { "01": "01", "02": "02", "03": "03", "04": "04", "05": "05", "06": "06", "07": "07", "08": "09" }
+  }
+}

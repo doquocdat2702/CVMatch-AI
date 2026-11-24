@@ -1,0 +1,26 @@
+Tiêu đề: Lập trình viên Backend (Node.js)
+Địa điểm: Hà Nội
+Hình thức: Toàn thời gian
+
+--- Dán phần dưới đây vào ô Mô tả công việc ---
+
+Mô tả công việc
+- Xây dựng và duy trì API phục vụ các hệ thống nội bộ của công ty
+- Thiết kế cơ sở dữ liệu và tối ưu truy vấn cho các phân hệ có lượng truy cập lớn
+- Viết tài liệu kỹ thuật và tham gia rà soát mã nguồn trong nhóm
+
+Yêu cầu ứng viên
+- Tối thiểu 2 năm kinh nghiệm với Node.js
+- Thành thạo MySQL, REST API
+- Yêu cầu sử dụng tốt TypeScript, Express
+- Bắt buộc biết sử dụng Git, Linux
+
+Ưu tiên
+- Ưu tiên ứng viên biết Docker
+- Biết thêm Redis là lợi thế
+
+Quyền lợi
+- Thu nhập thỏa thuận theo năng lực, trao đổi cụ thể khi phỏng vấn
+- Đóng bảo hiểm xã hội đầy đủ theo quy định, khám sức khỏe định kỳ hằng năm
+- Thưởng tháng 13 và du lịch công ty mỗi năm
+- Làm việc từ thứ Hai đến thứ Sáu, 12 ngày phép năm

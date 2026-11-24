@@ -1,0 +1,26 @@
+Tiêu đề: Lập trình viên Frontend (React)
+Địa điểm: TP. Hồ Chí Minh
+Hình thức: Toàn thời gian
+
+--- Dán phần dưới đây vào ô Mô tả công việc ---
+
+Mô tả công việc
+- Phát triển giao diện cho các ứng dụng web nội bộ của công ty dựa trên bản thiết kế đã duyệt
+- Phối hợp với đội Backend để kết nối giao diện với API
+- Tối ưu tốc độ tải trang và trải nghiệm người dùng trên cả máy tính lẫn điện thoại
+
+Yêu cầu ứng viên
+- Tối thiểu 1 năm kinh nghiệm với React
+- Thành thạo HTML, CSS, JavaScript
+- Yêu cầu sử dụng tốt TypeScript
+- Bắt buộc biết sử dụng Git
+
+Ưu tiên
+- Ưu tiên ứng viên biết Next.js
+- Biết thêm Figma là lợi thế
+
+Quyền lợi
+- Thu nhập thỏa thuận theo năng lực, trao đổi cụ thể khi phỏng vấn
+- Đóng bảo hiểm xã hội đầy đủ theo quy định, khám sức khỏe định kỳ hằng năm
+- Thưởng tháng 13 và du lịch công ty mỗi năm
+- Làm việc từ thứ Hai đến thứ Sáu, 12 ngày phép năm
