@@ -13,8 +13,9 @@ Bộ dữ liệu: 10 CV và 8 mô tả công việc (JD) hư cấu trong `evalua
   can thiệp ở chế độ rule (`run-info.json`: `llmOutputChecks`).
 
 Chạy lại: `node evaluation/run-eval.js` (từ thư mục gốc repo). Hai lần chạy cho `raw.json` và 4 file CSV giống hệt từng
-byte. Thời gian chạy toàn bộ bộ đo khoảng 1 giây (`run-info.json` lần chạy T37b: 909 ms). Không gọi mạng (0 lần), số dòng
-11 bảng của DB test trước và sau khi chạy giống hệt.
+byte. Thời gian chạy: chế độ rule không gọi mạng (0 lần), chạy hết cả 10 CV và 8 JD trong vài giây; thời gian từng lần chạy
+dao động vài lần dù công việc tiền định nên không trích một con số cụ thể. Số dòng 11 bảng của DB test trước và sau khi
+chạy giống hệt.
 
 ## 0. Cách đo (không đổi so với lượt 1)
 
