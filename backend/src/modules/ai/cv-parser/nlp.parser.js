@@ -3,6 +3,7 @@
 // Thử lại theo quy tắc chung trong llm-retry: chỉ lỗi tạm thời (mạng, timeout, 5xx).
 const env = require('../../../config/env');
 const { isTransientLlmError, callWithRetry } = require('../llm-retry');
+const { checkIsoDate } = require('./llm-output.check');
 
 const API_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
 const MAX_TOKENS = 8000;
@@ -165,9 +166,13 @@ function toTextOrNull(value) {
   return trimmed || null;
 }
 
-// Chuẩn hóa kết quả LLM về đúng cấu trúc, loại bỏ mục thiếu dữ liệu bắt buộc
+// Chuẩn hóa kết quả LLM về đúng cấu trúc, loại bỏ mục thiếu dữ liệu bắt buộc.
+// Ngày chỉ nhận đúng "YYYY-MM" / "YYYY-MM-DD" (T37b, llm-output.check.js), sai dạng -> null + log;
+// các lần can thiệp ghi vào result.checks
 function normalizeResult(parsed) {
   const result = emptyResult();
+  const checks = [];
+  result.checks = checks;
 
   if (!parsed || typeof parsed !== 'object') {
     return result;
@@ -189,11 +194,11 @@ function normalizeResult(parsed) {
   if (Array.isArray(parsed.experiences)) {
     result.experiences = parsed.experiences
       .filter((item) => item && (toTextOrNull(item.position) || toTextOrNull(item.companyName)))
-      .map((item) => ({
+      .map((item, index) => ({
         position: toTextOrNull(item.position),
         companyName: toTextOrNull(item.companyName),
-        startDate: toTextOrNull(item.startDate),
-        endDate: toTextOrNull(item.endDate),
+        startDate: checkIsoDate(toTextOrNull(item.startDate), `experiences[${index}].startDate`, checks),
+        endDate: checkIsoDate(toTextOrNull(item.endDate), `experiences[${index}].endDate`, checks),
         description: toTextOrNull(item.description),
         evidence: toTextOrNull(item.evidence),
       }));
@@ -202,12 +207,12 @@ function normalizeResult(parsed) {
   if (Array.isArray(parsed.educations)) {
     result.educations = parsed.educations
       .filter((item) => item && toTextOrNull(item.school))
-      .map((item) => ({
+      .map((item, index) => ({
         school: toTextOrNull(item.school),
         major: toTextOrNull(item.major),
         degree: toTextOrNull(item.degree),
-        startDate: toTextOrNull(item.startDate),
-        endDate: toTextOrNull(item.endDate),
+        startDate: checkIsoDate(toTextOrNull(item.startDate), `educations[${index}].startDate`, checks),
+        endDate: checkIsoDate(toTextOrNull(item.endDate), `educations[${index}].endDate`, checks),
       }));
   }
 

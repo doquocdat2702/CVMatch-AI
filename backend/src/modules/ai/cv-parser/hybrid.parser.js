@@ -11,6 +11,12 @@ const {
 } = require('./rule.parser');
 const { parseByNlp } = require('./nlp.parser');
 const {
+  checkCurrentJobs,
+  dedupeExperiences,
+  dedupeEducations,
+  capList,
+} = require('./llm-output.check');
+const {
   normalizeSkillName,
   loadSkillIndex,
   skillNameKey,
@@ -220,9 +226,15 @@ async function parseCV(rawText, { mode = 'hybrid', skillIndex } = {}) {
     }
   }
 
-  const skills = await mergeSkills(nlpResult.skills || [], ruleSkills, index);
+  // Kiểm đầu ra LLM (T37b, llm-output.check.js): ngày sai dạng đã đặt null ở nlp.parser; ở đây kiểm
+  // "đang làm", trùng lặp, giới hạn số mục. Chỉ chế độ hybrid (chế độ rule không có đầu ra LLM)
+  const checks = [...(nlpResult.checks || [])];
+  const checkLlm = mode === 'hybrid';
 
-  const experiences = (nlpResult.experiences || []).map((experience) => {
+  const mergedSkills = await mergeSkills(nlpResult.skills || [], ruleSkills, index);
+  const skills = checkLlm ? capList(mergedSkills, 'skills', checks) : mergedSkills;
+
+  const resolvedExperiences = (nlpResult.experiences || []).map((experience) => {
     const dates = resolveExperienceDates(experience);
     return {
       position: experience.position || null,
@@ -236,8 +248,12 @@ async function parseCV(rawText, { mode = 'hybrid', skillIndex } = {}) {
     };
   });
 
+  const experiences = checkLlm
+    ? capList(dedupeExperiences(checkCurrentJobs(resolvedExperiences, rawText, checks), checks), 'experiences', checks)
+    : resolvedExperiences;
+
   const educationSection = ruleResult.sections ? ruleResult.sections.education : null;
-  const educations = (nlpResult.educations || []).map((education) => {
+  const resolvedEducations = (nlpResult.educations || []).map((education) => {
     const dates = resolveEducationDates(education, educationSection);
     return {
       school: education.school || null,
@@ -249,6 +265,10 @@ async function parseCV(rawText, { mode = 'hybrid', skillIndex } = {}) {
       dateSource: dates.dateSource,
     };
   });
+
+  const educations = checkLlm
+    ? capList(dedupeEducations(resolvedEducations, checks), 'educations', checks)
+    : resolvedEducations;
 
   return {
     mode,
@@ -272,6 +292,8 @@ async function parseCV(rawText, { mode = 'hybrid', skillIndex } = {}) {
     totalYears: ruleResult.totalYears || 0,
     sections: ruleResult.sections,
     errors,
+    // Các lần lớp kiểm đầu ra LLM can thiệp: [{ type: NGAY_RAC | NAM_UOC_LUONG | DANG_LAM | TRUNG | CAT, message }]
+    checks,
   };
 }
 
