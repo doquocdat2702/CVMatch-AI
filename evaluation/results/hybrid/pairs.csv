@@ -1,0 +1,76 @@
+﻿JD,CV,Yêu cầu (nhãn),Dòng trong bảng nhãn,Số năm,Nhãn đúng,Hệ thống trả về,Khớp,Yêu cầu hệ thống ghép được,Câu gốc trong JD,Nguồn bằng chứng,Bằng chứng,Ghi chú của nhãn
+01,01,React,"React, tối thiểu 1 năm",1,UNCERTAIN,UNCERTAIN,Đúng,React,Tối thiểu 1 năm kinh nghiệm với React,CandidateExperience,Thực tập sinh Frontend - Công ty TNHH Giải pháp Số Minh Khôi (2025-06 - 2025-12),"có kỹ năng React nhưng thực tập chỉ 6 tháng, chưa đủ 1 năm"
+01,01,HTML,HTML,,SUPPORTED,SUPPORTED,Đúng,HTML,"Thành thạo HTML, CSS, JavaScript",CandidateSkill,HTML,
+01,01,CSS,CSS,,SUPPORTED,SUPPORTED,Đúng,CSS,"Thành thạo HTML, CSS, JavaScript",CandidateSkill,CSS,
+01,01,JavaScript,JavaScript,,SUPPORTED,SUPPORTED,Đúng,JavaScript,"Thành thạo HTML, CSS, JavaScript",CandidateSkill,JavaScript (ES6+),"CV ghi `JavaScript (ES6+)`, phải chuẩn hóa về JavaScript"
+01,01,TypeScript,TypeScript,,NOT_FOUND,NOT_FOUND,Đúng,TypeScript,Yêu cầu sử dụng tốt TypeScript,,,
+01,01,Git,Git,,SUPPORTED,SUPPORTED,Đúng,Git,Bắt buộc biết sử dụng Git,CandidateSkill,Git,
+01,01,Next.js,Next.js (ưu tiên),,NOT_FOUND,NOT_FOUND,Đúng,Next.js,Ưu tiên ứng viên biết Next.js,,,
+01,01,Figma,Figma (ưu tiên),,SUPPORTED,SUPPORTED,Đúng,Figma,Biết thêm Figma là lợi thế,CandidateSkill,Figma (cơ bản),CV ghi `Figma (cơ bản)`
+02,02,Node.js,"Node.js, tối thiểu 2 năm",2,SUPPORTED,UNCERTAIN,Sai,Node.js,Tối thiểu 2 năm kinh nghiệm với Node.js,CandidateExperience,Lập trình viên - Công ty TNHH Phần mềm Tân Tiến (2022-08 - 2023-02),"kinh nghiệm từ 03/2023 tới nay, hơn 2 năm"
+02,02,MySQL,MySQL / REST API / TypeScript / Express / Git / Linux,,SUPPORTED,SUPPORTED,Đúng,MySQL,"Thành thạo MySQL, REST API",CandidateSkill,MySQL,đủ cả 6
+02,02,REST API,MySQL / REST API / TypeScript / Express / Git / Linux,,SUPPORTED,SUPPORTED,Đúng,REST API,"Thành thạo MySQL, REST API",CandidateSkill,REST API,đủ cả 6
+02,02,TypeScript,MySQL / REST API / TypeScript / Express / Git / Linux,,SUPPORTED,SUPPORTED,Đúng,TypeScript,"Yêu cầu sử dụng tốt TypeScript, Express",CandidateSkill,TypeScript,đủ cả 6
+02,02,Express,MySQL / REST API / TypeScript / Express / Git / Linux,,SUPPORTED,SUPPORTED,Đúng,Express,"Yêu cầu sử dụng tốt TypeScript, Express",CandidateSkill,Express,đủ cả 6
+02,02,Git,MySQL / REST API / TypeScript / Express / Git / Linux,,SUPPORTED,SUPPORTED,Đúng,Git,"Bắt buộc biết sử dụng Git, Linux",CandidateSkill,Git,đủ cả 6
+02,02,Linux,MySQL / REST API / TypeScript / Express / Git / Linux,,SUPPORTED,SUPPORTED,Đúng,Linux,"Bắt buộc biết sử dụng Git, Linux",CandidateSkill,Linux,đủ cả 6
+02,02,Docker,"Docker, Redis (ưu tiên)",,SUPPORTED,SUPPORTED,Đúng,Docker,Ưu tiên ứng viên biết Docker,CandidateSkill,Docker,đủ cả 2
+02,02,Redis,"Docker, Redis (ưu tiên)",,SUPPORTED,SUPPORTED,Đúng,Redis,Biết thêm Redis là lợi thế,CandidateSkill,Redis,đủ cả 2
+03,03,Kiểm thử phần mềm,"Kiểm thử phần mềm, tối thiểu 1 năm",1,SUPPORTED,UNCERTAIN,Sai,kiểm thử phần mềm,Tối thiểu 1 năm kinh nghiệm kiểm thử phần mềm,CandidateSkill,QA,từ T3/2022 tới nay
+03,03,Manual Testing,Manual Testing / Test Case / Jira / Postman,,SUPPORTED,SUPPORTED,Đúng,Manual Testing,"Thành thạo Manual Testing, Test Case",CandidateSkill,Manual Testing,
+03,03,Test Case,Manual Testing / Test Case / Jira / Postman,,SUPPORTED,SUPPORTED,Đúng,Test Case,"Thành thạo Manual Testing, Test Case",CandidateSkill,Test Case,
+03,03,Jira,Manual Testing / Test Case / Jira / Postman,,SUPPORTED,SUPPORTED,Đúng,Jira,"Yêu cầu sử dụng tốt Jira, Postman",CandidateSkill,Jira,
+03,03,Postman,Manual Testing / Test Case / Jira / Postman,,SUPPORTED,SUPPORTED,Đúng,Postman,"Yêu cầu sử dụng tốt Jira, Postman",CandidateSkill,Postman,
+03,03,Selenium,"Selenium, SQL (ưu tiên)",,SUPPORTED,SUPPORTED,Đúng,Selenium,Ưu tiên ứng viên biết Selenium,CandidateSkill,Selenium,
+03,03,SQL,"Selenium, SQL (ưu tiên)",,SUPPORTED,SUPPORTED,Đúng,SQL,Biết thêm SQL là lợi thế,CandidateSkill,SQL,
+04,04,Linux,"Linux, tối thiểu 2 năm",2,SUPPORTED,UNCERTAIN,Sai,Linux,Tối thiểu 2 năm kinh nghiệm với Linux,CandidateExperience,Quản trị hệ thống - Công ty TNHH Viễn thông Đại Việt (2019-07 - 2021-04),từ Tháng 5/2021 tới nay
+04,04,Docker,Docker / Kubernetes / CI/CD / Jenkins / Git,,SUPPORTED,SUPPORTED,Đúng,Docker,"Thành thạo Docker, Kubernetes",CandidateSkill,Docker,
+04,04,Kubernetes,Docker / Kubernetes / CI/CD / Jenkins / Git,,SUPPORTED,SUPPORTED,Đúng,Kubernetes,"Thành thạo Docker, Kubernetes",CandidateSkill,Kubernetes,
+04,04,CI/CD,Docker / Kubernetes / CI/CD / Jenkins / Git,,SUPPORTED,SUPPORTED,Đúng,CI/CD,"Yêu cầu sử dụng tốt CI/CD, Jenkins",CandidateSkill,CI/CD,"`CI/CD` phải là MỘT yêu cầu, không tách thành CI và CD"
+04,04,Jenkins,Docker / Kubernetes / CI/CD / Jenkins / Git,,SUPPORTED,SUPPORTED,Đúng,Jenkins,"Yêu cầu sử dụng tốt CI/CD, Jenkins",CandidateSkill,Jenkins,
+04,04,Git,Docker / Kubernetes / CI/CD / Jenkins / Git,,SUPPORTED,SUPPORTED,Đúng,Git,Bắt buộc biết sử dụng Git,CandidateSkill,Git,
+04,04,AWS,"AWS, Terraform (ưu tiên)",,SUPPORTED,SUPPORTED,Đúng,AWS,Ưu tiên ứng viên biết AWS,CandidateSkill,AWS,
+04,04,Terraform,"AWS, Terraform (ưu tiên)",,SUPPORTED,SUPPORTED,Đúng,Terraform,Biết thêm Terraform là lợi thế,CandidateSkill,Terraform,
+05,05,Data Analysis,"Phân tích dữ liệu, tối thiểu 2 năm",2,SUPPORTED,UNCERTAIN,Sai,phân tích dữ liệu,Tối thiểu 2 năm kinh nghiệm phân tích dữ liệu,CandidateSkill,Data Analysis,từ Tháng 3/2022 tới Tháng 11/2025
+05,05,SQL,SQL / Power BI / Python / Pandas,,SUPPORTED,SUPPORTED,Đúng,SQL,"Thành thạo SQL, Power BI",CandidateSkill,SQL,
+05,05,Power BI,SQL / Power BI / Python / Pandas,,SUPPORTED,SUPPORTED,Đúng,Power BI,"Thành thạo SQL, Power BI",CandidateSkill,Power BI,
+05,05,Python,SQL / Power BI / Python / Pandas,,SUPPORTED,SUPPORTED,Đúng,Python,"Yêu cầu sử dụng tốt Python, Pandas",CandidateSkill,Python,
+05,05,Pandas,SQL / Power BI / Python / Pandas,,SUPPORTED,SUPPORTED,Đúng,Pandas,"Yêu cầu sử dụng tốt Python, Pandas",CandidateSkill,Pandas,
+05,05,Tableau,Tableau (ưu tiên),,SUPPORTED,SUPPORTED,Đúng,Tableau,Ưu tiên ứng viên biết Tableau,CandidateSkill,Tableau,
+05,05,Machine Learning,Machine Learning (ưu tiên),,NOT_FOUND,NOT_FOUND,Đúng,Machine Learning,Biết thêm Machine Learning là lợi thế,,,
+06,06,Business Analysis,"Phân tích nghiệp vụ, tối thiểu 2 năm",2,SUPPORTED,UNCERTAIN,Sai,phân tích nghiệp vụ,Tối thiểu 2 năm kinh nghiệm phân tích nghiệp vụ,CandidateSkill,Business Analysis,từ 01/2022 tới 10/2025
+06,06,Business Analysis,Business Analysis / UML / BPMN / User Story,,SUPPORTED,SUPPORTED,Đúng,Business Analysis,"Thành thạo Business Analysis, UML",CandidateSkill,Business Analysis,
+06,06,UML,Business Analysis / UML / BPMN / User Story,,SUPPORTED,SUPPORTED,Đúng,UML,"Thành thạo Business Analysis, UML",CandidateSkill,UML,
+06,06,BPMN,Business Analysis / UML / BPMN / User Story,,SUPPORTED,SUPPORTED,Đúng,BPMN,"Yêu cầu sử dụng tốt BPMN, User Story",CandidateSkill,BPMN,
+06,06,User Story,Business Analysis / UML / BPMN / User Story,,SUPPORTED,SUPPORTED,Đúng,User Story,"Yêu cầu sử dụng tốt BPMN, User Story",CandidateSkill,User Story,
+06,06,Agile,"Agile, SQL (ưu tiên)",,SUPPORTED,SUPPORTED,Đúng,Agile,Ưu tiên ứng viên biết Agile,CandidateSkill,Agile,
+06,06,SQL,"Agile, SQL (ưu tiên)",,SUPPORTED,SUPPORTED,Đúng,SQL,Biết thêm SQL là lợi thế,CandidateSkill,SQL,
+07,07,UI/UX,"Thiết kế giao diện, tối thiểu 2 năm",2,SUPPORTED,SUPPORTED,Đúng,UI/UX,Tối thiểu 2 năm kinh nghiệm thiết kế giao diện,CandidateExperience,UI/UX Designer - Công ty Cổ phần Sáng tạo Nam Việt (2023-04 - hiện tại),từ 04/2023 tới nay cộng việc trước đó
+07,07,Figma,Figma / UI Design / UX Research / Wireframe,,SUPPORTED,SUPPORTED,Đúng,Figma,"Thành thạo Figma, UI Design",CandidateSkill,Figma,"CV này hai cột, chú ý việc trích chữ"
+07,07,UI Design,Figma / UI Design / UX Research / Wireframe,,SUPPORTED,SUPPORTED,Đúng,UI Design,"Thành thạo Figma, UI Design",CandidateSkill,UI Design,"CV này hai cột, chú ý việc trích chữ"
+07,07,UX Research,Figma / UI Design / UX Research / Wireframe,,SUPPORTED,SUPPORTED,Đúng,UX Research,"Yêu cầu sử dụng tốt UX Research, Wireframe",CandidateSkill,UX Research,"CV này hai cột, chú ý việc trích chữ"
+07,07,Wireframe,Figma / UI Design / UX Research / Wireframe,,SUPPORTED,SUPPORTED,Đúng,Wireframe,"Yêu cầu sử dụng tốt UX Research, Wireframe",CandidateSkill,Wireframe,"CV này hai cột, chú ý việc trích chữ"
+07,07,Adobe XD,"Adobe XD, Prototype (ưu tiên)",,SUPPORTED,SUPPORTED,Đúng,Adobe XD,Ưu tiên ứng viên biết Adobe XD,CandidateSkill,Adobe XD,
+07,07,Prototype,"Adobe XD, Prototype (ưu tiên)",,SUPPORTED,SUPPORTED,Đúng,Prototype,Biết thêm Prototype là lợi thế,CandidateSkill,Prototype,
+08,09,Kế toán tổng hợp,"Kế toán tổng hợp, tối thiểu 3 năm",3,SUPPORTED,SUPPORTED,Đúng,Kế toán tổng hợp,Tối thiểu 3 năm kinh nghiệm kế toán tổng hợp,CandidateExperience,Kế toán tổng hợp - Công ty TNHH Sản xuất Bao bì Tân Phú (2021-04 - 2025-10),từ Tháng 4/2021 tới Tháng 10/2025
+08,09,Kế toán thuế,Kế toán thuế / Báo cáo tài chính / MISA / Excel,,SUPPORTED,SUPPORTED,Đúng,Kế toán thuế,"Thành thạo Kế toán thuế, Báo cáo tài chính",CandidateSkill,Kế toán thuế,CV ghi `Excel (nâng cao)`
+08,09,Báo cáo tài chính,Kế toán thuế / Báo cáo tài chính / MISA / Excel,,SUPPORTED,SUPPORTED,Đúng,Báo cáo tài chính,"Thành thạo Kế toán thuế, Báo cáo tài chính",CandidateSkill,Báo cáo tài chính,CV ghi `Excel (nâng cao)`
+08,09,MISA,Kế toán thuế / Báo cáo tài chính / MISA / Excel,,SUPPORTED,SUPPORTED,Đúng,MISA,"Yêu cầu sử dụng tốt MISA, Excel",CandidateSkill,MISA,CV ghi `Excel (nâng cao)`
+08,09,Excel,Kế toán thuế / Báo cáo tài chính / MISA / Excel,,SUPPORTED,SUPPORTED,Đúng,Excel,"Yêu cầu sử dụng tốt MISA, Excel",CandidateSkill,Excel (nâng cao),CV ghi `Excel (nâng cao)`
+08,09,Phân tích tài chính,Phân tích tài chính (ưu tiên),,SUPPORTED,SUPPORTED,Đúng,Phân tích tài chính,Ưu tiên ứng viên biết Phân tích tài chính,CandidateSkill,Phân tích tài chính,
+08,09,Chứng chỉ Kế toán trưởng,Chứng chỉ Kế toán trưởng (ưu tiên),,SUPPORTED,NOT_FOUND,Sai,Kế toán trưởng,Có chứng chỉ Kế toán trưởng là lợi thế,,,"T36b: CV 09 ghi 'Chứng chỉ Kế toán trưởng (2023)' ở mục Chứng chỉ, trùng nguyên văn yêu cầu nên nhãn theo sự thật là Có bằng chứng (trước T36b nhãn là Không tìm thấy, đặt theo dự đoán hệ thống bỏ sót). Đây không phải kỹ năng trong từ điển nên hệ thống nhiều khả năng bỏ sót: điểm đáng bàn trong khóa luận."
+01,08,React,Toàn bộ 8 yêu cầu,1,NOT_FOUND,NOT_FOUND,Đúng,React,Tối thiểu 1 năm kinh nghiệm với React,,,"cặp lệch ngành, dùng để kiểm tra hệ thống không khớp bừa"
+01,08,HTML,Toàn bộ 8 yêu cầu,,NOT_FOUND,NOT_FOUND,Đúng,HTML,"Thành thạo HTML, CSS, JavaScript",,,
+01,08,CSS,Toàn bộ 8 yêu cầu,,NOT_FOUND,NOT_FOUND,Đúng,CSS,"Thành thạo HTML, CSS, JavaScript",,,
+01,08,JavaScript,Toàn bộ 8 yêu cầu,,NOT_FOUND,NOT_FOUND,Đúng,JavaScript,"Thành thạo HTML, CSS, JavaScript",,,
+01,08,TypeScript,Toàn bộ 8 yêu cầu,,NOT_FOUND,NOT_FOUND,Đúng,TypeScript,Yêu cầu sử dụng tốt TypeScript,,,
+01,08,Git,Toàn bộ 8 yêu cầu,,NOT_FOUND,NOT_FOUND,Đúng,Git,Bắt buộc biết sử dụng Git,,,
+01,08,Next.js,Toàn bộ 8 yêu cầu,,NOT_FOUND,NOT_FOUND,Đúng,Next.js,Ưu tiên ứng viên biết Next.js,,,
+01,08,Figma,Toàn bộ 8 yêu cầu,,NOT_FOUND,NOT_FOUND,Đúng,Figma,Biết thêm Figma là lợi thế,,,
+05,10,Data Analysis,Toàn bộ 7 yêu cầu,2,NOT_FOUND,NOT_FOUND,Đúng,phân tích dữ liệu,Tối thiểu 2 năm kinh nghiệm phân tích dữ liệu,,,"cặp lệch ngành, hồ sơ chỉ có 3 kỹ năng"
+05,10,SQL,Toàn bộ 7 yêu cầu,,NOT_FOUND,NOT_FOUND,Đúng,SQL,"Thành thạo SQL, Power BI",,,
+05,10,Power BI,Toàn bộ 7 yêu cầu,,NOT_FOUND,NOT_FOUND,Đúng,Power BI,"Thành thạo SQL, Power BI",,,
+05,10,Python,Toàn bộ 7 yêu cầu,,NOT_FOUND,NOT_FOUND,Đúng,Python,"Yêu cầu sử dụng tốt Python, Pandas",,,
+05,10,Pandas,Toàn bộ 7 yêu cầu,,NOT_FOUND,NOT_FOUND,Đúng,Pandas,"Yêu cầu sử dụng tốt Python, Pandas",,,
+05,10,Tableau,Toàn bộ 7 yêu cầu,,NOT_FOUND,NOT_FOUND,Đúng,Tableau,Ưu tiên ứng viên biết Tableau,,,
+05,10,Machine Learning,Toàn bộ 7 yêu cầu,,NOT_FOUND,NOT_FOUND,Đúng,Machine Learning,Biết thêm Machine Learning là lợi thế,,,

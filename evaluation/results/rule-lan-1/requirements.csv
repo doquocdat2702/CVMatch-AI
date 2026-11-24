@@ -1,0 +1,9 @@
+﻿JD,File,Nhãn tổng,Nhãn bắt buộc,Nhãn ưu tiên,Hệ thống tổng,Hệ thống bắt buộc,Hệ thống ưu tiên,Hệ thống không bắt buộc,Ghép được với nhãn,Thiếu so với nhãn,Thừa so với nhãn,Phân loại đúng (trên số ghép được),Gắn được Skill,Rule không phân loại được,Số năm đúng,Yêu cầu thiếu,Yêu cầu thừa
+01,JD_01_Frontend_React.txt,8,6,2,11,6,5,0,8,0,3,8/8,8/11,3,1/1,,"Phối hợp với đội Backend để kết nối giao diện với API; Tối ưu tốc độ tải trang; trải nghiệm người dùng trên cả máy tính lẫn điện thoại"
+02,JD_02_Backend_Nodejs.txt,9,7,2,13,7,6,0,9,0,4,9/9,9/13,4,1/1,,"Xây dựng; Thiết kế cơ sở dữ liệu; Viết tài liệu kỹ thuật; tham gia rà soát mã nguồn trong nhóm"
+03,JD_03_Tester_QA.txt,7,5,2,12,5,7,0,7,0,5,7/7,6/12,5,1/1,,"Viết; duy trì bộ test case cho các phân hệ được phân công; Ghi nhận lỗi; theo dõi tới khi lỗi được sửa; xác nhận lại"
+04,JD_04_DevOps.txt,8,6,2,13,6,7,0,8,0,5,8/8,8/13,5,1/1,,"Xây dựng; duy trì quy trình triển khai tự động; Thiết lập giám sát; cảnh báo; xử lý sự cố hệ thống"
+05,JD_05_Data_Analyst.txt,7,5,2,7,5,2,0,7,0,0,7/7,7/7,0,1/1,,
+06,JD_06_Business_Analyst.txt,7,5,2,12,6,6,0,7,0,5,7/7,7/12,4,1/1,,"khách hàng để thu thập; Viết tài liệu đặc tả; vẽ sơ đồ quy trình nghiệp vụ; Theo sát tiến độ phát triển; nghiệm thu tính năng cùng khách hàng"
+07,JD_07_UIUX_Designer.txt,7,5,2,13,5,8,0,7,0,6,7/7,7/13,6,1/1,,"Thiết kế giao diện cho các ứng dụng web; di động của công ty; Xây dựng; duy trì hệ thống thiết kế dùng chung giữa các sản phẩm; Thực hiện phỏng vấn người dùng; kiểm thử khả năng dùng được trước mỗi đợt phát hành"
+08,JD_08_Ke_toan_tong_hop.txt,7,5,2,11,5,6,0,7,0,4,7/7,6/11,4,1/1,,"Phụ trách sổ sách kế toán; lập báo cáo tài chính của công ty; Kê khai; quyết toán thuế theo đúng thời hạn quy định"

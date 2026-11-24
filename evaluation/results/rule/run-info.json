@@ -1,0 +1,53 @@
+{
+  "mode": "rule",
+  "database": "cv_matching_test",
+  "model": null,
+  "refreshCache": false,
+  "ranAt": "2026-11-24T05:34:01.980Z",
+  "durationMs": 6845,
+  "node": "v24.14.0",
+  "network": {
+    "calls": 0,
+    "blocked": 0,
+    "cacheHits": 0,
+    "cacheWrites": 0,
+    "statuses": {},
+    "durationsMs": [],
+    "quotaHit": false,
+    "capHit": false,
+    "tokens": {
+      "prompt": 0,
+      "output": 0,
+      "thoughts": 0,
+      "total": 0
+    },
+    "avgCallMs": null
+  },
+  "dbCountsBefore": {
+    "user": 25,
+    "candidateProfile": 14,
+    "cV": 26,
+    "candidateSkill": 109,
+    "candidateExperience": 3,
+    "candidateEducation": 2,
+    "skill": 135,
+    "job": 16,
+    "jobRequirement": 55,
+    "application": 5,
+    "notification": 17
+  },
+  "dbCountsAfter": {
+    "user": 25,
+    "candidateProfile": 14,
+    "cV": 26,
+    "candidateSkill": 109,
+    "candidateExperience": 3,
+    "candidateEducation": 2,
+    "skill": 135,
+    "job": 16,
+    "jobRequirement": 55,
+    "application": 5,
+    "notification": 17
+  },
+  "dbUnchanged": true
+}

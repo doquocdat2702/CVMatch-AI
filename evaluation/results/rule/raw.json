@@ -1,0 +1,5732 @@
+{
+  "summary": {
+    "mode": "rule",
+    "skills": {
+      "micro": {
+        "tp": 81,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.9759,
+        "recall": 1,
+        "f1": 0.9878
+      },
+      "macro": {
+        "precision": 0.9784,
+        "recall": 1,
+        "f1": 0.9886
+      },
+      "systemTotal": 83,
+      "labelTotal": 81
+    },
+    "experiences": {
+      "label": 18,
+      "system": 0,
+      "found": 0,
+      "positionOk": 0,
+      "companyOk": 0,
+      "startOk": 0,
+      "endOk": 0,
+      "allFieldsOk": 0,
+      "currentTotal": 5,
+      "currentOk": 0,
+      "extra": 0
+    },
+    "educations": {
+      "label": 10,
+      "system": 0,
+      "found": 0,
+      "schoolOk": 0,
+      "majorOk": 0,
+      "extra": 0
+    },
+    "nlpFailedCvs": [],
+    "objective": {
+      "correct": 9,
+      "total": 10,
+      "found": 8,
+      "labelHas": 9
+    },
+    "jd": {
+      "labelTotal": 60,
+      "systemTotal": 60,
+      "matched": 60,
+      "missing": 0,
+      "extra": 0,
+      "typeCorrect": 60,
+      "typeAccuracyOnMatched": 1,
+      "withSkill": 59,
+      "unresolved": 0,
+      "yearsCorrect": 8,
+      "checks": {
+        "htmlCssJs": {
+          "names": [
+            "HTML",
+            "CSS",
+            "JavaScript"
+          ],
+          "pass": true
+        },
+        "cicd": {
+          "names": [
+            "CI/CD",
+            "Jenkins"
+          ],
+          "pass": true
+        }
+      }
+    },
+    "pairs": {
+      "correct": 67,
+      "total": 75,
+      "accuracy": 0.8933,
+      "confusion": {
+        "SUPPORTED": {
+          "SUPPORTED": 48,
+          "UNCERTAIN": 7,
+          "NOT_FOUND": 1,
+          "MISSING": 0
+        },
+        "UNCERTAIN": {
+          "SUPPORTED": 0,
+          "UNCERTAIN": 1,
+          "NOT_FOUND": 0,
+          "MISSING": 0
+        },
+        "NOT_FOUND": {
+          "SUPPORTED": 0,
+          "UNCERTAIN": 0,
+          "NOT_FOUND": 18,
+          "MISSING": 0
+        }
+      },
+      "coverageExactMatches": 3,
+      "years": {
+        "labeledSupported": 7,
+        "correctOnSupported": 0,
+        "react0101": {
+          "expected": "UNCERTAIN",
+          "system": "UNCERTAIN",
+          "evidence": "Frontend để áp dụng kiến thức về React và JavaScript vào sản phẩm thực tế. Trong hai năm tới,"
+        },
+        "all": [
+          {
+            "jd": "01",
+            "cv": "01",
+            "label": "React",
+            "years": 1,
+            "expected": "UNCERTAIN",
+            "system": "UNCERTAIN",
+            "evidence": "Frontend để áp dụng kiến thức về React và JavaScript vào sản phẩm thực tế. Trong hai năm tới,"
+          },
+          {
+            "jd": "02",
+            "cv": "02",
+            "label": "Node.js",
+            "years": 2,
+            "expected": "SUPPORTED",
+            "system": "UNCERTAIN",
+            "evidence": "Node.js"
+          },
+          {
+            "jd": "03",
+            "cv": "03",
+            "label": "Kiểm thử phần mềm",
+            "years": 1,
+            "expected": "SUPPORTED",
+            "system": "UNCERTAIN",
+            "evidence": "Chuyên viên Kiểm thử phần mềm"
+          },
+          {
+            "jd": "04",
+            "cv": "04",
+            "label": "Linux",
+            "years": 2,
+            "expected": "SUPPORTED",
+            "system": "UNCERTAIN",
+            "evidence": "Linux"
+          },
+          {
+            "jd": "05",
+            "cv": "05",
+            "label": "Data Analysis",
+            "years": 2,
+            "expected": "SUPPORTED",
+            "system": "UNCERTAIN",
+            "evidence": "Chuyên viên Phân tích dữ liệu"
+          },
+          {
+            "jd": "06",
+            "cv": "06",
+            "label": "Business Analysis",
+            "years": 2,
+            "expected": "SUPPORTED",
+            "system": "UNCERTAIN",
+            "evidence": "Chuyên viên Phân tích nghiệp vụ"
+          },
+          {
+            "jd": "07",
+            "cv": "07",
+            "label": "UI/UX",
+            "years": 2,
+            "expected": "SUPPORTED",
+            "system": "UNCERTAIN",
+            "evidence": "Nhân viên Thiết kế UI/UX"
+          },
+          {
+            "jd": "08",
+            "cv": "09",
+            "label": "Kế toán tổng hợp",
+            "years": 3,
+            "expected": "SUPPORTED",
+            "system": "UNCERTAIN",
+            "evidence": "Kế toán tổng hợp"
+          },
+          {
+            "jd": "01",
+            "cv": "08",
+            "label": "React",
+            "years": 1,
+            "expected": "NOT_FOUND",
+            "system": "NOT_FOUND",
+            "evidence": null
+          },
+          {
+            "jd": "05",
+            "cv": "10",
+            "label": "Data Analysis",
+            "years": 2,
+            "expected": "NOT_FOUND",
+            "system": "NOT_FOUND",
+            "evidence": null
+          }
+        ]
+      }
+    },
+    "matrix": {
+      "diagonalStrictMaxRows": 8,
+      "meanDiagonal": 79.9,
+      "meanOffDiagonal": 4.3
+    }
+  },
+  "cvs": [
+    {
+      "id": "01",
+      "file": "CV_01_Frontend_Fresher.pdf",
+      "textLength": 909,
+      "skills": {
+        "label": [
+          "JavaScript",
+          "React",
+          "HTML",
+          "CSS",
+          "Git",
+          "REST API",
+          "Figma",
+          "TOEIC"
+        ],
+        "system": [
+          {
+            "name": "JavaScript",
+            "rawName": "JavaScript",
+            "skillId": 1,
+            "evidence": "Frontend để áp dụng kiến thức về React và JavaScript vào sản phẩm thực tế. Trong hai năm tới,"
+          },
+          {
+            "name": "React",
+            "rawName": "React",
+            "skillId": 3,
+            "evidence": "Frontend để áp dụng kiến thức về React và JavaScript vào sản phẩm thực tế. Trong hai năm tới,"
+          },
+          {
+            "name": "HTML",
+            "rawName": "HTML",
+            "skillId": 17,
+            "evidence": "HTML"
+          },
+          {
+            "name": "CSS",
+            "rawName": "CSS",
+            "skillId": 18,
+            "evidence": "CSS"
+          },
+          {
+            "name": "Git",
+            "rawName": "Git",
+            "skillId": 21,
+            "evidence": "Git"
+          },
+          {
+            "name": "REST API",
+            "rawName": "REST API",
+            "skillId": 19,
+            "evidence": "REST API"
+          },
+          {
+            "name": "Figma",
+            "rawName": "Figma",
+            "skillId": 66,
+            "evidence": "Figma (cơ bản)"
+          },
+          {
+            "name": "TOEIC",
+            "rawName": "TOEIC",
+            "skillId": 124,
+            "evidence": "TOEIC 700 (2025)"
+          }
+        ],
+        "tp": [
+          {
+            "label": "JavaScript",
+            "system": "JavaScript"
+          },
+          {
+            "label": "React",
+            "system": "React"
+          },
+          {
+            "label": "HTML",
+            "system": "HTML"
+          },
+          {
+            "label": "CSS",
+            "system": "CSS"
+          },
+          {
+            "label": "Git",
+            "system": "Git"
+          },
+          {
+            "label": "REST API",
+            "system": "REST API"
+          },
+          {
+            "label": "Figma",
+            "system": "Figma"
+          },
+          {
+            "label": "TOEIC",
+            "system": "TOEIC"
+          }
+        ],
+        "fp": [],
+        "fn": [],
+        "counts": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0
+        },
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "labelSkillNames": [
+          {
+            "label": "JavaScript",
+            "skill": "JavaScript"
+          },
+          {
+            "label": "React",
+            "skill": "React"
+          },
+          {
+            "label": "HTML",
+            "skill": "HTML"
+          },
+          {
+            "label": "CSS",
+            "skill": "CSS"
+          },
+          {
+            "label": "Git",
+            "skill": "Git"
+          },
+          {
+            "label": "REST API",
+            "skill": "REST API"
+          },
+          {
+            "label": "Figma",
+            "skill": "Figma"
+          },
+          {
+            "label": "TOEIC",
+            "skill": "TOEIC"
+          }
+        ]
+      },
+      "experiences": {
+        "label": 1,
+        "system": 0,
+        "details": [
+          {
+            "ref": {
+              "position": "Thực tập sinh Frontend",
+              "company": "Công ty TNHH Giải pháp Số Minh Khôi",
+              "start": "2025-06",
+              "end": "2025-12",
+              "text": "06/2025 - 12/2025"
+            },
+            "system": null,
+            "found": false,
+            "positionOk": false,
+            "companyOk": false,
+            "startOk": false,
+            "endOk": false,
+            "isCurrent": false
+          }
+        ]
+      },
+      "educations": {
+        "label": 1,
+        "system": 0,
+        "details": [
+          {
+            "ref": {
+              "school": "Trường Đại học Khoa học Tự nhiên",
+              "major": "Công nghệ thông tin",
+              "text": "2021 - 2025"
+            },
+            "system": null,
+            "found": false,
+            "schoolOk": false,
+            "majorOk": false
+          }
+        ]
+      },
+      "nlpFailed": false,
+      "objective": {
+        "label": true,
+        "labelHeading": "MỤC TIÊU NGHỀ NGHIỆP",
+        "system": true,
+        "correct": true,
+        "ruleReason": null,
+        "length": 276,
+        "text": "Sinh viên mới tốt nghiệp ngành Công nghệ thông tin, mong muốn làm việc ở vị trí Lập trình viên Frontend để áp dụng kiến thức về React và JavaScript vào sản phẩm thực tế. Trong hai năm tới, tôi đặt mục tiêu trở thành lập trình viên Frontend có thể đảm nhận độc lập một phân hệ."
+      },
+      "parserErrors": {
+        "rule": null,
+        "nlp": null
+      }
+    },
+    {
+      "id": "02",
+      "file": "CV_02_Backend_3years.pdf",
+      "textLength": 1014,
+      "skills": {
+        "label": [
+          "Node.js",
+          "Express",
+          "TypeScript",
+          "MySQL",
+          "PostgreSQL",
+          "Docker",
+          "Redis",
+          "REST API",
+          "Git",
+          "Linux"
+        ],
+        "system": [
+          {
+            "name": "Automation Testing",
+            "rawName": "automated testing",
+            "skillId": 34,
+            "evidence": "teams that practice code review and automated testing."
+          },
+          {
+            "name": "Node.js",
+            "rawName": "Node.js",
+            "skillId": 4,
+            "evidence": "Node.js"
+          },
+          {
+            "name": "Express",
+            "rawName": "Express",
+            "skillId": 134,
+            "evidence": "Express"
+          },
+          {
+            "name": "TypeScript",
+            "rawName": "TypeScript",
+            "skillId": 2,
+            "evidence": "TypeScript"
+          },
+          {
+            "name": "MySQL",
+            "rawName": "MySQL",
+            "skillId": 24,
+            "evidence": "MySQL"
+          },
+          {
+            "name": "PostgreSQL",
+            "rawName": "PostgreSQL",
+            "skillId": 25,
+            "evidence": "PostgreSQL"
+          },
+          {
+            "name": "Docker",
+            "rawName": "Docker",
+            "skillId": 40,
+            "evidence": "Docker"
+          },
+          {
+            "name": "Redis",
+            "rawName": "Redis",
+            "skillId": 57,
+            "evidence": "Redis"
+          },
+          {
+            "name": "REST API",
+            "rawName": "REST API",
+            "skillId": 19,
+            "evidence": "REST API"
+          },
+          {
+            "name": "Git",
+            "rawName": "Git",
+            "skillId": 21,
+            "evidence": "Git"
+          },
+          {
+            "name": "Linux",
+            "rawName": "Linux",
+            "skillId": 42,
+            "evidence": "Linux"
+          }
+        ],
+        "tp": [
+          {
+            "label": "Node.js",
+            "system": "Node.js"
+          },
+          {
+            "label": "Express",
+            "system": "Express"
+          },
+          {
+            "label": "TypeScript",
+            "system": "TypeScript"
+          },
+          {
+            "label": "MySQL",
+            "system": "MySQL"
+          },
+          {
+            "label": "PostgreSQL",
+            "system": "PostgreSQL"
+          },
+          {
+            "label": "Docker",
+            "system": "Docker"
+          },
+          {
+            "label": "Redis",
+            "system": "Redis"
+          },
+          {
+            "label": "REST API",
+            "system": "REST API"
+          },
+          {
+            "label": "Git",
+            "system": "Git"
+          },
+          {
+            "label": "Linux",
+            "system": "Linux"
+          }
+        ],
+        "fp": [
+          "Automation Testing"
+        ],
+        "fn": [],
+        "counts": {
+          "tp": 10,
+          "fp": 1,
+          "fn": 0
+        },
+        "precision": 0.9091,
+        "recall": 1,
+        "f1": 0.9524,
+        "labelSkillNames": [
+          {
+            "label": "Node.js",
+            "skill": "Node.js"
+          },
+          {
+            "label": "Express",
+            "skill": "Express"
+          },
+          {
+            "label": "TypeScript",
+            "skill": "TypeScript"
+          },
+          {
+            "label": "MySQL",
+            "skill": "MySQL"
+          },
+          {
+            "label": "PostgreSQL",
+            "skill": "PostgreSQL"
+          },
+          {
+            "label": "Docker",
+            "skill": "Docker"
+          },
+          {
+            "label": "Redis",
+            "skill": "Redis"
+          },
+          {
+            "label": "REST API",
+            "skill": "REST API"
+          },
+          {
+            "label": "Git",
+            "skill": "Git"
+          },
+          {
+            "label": "Linux",
+            "skill": "Linux"
+          }
+        ]
+      },
+      "experiences": {
+        "label": 2,
+        "system": 0,
+        "details": [
+          {
+            "ref": {
+              "position": "Backend Developer",
+              "company": "Công ty Cổ phần Công nghệ Vạn Xuân",
+              "start": "2023-03",
+              "end": null,
+              "text": "03/2023 - Present"
+            },
+            "system": null,
+            "found": false,
+            "positionOk": false,
+            "companyOk": false,
+            "startOk": false,
+            "endOk": false,
+            "isCurrent": true
+          },
+          {
+            "ref": {
+              "position": "Lập trình viên",
+              "company": "Công ty TNHH Phần mềm Tân Tiến",
+              "start": "2022-08",
+              "end": "2023-02",
+              "text": "08/2022 - 02/2023"
+            },
+            "system": null,
+            "found": false,
+            "positionOk": false,
+            "companyOk": false,
+            "startOk": false,
+            "endOk": false,
+            "isCurrent": false
+          }
+        ]
+      },
+      "educations": {
+        "label": 1,
+        "system": 0,
+        "details": [
+          {
+            "ref": {
+              "school": "Trường Đại học Bách khoa Hà Nội",
+              "major": "Kỹ thuật phần mềm",
+              "text": "2018 - 2022"
+            },
+            "system": null,
+            "found": false,
+            "schoolOk": false,
+            "majorOk": false
+          }
+        ]
+      },
+      "nlpFailed": false,
+      "objective": {
+        "label": true,
+        "labelHeading": "Career Objective",
+        "system": true,
+        "correct": true,
+        "ruleReason": null,
+        "length": 239,
+        "text": "Backend developer with three years of experience building internal web systems. Seeking a position where I can work on service design and improve system reliability. I am interested in teams that practice code review and automated testing."
+      },
+      "parserErrors": {
+        "rule": null,
+        "nlp": null
+      }
+    },
+    {
+      "id": "03",
+      "file": "CV_03_Tester_QA.docx",
+      "textLength": 869,
+      "skills": {
+        "label": [
+          "Manual Testing",
+          "Test Case",
+          "Jira",
+          "Postman",
+          "Selenium",
+          "SQL",
+          "QA"
+        ],
+        "system": [
+          {
+            "name": "Kiểm thử phần mềm",
+            "rawName": "Kiểm thử phần mềm",
+            "skillId": 135,
+            "evidence": "Chuyên viên Kiểm thử phần mềm"
+          },
+          {
+            "name": "Automation Testing",
+            "rawName": "kiểm thử tự động",
+            "skillId": 34,
+            "evidence": "Mong muốn làm việc trong nhóm QA của một công ty phần mềm, tập trung vào kiểm thử chức năng và từng bước chuyển sang kiểm thử tự động."
+          },
+          {
+            "name": "Manual Testing",
+            "rawName": "Manual Testing",
+            "skillId": 33,
+            "evidence": "Manual Testing"
+          },
+          {
+            "name": "Test Case",
+            "rawName": "Test Case",
+            "skillId": 38,
+            "evidence": "Test Case"
+          },
+          {
+            "name": "Jira",
+            "rawName": "Jira",
+            "skillId": 39,
+            "evidence": "Jira"
+          },
+          {
+            "name": "Postman",
+            "rawName": "Postman",
+            "skillId": 36,
+            "evidence": "Postman"
+          },
+          {
+            "name": "Selenium",
+            "rawName": "Selenium",
+            "skillId": 35,
+            "evidence": "Selenium"
+          },
+          {
+            "name": "SQL",
+            "rawName": "SQL",
+            "skillId": 23,
+            "evidence": "SQL"
+          }
+        ],
+        "tp": [
+          {
+            "label": "Manual Testing",
+            "system": "Manual Testing"
+          },
+          {
+            "label": "Test Case",
+            "system": "Test Case"
+          },
+          {
+            "label": "Jira",
+            "system": "Jira"
+          },
+          {
+            "label": "Postman",
+            "system": "Postman"
+          },
+          {
+            "label": "Selenium",
+            "system": "Selenium"
+          },
+          {
+            "label": "SQL",
+            "system": "SQL"
+          },
+          {
+            "label": "QA",
+            "system": "Kiểm thử phần mềm"
+          }
+        ],
+        "fp": [
+          "Automation Testing"
+        ],
+        "fn": [],
+        "counts": {
+          "tp": 7,
+          "fp": 1,
+          "fn": 0
+        },
+        "precision": 0.875,
+        "recall": 1,
+        "f1": 0.9333,
+        "labelSkillNames": [
+          {
+            "label": "Manual Testing",
+            "skill": "Manual Testing"
+          },
+          {
+            "label": "Test Case",
+            "skill": "Test Case"
+          },
+          {
+            "label": "Jira",
+            "skill": "Jira"
+          },
+          {
+            "label": "Postman",
+            "skill": "Postman"
+          },
+          {
+            "label": "Selenium",
+            "skill": "Selenium"
+          },
+          {
+            "label": "SQL",
+            "skill": "SQL"
+          },
+          {
+            "label": "QA",
+            "skill": "Kiểm thử phần mềm"
+          }
+        ]
+      },
+      "experiences": {
+        "label": 2,
+        "system": 0,
+        "details": [
+          {
+            "ref": {
+              "position": "Chuyên viên kiểm thử",
+              "company": "Công ty Cổ phần Giải pháp Sông Hàn",
+              "start": "2022-03",
+              "end": null,
+              "text": "T3/2022 – nay"
+            },
+            "system": null,
+            "found": false,
+            "positionOk": false,
+            "companyOk": false,
+            "startOk": false,
+            "endOk": false,
+            "isCurrent": true
+          },
+          {
+            "ref": {
+              "position": "Thực tập sinh kiểm thử",
+              "company": "Công ty TNHH Công nghệ Biển Đông",
+              "start": "2021-06",
+              "end": "2022-02",
+              "text": "T6/2021 – T2/2022"
+            },
+            "system": null,
+            "found": false,
+            "positionOk": false,
+            "companyOk": false,
+            "startOk": false,
+            "endOk": false,
+            "isCurrent": false
+          }
+        ]
+      },
+      "educations": {
+        "label": 1,
+        "system": 0,
+        "details": [
+          {
+            "ref": {
+              "school": "Trường Đại học Duy Tân",
+              "major": "Hệ thống thông tin",
+              "text": "2017 - 2021"
+            },
+            "system": null,
+            "found": false,
+            "schoolOk": false,
+            "majorOk": false
+          }
+        ]
+      },
+      "nlpFailed": false,
+      "objective": {
+        "label": true,
+        "labelHeading": "Mục tiêu",
+        "system": true,
+        "correct": true,
+        "ruleReason": null,
+        "length": 134,
+        "text": "Mong muốn làm việc trong nhóm QA của một công ty phần mềm, tập trung vào kiểm thử chức năng và từng bước chuyển sang kiểm thử tự động."
+      },
+      "parserErrors": {
+        "rule": null,
+        "nlp": null
+      }
+    },
+    {
+      "id": "04",
+      "file": "CV_04_DevOps.pdf",
+      "textLength": 941,
+      "skills": {
+        "label": [
+          "Docker",
+          "Kubernetes",
+          "CI/CD",
+          "Jenkins",
+          "Linux",
+          "Nginx",
+          "AWS",
+          "Terraform",
+          "Git",
+          "Networking",
+          "System Administration"
+        ],
+        "system": [
+          {
+            "name": "Docker",
+            "rawName": "Docker",
+            "skillId": 40,
+            "evidence": "Docker"
+          },
+          {
+            "name": "Kubernetes",
+            "rawName": "Kubernetes",
+            "skillId": 41,
+            "evidence": "Kubernetes"
+          },
+          {
+            "name": "CI/CD",
+            "rawName": "CI/CD",
+            "skillId": 46,
+            "evidence": "CI/CD"
+          },
+          {
+            "name": "Jenkins",
+            "rawName": "Jenkins",
+            "skillId": 47,
+            "evidence": "Jenkins"
+          },
+          {
+            "name": "Linux",
+            "rawName": "Linux",
+            "skillId": 42,
+            "evidence": "Linux"
+          },
+          {
+            "name": "Nginx",
+            "rawName": "Nginx",
+            "skillId": 48,
+            "evidence": "Nginx"
+          },
+          {
+            "name": "AWS",
+            "rawName": "AWS",
+            "skillId": 43,
+            "evidence": "AWS"
+          },
+          {
+            "name": "Terraform",
+            "rawName": "Terraform",
+            "skillId": 49,
+            "evidence": "Terraform"
+          },
+          {
+            "name": "Git",
+            "rawName": "Git",
+            "skillId": 21,
+            "evidence": "Git"
+          },
+          {
+            "name": "Networking",
+            "rawName": "TCP/IP",
+            "skillId": 82,
+            "evidence": "TCP/IP"
+          },
+          {
+            "name": "System Administration",
+            "rawName": "Quản trị hệ thống",
+            "skillId": 81,
+            "evidence": "Quản trị hệ thống Tháng 7/2019 - Tháng 4/2021"
+          }
+        ],
+        "tp": [
+          {
+            "label": "Docker",
+            "system": "Docker"
+          },
+          {
+            "label": "Kubernetes",
+            "system": "Kubernetes"
+          },
+          {
+            "label": "CI/CD",
+            "system": "CI/CD"
+          },
+          {
+            "label": "Jenkins",
+            "system": "Jenkins"
+          },
+          {
+            "label": "Linux",
+            "system": "Linux"
+          },
+          {
+            "label": "Nginx",
+            "system": "Nginx"
+          },
+          {
+            "label": "AWS",
+            "system": "AWS"
+          },
+          {
+            "label": "Terraform",
+            "system": "Terraform"
+          },
+          {
+            "label": "Git",
+            "system": "Git"
+          },
+          {
+            "label": "Networking",
+            "system": "Networking"
+          },
+          {
+            "label": "System Administration",
+            "system": "System Administration"
+          }
+        ],
+        "fp": [],
+        "fn": [],
+        "counts": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 0
+        },
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "labelSkillNames": [
+          {
+            "label": "Docker",
+            "skill": "Docker"
+          },
+          {
+            "label": "Kubernetes",
+            "skill": "Kubernetes"
+          },
+          {
+            "label": "CI/CD",
+            "skill": "CI/CD"
+          },
+          {
+            "label": "Jenkins",
+            "skill": "Jenkins"
+          },
+          {
+            "label": "Linux",
+            "skill": "Linux"
+          },
+          {
+            "label": "Nginx",
+            "skill": "Nginx"
+          },
+          {
+            "label": "AWS",
+            "skill": "AWS"
+          },
+          {
+            "label": "Terraform",
+            "skill": "Terraform"
+          },
+          {
+            "label": "Git",
+            "skill": "Git"
+          },
+          {
+            "label": "Networking",
+            "skill": "Networking"
+          },
+          {
+            "label": "System Administration",
+            "skill": "System Administration"
+          }
+        ]
+      },
+      "experiences": {
+        "label": 2,
+        "system": 0,
+        "details": [
+          {
+            "ref": {
+              "position": "Kỹ sư hệ thống",
+              "company": "Công ty Cổ phần Hạ tầng số Hoàng Gia",
+              "start": "2021-05",
+              "end": null,
+              "text": "Tháng 5/2021 - nay"
+            },
+            "system": null,
+            "found": false,
+            "positionOk": false,
+            "companyOk": false,
+            "startOk": false,
+            "endOk": false,
+            "isCurrent": true
+          },
+          {
+            "ref": {
+              "position": "Quản trị hệ thống",
+              "company": "Công ty TNHH Viễn thông Đại Việt",
+              "start": "2019-07",
+              "end": "2021-04",
+              "text": "Tháng 7/2019 - Tháng 4/2021"
+            },
+            "system": null,
+            "found": false,
+            "positionOk": false,
+            "companyOk": false,
+            "startOk": false,
+            "endOk": false,
+            "isCurrent": false
+          }
+        ]
+      },
+      "educations": {
+        "label": 1,
+        "system": 0,
+        "details": [
+          {
+            "ref": {
+              "school": "Học viện Công nghệ Bưu chính Viễn thông",
+              "major": "Mạng máy tính",
+              "text": "2015 - 2019"
+            },
+            "system": null,
+            "found": false,
+            "schoolOk": false,
+            "majorOk": false
+          }
+        ]
+      },
+      "nlpFailed": false,
+      "objective": {
+        "label": true,
+        "labelHeading": "ĐỊNH HƯỚNG NGHỀ NGHIỆP",
+        "system": true,
+        "correct": true,
+        "ruleReason": null,
+        "length": 169,
+        "text": "Tìm vị trí Kỹ sư DevOps trong môi trường có hệ thống chạy trên nhiều máy chủ, nơi tôi có thể xây dựng quy trình triển khai tự động và giám sát hệ thống một cách bài bản."
+      },
+      "parserErrors": {
+        "rule": null,
+        "nlp": null
+      }
+    },
+    {
+      "id": "05",
+      "file": "CV_05_Data_Analyst.pdf",
+      "textLength": 1020,
+      "skills": {
+        "label": [
+          "SQL",
+          "Power BI",
+          "Python",
+          "Pandas",
+          "Excel",
+          "Tableau",
+          "Data Analysis",
+          "ETL",
+          "Tiếng Anh giao tiếp",
+          "IELTS"
+        ],
+        "system": [
+          {
+            "name": "Data Analysis",
+            "rawName": "Phân tích dữ liệu",
+            "skillId": 54,
+            "evidence": "Chuyên viên Phân tích dữ liệu"
+          },
+          {
+            "name": "SQL",
+            "rawName": "SQL",
+            "skillId": 23,
+            "evidence": "SQL"
+          },
+          {
+            "name": "Power BI",
+            "rawName": "Power BI",
+            "skillId": 50,
+            "evidence": "Power BI"
+          },
+          {
+            "name": "Python",
+            "rawName": "Python",
+            "skillId": 5,
+            "evidence": "Python"
+          },
+          {
+            "name": "Pandas",
+            "rawName": "Pandas",
+            "skillId": 52,
+            "evidence": "Pandas"
+          },
+          {
+            "name": "Excel",
+            "rawName": "Excel",
+            "skillId": 117,
+            "evidence": "Excel (nâng cao)"
+          },
+          {
+            "name": "Tableau",
+            "rawName": "Tableau",
+            "skillId": 51,
+            "evidence": "Tableau"
+          },
+          {
+            "name": "ETL",
+            "rawName": "ETL",
+            "skillId": 55,
+            "evidence": "ETL"
+          },
+          {
+            "name": "Tiếng Anh giao tiếp",
+            "rawName": "Tiếng Anh",
+            "skillId": 122,
+            "evidence": "Tiếng Anh: IELTS 6.5"
+          },
+          {
+            "name": "IELTS",
+            "rawName": "IELTS",
+            "skillId": 123,
+            "evidence": "Tiếng Anh: IELTS 6.5"
+          }
+        ],
+        "tp": [
+          {
+            "label": "SQL",
+            "system": "SQL"
+          },
+          {
+            "label": "Power BI",
+            "system": "Power BI"
+          },
+          {
+            "label": "Python",
+            "system": "Python"
+          },
+          {
+            "label": "Pandas",
+            "system": "Pandas"
+          },
+          {
+            "label": "Excel",
+            "system": "Excel"
+          },
+          {
+            "label": "Tableau",
+            "system": "Tableau"
+          },
+          {
+            "label": "Data Analysis",
+            "system": "Data Analysis"
+          },
+          {
+            "label": "ETL",
+            "system": "ETL"
+          },
+          {
+            "label": "Tiếng Anh giao tiếp",
+            "system": "Tiếng Anh giao tiếp"
+          },
+          {
+            "label": "IELTS",
+            "system": "IELTS"
+          }
+        ],
+        "fp": [],
+        "fn": [],
+        "counts": {
+          "tp": 10,
+          "fp": 0,
+          "fn": 0
+        },
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "labelSkillNames": [
+          {
+            "label": "SQL",
+            "skill": "SQL"
+          },
+          {
+            "label": "Power BI",
+            "skill": "Power BI"
+          },
+          {
+            "label": "Python",
+            "skill": "Python"
+          },
+          {
+            "label": "Pandas",
+            "skill": "Pandas"
+          },
+          {
+            "label": "Excel",
+            "skill": "Excel"
+          },
+          {
+            "label": "Tableau",
+            "skill": "Tableau"
+          },
+          {
+            "label": "Data Analysis",
+            "skill": "Data Analysis"
+          },
+          {
+            "label": "ETL",
+            "skill": "ETL"
+          },
+          {
+            "label": "Tiếng Anh giao tiếp",
+            "skill": "Tiếng Anh giao tiếp"
+          },
+          {
+            "label": "IELTS",
+            "skill": "IELTS"
+          }
+        ]
+      },
+      "experiences": {
+        "label": 2,
+        "system": 0,
+        "details": [
+          {
+            "ref": {
+              "position": "Data Analyst",
+              "company": "Công ty Cổ phần Bán lẻ Phương Nam",
+              "start": "2022-03",
+              "end": "2025-11",
+              "text": "Tháng 3/2022 - Tháng 11/2025"
+            },
+            "system": null,
+            "found": false,
+            "positionOk": false,
+            "companyOk": false,
+            "startOk": false,
+            "endOk": false,
+            "isCurrent": false
+          },
+          {
+            "ref": {
+              "position": "Nhân viên phân tích",
+              "company": "Công ty TNHH Thương mại Hoa Sen Vàng",
+              "start": "2020-08",
+              "end": "2022-02",
+              "text": "Tháng 8/2020 - Tháng 2/2022"
+            },
+            "system": null,
+            "found": false,
+            "positionOk": false,
+            "companyOk": false,
+            "startOk": false,
+            "endOk": false,
+            "isCurrent": false
+          }
+        ]
+      },
+      "educations": {
+        "label": 1,
+        "system": 0,
+        "details": [
+          {
+            "ref": {
+              "school": "Trường Đại học Kinh tế TP. Hồ Chí Minh",
+              "major": "Hệ thống thông tin quản lý",
+              "text": "2016 - 2020"
+            },
+            "system": null,
+            "found": false,
+            "schoolOk": false,
+            "majorOk": false
+          }
+        ]
+      },
+      "nlpFailed": false,
+      "objective": {
+        "label": true,
+        "labelHeading": "Giới thiệu bản thân",
+        "system": true,
+        "correct": true,
+        "ruleReason": null,
+        "length": 209,
+        "text": "Tôi có ba năm làm việc với số liệu kinh doanh, quen dựng báo cáo trực quan và làm việc cùng các phòng ban để làm rõ nhu cầu số liệu. Mục tiêu của tôi là trở thành người phụ trách mảng báo cáo cho toàn công ty."
+      },
+      "parserErrors": {
+        "rule": null,
+        "nlp": null
+      }
+    },
+    {
+      "id": "06",
+      "file": "CV_06_BA_khong_tieu_de_muc_tieu.pdf",
+      "textLength": 914,
+      "skills": {
+        "label": [
+          "Business Analysis",
+          "UML",
+          "BPMN",
+          "User Story",
+          "Agile",
+          "Scrum",
+          "SQL",
+          "Jira"
+        ],
+        "system": [
+          {
+            "name": "Business Analysis",
+            "rawName": "Phân tích nghiệp vụ",
+            "skillId": 58,
+            "evidence": "Chuyên viên Phân tích nghiệp vụ"
+          },
+          {
+            "name": "UML",
+            "rawName": "UML",
+            "skillId": 63,
+            "evidence": "UML"
+          },
+          {
+            "name": "BPMN",
+            "rawName": "BPMN",
+            "skillId": 64,
+            "evidence": "BPMN"
+          },
+          {
+            "name": "User Story",
+            "rawName": "User Story",
+            "skillId": 62,
+            "evidence": "User Story"
+          },
+          {
+            "name": "Agile",
+            "rawName": "Agile",
+            "skillId": 60,
+            "evidence": "Agile"
+          },
+          {
+            "name": "Scrum",
+            "rawName": "Scrum",
+            "skillId": 61,
+            "evidence": "Scrum"
+          },
+          {
+            "name": "SQL",
+            "rawName": "SQL",
+            "skillId": 23,
+            "evidence": "SQL"
+          },
+          {
+            "name": "Jira",
+            "rawName": "Jira",
+            "skillId": 39,
+            "evidence": "Jira"
+          }
+        ],
+        "tp": [
+          {
+            "label": "Business Analysis",
+            "system": "Business Analysis"
+          },
+          {
+            "label": "UML",
+            "system": "UML"
+          },
+          {
+            "label": "BPMN",
+            "system": "BPMN"
+          },
+          {
+            "label": "User Story",
+            "system": "User Story"
+          },
+          {
+            "label": "Agile",
+            "system": "Agile"
+          },
+          {
+            "label": "Scrum",
+            "system": "Scrum"
+          },
+          {
+            "label": "SQL",
+            "system": "SQL"
+          },
+          {
+            "label": "Jira",
+            "system": "Jira"
+          }
+        ],
+        "fp": [],
+        "fn": [],
+        "counts": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0
+        },
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "labelSkillNames": [
+          {
+            "label": "Business Analysis",
+            "skill": "Business Analysis"
+          },
+          {
+            "label": "UML",
+            "skill": "UML"
+          },
+          {
+            "label": "BPMN",
+            "skill": "BPMN"
+          },
+          {
+            "label": "User Story",
+            "skill": "User Story"
+          },
+          {
+            "label": "Agile",
+            "skill": "Agile"
+          },
+          {
+            "label": "Scrum",
+            "skill": "Scrum"
+          },
+          {
+            "label": "SQL",
+            "skill": "SQL"
+          },
+          {
+            "label": "Jira",
+            "skill": "Jira"
+          }
+        ]
+      },
+      "experiences": {
+        "label": 2,
+        "system": 0,
+        "details": [
+          {
+            "ref": {
+              "position": "Business Analyst",
+              "company": "Công ty Cổ phần Phần mềm Hải Âu",
+              "start": "2022-01",
+              "end": "2025-10",
+              "text": "01/2022 - 10/2025"
+            },
+            "system": null,
+            "found": false,
+            "positionOk": false,
+            "companyOk": false,
+            "startOk": false,
+            "endOk": false,
+            "isCurrent": false
+          },
+          {
+            "ref": {
+              "position": "Nhân viên triển khai phần mềm",
+              "company": "Công ty TNHH Tin học Đông Á",
+              "start": "2020-03",
+              "end": "2021-12",
+              "text": "03/2020 - 12/2021"
+            },
+            "system": null,
+            "found": false,
+            "positionOk": false,
+            "companyOk": false,
+            "startOk": false,
+            "endOk": false,
+            "isCurrent": false
+          }
+        ]
+      },
+      "educations": {
+        "label": 1,
+        "system": 0,
+        "details": [
+          {
+            "ref": {
+              "school": "Trường Đại học Hàng hải Việt Nam",
+              "major": "Công nghệ thông tin",
+              "text": "2015 - 2019"
+            },
+            "system": null,
+            "found": false,
+            "schoolOk": false,
+            "majorOk": false
+          }
+        ]
+      },
+      "nlpFailed": false,
+      "objective": {
+        "label": true,
+        "labelHeading": null,
+        "system": false,
+        "correct": false,
+        "ruleReason": "NO_HEADING",
+        "length": 0,
+        "text": ""
+      },
+      "parserErrors": {
+        "rule": null,
+        "nlp": null
+      }
+    },
+    {
+      "id": "07",
+      "file": "CV_07_UIUX_hai_cot.pdf",
+      "textLength": 898,
+      "skills": {
+        "label": [
+          "Figma",
+          "Adobe XD",
+          "UI Design",
+          "UX Research",
+          "Wireframe",
+          "Prototype",
+          "Photoshop",
+          "HTML",
+          "CSS",
+          "UI/UX"
+        ],
+        "system": [
+          {
+            "name": "UI/UX",
+            "rawName": "UI/UX",
+            "skillId": 70,
+            "evidence": "Nhân viên Thiết kế UI/UX"
+          },
+          {
+            "name": "Figma",
+            "rawName": "Figma",
+            "skillId": 66,
+            "evidence": "Figma"
+          },
+          {
+            "name": "Adobe XD",
+            "rawName": "Adobe XD",
+            "skillId": 67,
+            "evidence": "Adobe XD"
+          },
+          {
+            "name": "UI Design",
+            "rawName": "UI Design",
+            "skillId": 71,
+            "evidence": "UI Design"
+          },
+          {
+            "name": "UX Research",
+            "rawName": "UX Research",
+            "skillId": 72,
+            "evidence": "UX Research"
+          },
+          {
+            "name": "Wireframe",
+            "rawName": "Wireframe",
+            "skillId": 73,
+            "evidence": "Wireframe"
+          },
+          {
+            "name": "Prototype",
+            "rawName": "Prototype",
+            "skillId": 74,
+            "evidence": "Prototype"
+          },
+          {
+            "name": "Photoshop",
+            "rawName": "Photoshop",
+            "skillId": 68,
+            "evidence": "Photoshop"
+          },
+          {
+            "name": "HTML",
+            "rawName": "HTML",
+            "skillId": 17,
+            "evidence": "HTML"
+          },
+          {
+            "name": "CSS",
+            "rawName": "CSS",
+            "skillId": 18,
+            "evidence": "CSS"
+          }
+        ],
+        "tp": [
+          {
+            "label": "Figma",
+            "system": "Figma"
+          },
+          {
+            "label": "Adobe XD",
+            "system": "Adobe XD"
+          },
+          {
+            "label": "UI Design",
+            "system": "UI Design"
+          },
+          {
+            "label": "UX Research",
+            "system": "UX Research"
+          },
+          {
+            "label": "Wireframe",
+            "system": "Wireframe"
+          },
+          {
+            "label": "Prototype",
+            "system": "Prototype"
+          },
+          {
+            "label": "Photoshop",
+            "system": "Photoshop"
+          },
+          {
+            "label": "HTML",
+            "system": "HTML"
+          },
+          {
+            "label": "CSS",
+            "system": "CSS"
+          },
+          {
+            "label": "UI/UX",
+            "system": "UI/UX"
+          }
+        ],
+        "fp": [],
+        "fn": [],
+        "counts": {
+          "tp": 10,
+          "fp": 0,
+          "fn": 0
+        },
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "labelSkillNames": [
+          {
+            "label": "Figma",
+            "skill": "Figma"
+          },
+          {
+            "label": "Adobe XD",
+            "skill": "Adobe XD"
+          },
+          {
+            "label": "UI Design",
+            "skill": "UI Design"
+          },
+          {
+            "label": "UX Research",
+            "skill": "UX Research"
+          },
+          {
+            "label": "Wireframe",
+            "skill": "Wireframe"
+          },
+          {
+            "label": "Prototype",
+            "skill": "Prototype"
+          },
+          {
+            "label": "Photoshop",
+            "skill": "Photoshop"
+          },
+          {
+            "label": "HTML",
+            "skill": "HTML"
+          },
+          {
+            "label": "CSS",
+            "skill": "CSS"
+          },
+          {
+            "label": "UI/UX",
+            "skill": "UI/UX"
+          }
+        ]
+      },
+      "experiences": {
+        "label": 2,
+        "system": 0,
+        "details": [
+          {
+            "ref": {
+              "position": "UI/UX Designer",
+              "company": "Công ty Cổ phần Sáng tạo Nam Việt",
+              "start": "2023-04",
+              "end": null,
+              "text": "04/2023 - nay"
+            },
+            "system": null,
+            "found": false,
+            "positionOk": false,
+            "companyOk": false,
+            "startOk": false,
+            "endOk": false,
+            "isCurrent": true
+          },
+          {
+            "ref": {
+              "position": "Thiết kế đồ họa",
+              "company": "Công ty TNHH Truyền thông Ánh Dương",
+              "start": "2021-06",
+              "end": "2023-03",
+              "text": "06/2021 - 03/2023"
+            },
+            "system": null,
+            "found": false,
+            "positionOk": false,
+            "companyOk": false,
+            "startOk": false,
+            "endOk": false,
+            "isCurrent": false
+          }
+        ]
+      },
+      "educations": {
+        "label": 1,
+        "system": 0,
+        "details": [
+          {
+            "ref": {
+              "school": "Trường Đại học Kiến trúc TP. Hồ Chí Minh",
+              "major": "Thiết kế đồ họa",
+              "text": "2017 - 2021"
+            },
+            "system": null,
+            "found": false,
+            "schoolOk": false,
+            "majorOk": false
+          }
+        ]
+      },
+      "nlpFailed": false,
+      "objective": {
+        "label": true,
+        "labelHeading": "VỀ TÔI",
+        "system": true,
+        "correct": true,
+        "ruleReason": null,
+        "length": 192,
+        "text": "Nhà thiết kế giao diện với ba năm kinh nghiệm làm sản phẩm số. Tôi thích bắt đầu từ việc hiểu người dùng rồi mới dựng giao diện, và luôn giữ cho hệ thống thiết kế thống nhất giữa các màn hình."
+      },
+      "parserErrors": {
+        "rule": null,
+        "nlp": null
+      }
+    },
+    {
+      "id": "08",
+      "file": "CV_08_Tuyen_dung_HR.docx",
+      "textLength": 933,
+      "skills": {
+        "label": [
+          "Tuyển dụng",
+          "Employer Branding",
+          "Đào tạo nội bộ",
+          "Luật Lao động",
+          "Excel",
+          "Đàm phán",
+          "Quản lý hồ sơ"
+        ],
+        "system": [
+          {
+            "name": "Tuyển dụng",
+            "rawName": "Tuyển dụng",
+            "skillId": 106,
+            "evidence": "Chuyên viên Tuyển dụng"
+          },
+          {
+            "name": "Employer Branding",
+            "rawName": "Employer Branding",
+            "skillId": 110,
+            "evidence": "Employer Branding"
+          },
+          {
+            "name": "Đào tạo nội bộ",
+            "rawName": "Đào tạo nội bộ",
+            "skillId": 108,
+            "evidence": "Đào tạo nội bộ"
+          },
+          {
+            "name": "Luật lao động",
+            "rawName": "Luật Lao động",
+            "skillId": 109,
+            "evidence": "Luật Lao động"
+          },
+          {
+            "name": "Excel",
+            "rawName": "Excel",
+            "skillId": 117,
+            "evidence": "Excel"
+          },
+          {
+            "name": "Đàm phán",
+            "rawName": "Đàm phán",
+            "skillId": 92,
+            "evidence": "Đàm phán"
+          },
+          {
+            "name": "Quản lý hồ sơ",
+            "rawName": "Quản lý hồ sơ",
+            "skillId": 121,
+            "evidence": "Quản lý hồ sơ nhân sự và theo dõi hợp đồng lao động"
+          }
+        ],
+        "tp": [
+          {
+            "label": "Tuyển dụng",
+            "system": "Tuyển dụng"
+          },
+          {
+            "label": "Employer Branding",
+            "system": "Employer Branding"
+          },
+          {
+            "label": "Đào tạo nội bộ",
+            "system": "Đào tạo nội bộ"
+          },
+          {
+            "label": "Luật Lao động",
+            "system": "Luật lao động"
+          },
+          {
+            "label": "Excel",
+            "system": "Excel"
+          },
+          {
+            "label": "Đàm phán",
+            "system": "Đàm phán"
+          },
+          {
+            "label": "Quản lý hồ sơ",
+            "system": "Quản lý hồ sơ"
+          }
+        ],
+        "fp": [],
+        "fn": [],
+        "counts": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0
+        },
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "labelSkillNames": [
+          {
+            "label": "Tuyển dụng",
+            "skill": "Tuyển dụng"
+          },
+          {
+            "label": "Employer Branding",
+            "skill": "Employer Branding"
+          },
+          {
+            "label": "Đào tạo nội bộ",
+            "skill": "Đào tạo nội bộ"
+          },
+          {
+            "label": "Luật Lao động",
+            "skill": "Luật lao động"
+          },
+          {
+            "label": "Excel",
+            "skill": "Excel"
+          },
+          {
+            "label": "Đàm phán",
+            "skill": "Đàm phán"
+          },
+          {
+            "label": "Quản lý hồ sơ",
+            "skill": "Quản lý hồ sơ"
+          }
+        ]
+      },
+      "experiences": {
+        "label": 2,
+        "system": 0,
+        "details": [
+          {
+            "ref": {
+              "position": "Chuyên viên tuyển dụng",
+              "company": "Công ty Cổ phần Nhân lực Thành Đạt",
+              "start": "2022-05",
+              "end": null,
+              "text": "05/2022 - nay"
+            },
+            "system": null,
+            "found": false,
+            "positionOk": false,
+            "companyOk": false,
+            "startOk": false,
+            "endOk": false,
+            "isCurrent": true
+          },
+          {
+            "ref": {
+              "position": "Nhân viên hành chính nhân sự",
+              "company": "Công ty TNHH Dịch vụ Minh Long",
+              "start": "2020-09",
+              "end": "2022-04",
+              "text": "09/2020 - 04/2022"
+            },
+            "system": null,
+            "found": false,
+            "positionOk": false,
+            "companyOk": false,
+            "startOk": false,
+            "endOk": false,
+            "isCurrent": false
+          }
+        ]
+      },
+      "educations": {
+        "label": 1,
+        "system": 0,
+        "details": [
+          {
+            "ref": {
+              "school": "Trường Đại học Công đoàn",
+              "major": "Quản trị nhân lực",
+              "text": "2016 - 2020"
+            },
+            "system": null,
+            "found": false,
+            "schoolOk": false,
+            "majorOk": false
+          }
+        ]
+      },
+      "nlpFailed": false,
+      "objective": {
+        "label": true,
+        "labelHeading": "MỤC TIÊU NGHỀ NGHIỆP",
+        "system": true,
+        "correct": true,
+        "ruleReason": null,
+        "length": 156,
+        "text": "Mong muốn phụ trách mảng tuyển dụng khối công nghệ cho một công ty phần mềm, xây dựng nguồn ứng viên ổn định và rút ngắn thời gian tuyển cho các vị trí khó."
+      },
+      "parserErrors": {
+        "rule": null,
+        "nlp": null
+      }
+    },
+    {
+      "id": "09",
+      "file": "CV_09_Ke_toan.pdf",
+      "textLength": 928,
+      "skills": {
+        "label": [
+          "Kế toán tổng hợp",
+          "Kế toán thuế",
+          "MISA",
+          "Báo cáo tài chính",
+          "Excel",
+          "Phân tích tài chính",
+          "Thuế"
+        ],
+        "system": [
+          {
+            "name": "Kế toán tổng hợp",
+            "rawName": "Kế toán tổng hợp",
+            "skillId": 111,
+            "evidence": "Kế toán tổng hợp"
+          },
+          {
+            "name": "Thuế",
+            "rawName": "thuế",
+            "skillId": 113,
+            "evidence": "cáo thuế, hướng tới vị trí Kế toán trưởng trong ba năm tới."
+          },
+          {
+            "name": "Kế toán thuế",
+            "rawName": "Kế toán thuế",
+            "skillId": 112,
+            "evidence": "Kế toán thuế"
+          },
+          {
+            "name": "MISA",
+            "rawName": "MISA",
+            "skillId": 114,
+            "evidence": "MISA"
+          },
+          {
+            "name": "Báo cáo tài chính",
+            "rawName": "Báo cáo tài chính",
+            "skillId": 115,
+            "evidence": "Báo cáo tài chính"
+          },
+          {
+            "name": "Excel",
+            "rawName": "Excel",
+            "skillId": 117,
+            "evidence": "Excel (nâng cao)"
+          },
+          {
+            "name": "Phân tích tài chính",
+            "rawName": "Phân tích tài chính",
+            "skillId": 116,
+            "evidence": "Phân tích tài chính"
+          }
+        ],
+        "tp": [
+          {
+            "label": "Kế toán tổng hợp",
+            "system": "Kế toán tổng hợp"
+          },
+          {
+            "label": "Kế toán thuế",
+            "system": "Kế toán thuế"
+          },
+          {
+            "label": "MISA",
+            "system": "MISA"
+          },
+          {
+            "label": "Báo cáo tài chính",
+            "system": "Báo cáo tài chính"
+          },
+          {
+            "label": "Excel",
+            "system": "Excel"
+          },
+          {
+            "label": "Phân tích tài chính",
+            "system": "Phân tích tài chính"
+          },
+          {
+            "label": "Thuế",
+            "system": "Thuế"
+          }
+        ],
+        "fp": [],
+        "fn": [],
+        "counts": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0
+        },
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "labelSkillNames": [
+          {
+            "label": "Kế toán tổng hợp",
+            "skill": "Kế toán tổng hợp"
+          },
+          {
+            "label": "Kế toán thuế",
+            "skill": "Kế toán thuế"
+          },
+          {
+            "label": "MISA",
+            "skill": "MISA"
+          },
+          {
+            "label": "Báo cáo tài chính",
+            "skill": "Báo cáo tài chính"
+          },
+          {
+            "label": "Excel",
+            "skill": "Excel"
+          },
+          {
+            "label": "Phân tích tài chính",
+            "skill": "Phân tích tài chính"
+          },
+          {
+            "label": "Thuế",
+            "skill": "Thuế"
+          }
+        ]
+      },
+      "experiences": {
+        "label": 2,
+        "system": 0,
+        "details": [
+          {
+            "ref": {
+              "position": "Kế toán tổng hợp",
+              "company": "Công ty TNHH Sản xuất Bao bì Tân Phú",
+              "start": "2021-04",
+              "end": "2025-10",
+              "text": "Tháng 4/2021 - Tháng 10/2025"
+            },
+            "system": null,
+            "found": false,
+            "positionOk": false,
+            "companyOk": false,
+            "startOk": false,
+            "endOk": false,
+            "isCurrent": false
+          },
+          {
+            "ref": {
+              "position": "Kế toán viên",
+              "company": "Công ty Cổ phần Thương mại Đại Phúc",
+              "start": "2018-06",
+              "end": "2021-03",
+              "text": "Tháng 6/2018 - Tháng 3/2021"
+            },
+            "system": null,
+            "found": false,
+            "positionOk": false,
+            "companyOk": false,
+            "startOk": false,
+            "endOk": false,
+            "isCurrent": false
+          }
+        ]
+      },
+      "educations": {
+        "label": 1,
+        "system": 0,
+        "details": [
+          {
+            "ref": {
+              "school": "Trường Đại học Lạc Hồng",
+              "major": "Kế toán",
+              "text": "2014 - 2018"
+            },
+            "system": null,
+            "found": false,
+            "schoolOk": false,
+            "majorOk": false
+          }
+        ]
+      },
+      "nlpFailed": false,
+      "objective": {
+        "label": true,
+        "labelHeading": "MỤC TIÊU CÔNG VIỆC",
+        "system": true,
+        "correct": true,
+        "ruleReason": null,
+        "length": 157,
+        "text": "Tìm vị trí Kế toán tổng hợp tại doanh nghiệp vừa, nơi tôi có thể phụ trách trọn bộ sổ sách và báo cáo thuế, hướng tới vị trí Kế toán trưởng trong ba năm tới."
+      },
+      "parserErrors": {
+        "rule": null,
+        "nlp": null
+      }
+    },
+    {
+      "id": "10",
+      "file": "CV_10_Kinh_doanh_ngan.docx",
+      "textLength": 380,
+      "skills": {
+        "label": [
+          "B2B Sales",
+          "CRM",
+          "Đàm phán"
+        ],
+        "system": [
+          {
+            "name": "B2B Sales",
+            "rawName": "B2B Sales",
+            "skillId": 87,
+            "evidence": "B2B Sales"
+          },
+          {
+            "name": "CRM",
+            "rawName": "CRM",
+            "skillId": 89,
+            "evidence": "CRM"
+          },
+          {
+            "name": "Đàm phán",
+            "rawName": "Đàm phán",
+            "skillId": 92,
+            "evidence": "Đàm phán"
+          }
+        ],
+        "tp": [
+          {
+            "label": "B2B Sales",
+            "system": "B2B Sales"
+          },
+          {
+            "label": "CRM",
+            "system": "CRM"
+          },
+          {
+            "label": "Đàm phán",
+            "system": "Đàm phán"
+          }
+        ],
+        "fp": [],
+        "fn": [],
+        "counts": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "labelSkillNames": [
+          {
+            "label": "B2B Sales",
+            "skill": "B2B Sales"
+          },
+          {
+            "label": "CRM",
+            "skill": "CRM"
+          },
+          {
+            "label": "Đàm phán",
+            "skill": "Đàm phán"
+          }
+        ]
+      },
+      "experiences": {
+        "label": 1,
+        "system": 0,
+        "details": [
+          {
+            "ref": {
+              "position": "Nhân viên kinh doanh",
+              "company": "Công ty TNHH Thiết bị Văn phòng Sao Mai",
+              "start": "2023",
+              "end": "2025",
+              "text": "2023 - 2025"
+            },
+            "system": null,
+            "found": false,
+            "positionOk": false,
+            "companyOk": false,
+            "startOk": false,
+            "endOk": false,
+            "isCurrent": false
+          }
+        ]
+      },
+      "educations": {
+        "label": 1,
+        "system": 0,
+        "details": [
+          {
+            "ref": {
+              "school": "Trường Cao đẳng Kinh tế Đối ngoại",
+              "major": "Quản trị kinh doanh",
+              "text": "2019 - 2022"
+            },
+            "system": null,
+            "found": false,
+            "schoolOk": false,
+            "majorOk": false
+          }
+        ]
+      },
+      "nlpFailed": false,
+      "objective": {
+        "label": false,
+        "labelHeading": null,
+        "system": false,
+        "correct": true,
+        "ruleReason": "NO_HEADING",
+        "length": 0,
+        "text": ""
+      },
+      "parserErrors": {
+        "rule": null,
+        "nlp": null
+      }
+    }
+  ],
+  "jds": [
+    {
+      "id": "01",
+      "file": "JD_01_Frontend_React.txt",
+      "label": {
+        "total": 8,
+        "required": 6,
+        "preferred": 2
+      },
+      "system": {
+        "total": 8,
+        "required": 6,
+        "preferred": 2,
+        "optional": 0,
+        "withSkill": 8,
+        "unresolvedCount": 0
+      },
+      "matched": 8,
+      "missing": [],
+      "extra": [],
+      "typeCorrect": 8,
+      "yearsCorrect": 1,
+      "yearsLabeled": 1,
+      "aligned": [
+        {
+          "label": "React",
+          "labelType": "REQUIRED",
+          "labelYears": 1,
+          "system": "React",
+          "systemType": "REQUIRED",
+          "systemYears": 1,
+          "systemSkill": "React",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "HTML",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "HTML",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "HTML",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "CSS",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "CSS",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "CSS",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "JavaScript",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "JavaScript",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "JavaScript",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "TypeScript",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "TypeScript",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "TypeScript",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Git",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "Git",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "Git",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Next.js",
+          "labelType": "PREFERRED",
+          "labelYears": null,
+          "system": "Next.js",
+          "systemType": "PREFERRED",
+          "systemYears": null,
+          "systemSkill": "Next.js",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Figma",
+          "labelType": "PREFERRED",
+          "labelYears": null,
+          "system": "Figma",
+          "systemType": "PREFERRED",
+          "systemYears": null,
+          "systemSkill": "Figma",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        }
+      ],
+      "requirements": [
+        {
+          "id": 1,
+          "rawText": "Tối thiểu 1 năm kinh nghiệm với React",
+          "normalizedName": "React",
+          "skillId": 3,
+          "skillName": "React",
+          "type": "REQUIRED",
+          "minYears": 1
+        },
+        {
+          "id": 2,
+          "rawText": "Thành thạo HTML, CSS, JavaScript",
+          "normalizedName": "HTML",
+          "skillId": 17,
+          "skillName": "HTML",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 3,
+          "rawText": "Thành thạo HTML, CSS, JavaScript",
+          "normalizedName": "CSS",
+          "skillId": 18,
+          "skillName": "CSS",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 4,
+          "rawText": "Thành thạo HTML, CSS, JavaScript",
+          "normalizedName": "JavaScript",
+          "skillId": 1,
+          "skillName": "JavaScript",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 5,
+          "rawText": "Yêu cầu sử dụng tốt TypeScript",
+          "normalizedName": "TypeScript",
+          "skillId": 2,
+          "skillName": "TypeScript",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 6,
+          "rawText": "Bắt buộc biết sử dụng Git",
+          "normalizedName": "Git",
+          "skillId": 21,
+          "skillName": "Git",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 7,
+          "rawText": "Ưu tiên ứng viên biết Next.js",
+          "normalizedName": "Next.js",
+          "skillId": 16,
+          "skillName": "Next.js",
+          "type": "PREFERRED",
+          "minYears": null
+        },
+        {
+          "id": 8,
+          "rawText": "Biết thêm Figma là lợi thế",
+          "normalizedName": "Figma",
+          "skillId": 66,
+          "skillName": "Figma",
+          "type": "PREFERRED",
+          "minYears": null
+        }
+      ],
+      "checks": {
+        "htmlCssJs": {
+          "names": [
+            "HTML",
+            "CSS",
+            "JavaScript"
+          ],
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "02",
+      "file": "JD_02_Backend_Nodejs.txt",
+      "label": {
+        "total": 9,
+        "required": 7,
+        "preferred": 2
+      },
+      "system": {
+        "total": 9,
+        "required": 7,
+        "preferred": 2,
+        "optional": 0,
+        "withSkill": 9,
+        "unresolvedCount": 0
+      },
+      "matched": 9,
+      "missing": [],
+      "extra": [],
+      "typeCorrect": 9,
+      "yearsCorrect": 1,
+      "yearsLabeled": 1,
+      "aligned": [
+        {
+          "label": "Node.js",
+          "labelType": "REQUIRED",
+          "labelYears": 2,
+          "system": "Node.js",
+          "systemType": "REQUIRED",
+          "systemYears": 2,
+          "systemSkill": "Node.js",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "MySQL",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "MySQL",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "MySQL",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "REST API",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "REST API",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "REST API",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "TypeScript",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "TypeScript",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "TypeScript",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Express",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "Express",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "Express",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Git",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "Git",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "Git",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Linux",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "Linux",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "Linux",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Docker",
+          "labelType": "PREFERRED",
+          "labelYears": null,
+          "system": "Docker",
+          "systemType": "PREFERRED",
+          "systemYears": null,
+          "systemSkill": "Docker",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Redis",
+          "labelType": "PREFERRED",
+          "labelYears": null,
+          "system": "Redis",
+          "systemType": "PREFERRED",
+          "systemYears": null,
+          "systemSkill": "Redis",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        }
+      ],
+      "requirements": [
+        {
+          "id": 1,
+          "rawText": "Tối thiểu 2 năm kinh nghiệm với Node.js",
+          "normalizedName": "Node.js",
+          "skillId": 4,
+          "skillName": "Node.js",
+          "type": "REQUIRED",
+          "minYears": 2
+        },
+        {
+          "id": 2,
+          "rawText": "Thành thạo MySQL, REST API",
+          "normalizedName": "MySQL",
+          "skillId": 24,
+          "skillName": "MySQL",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 3,
+          "rawText": "Thành thạo MySQL, REST API",
+          "normalizedName": "REST API",
+          "skillId": 19,
+          "skillName": "REST API",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 4,
+          "rawText": "Yêu cầu sử dụng tốt TypeScript, Express",
+          "normalizedName": "TypeScript",
+          "skillId": 2,
+          "skillName": "TypeScript",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 5,
+          "rawText": "Yêu cầu sử dụng tốt TypeScript, Express",
+          "normalizedName": "Express",
+          "skillId": 134,
+          "skillName": "Express",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 6,
+          "rawText": "Bắt buộc biết sử dụng Git, Linux",
+          "normalizedName": "Git",
+          "skillId": 21,
+          "skillName": "Git",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 7,
+          "rawText": "Bắt buộc biết sử dụng Git, Linux",
+          "normalizedName": "Linux",
+          "skillId": 42,
+          "skillName": "Linux",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 8,
+          "rawText": "Ưu tiên ứng viên biết Docker",
+          "normalizedName": "Docker",
+          "skillId": 40,
+          "skillName": "Docker",
+          "type": "PREFERRED",
+          "minYears": null
+        },
+        {
+          "id": 9,
+          "rawText": "Biết thêm Redis là lợi thế",
+          "normalizedName": "Redis",
+          "skillId": 57,
+          "skillName": "Redis",
+          "type": "PREFERRED",
+          "minYears": null
+        }
+      ],
+      "checks": {}
+    },
+    {
+      "id": "03",
+      "file": "JD_03_Tester_QA.txt",
+      "label": {
+        "total": 7,
+        "required": 5,
+        "preferred": 2
+      },
+      "system": {
+        "total": 7,
+        "required": 5,
+        "preferred": 2,
+        "optional": 0,
+        "withSkill": 7,
+        "unresolvedCount": 0
+      },
+      "matched": 7,
+      "missing": [],
+      "extra": [],
+      "typeCorrect": 7,
+      "yearsCorrect": 1,
+      "yearsLabeled": 1,
+      "aligned": [
+        {
+          "label": "Kiểm thử phần mềm",
+          "labelType": "REQUIRED",
+          "labelYears": 1,
+          "system": "kiểm thử phần mềm",
+          "systemType": "REQUIRED",
+          "systemYears": 1,
+          "systemSkill": "Kiểm thử phần mềm",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Manual Testing",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "Manual Testing",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "Manual Testing",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Test Case",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "Test Case",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "Test Case",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Jira",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "Jira",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "Jira",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Postman",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "Postman",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "Postman",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Selenium",
+          "labelType": "PREFERRED",
+          "labelYears": null,
+          "system": "Selenium",
+          "systemType": "PREFERRED",
+          "systemYears": null,
+          "systemSkill": "Selenium",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "SQL",
+          "labelType": "PREFERRED",
+          "labelYears": null,
+          "system": "SQL",
+          "systemType": "PREFERRED",
+          "systemYears": null,
+          "systemSkill": "SQL",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        }
+      ],
+      "requirements": [
+        {
+          "id": 1,
+          "rawText": "Tối thiểu 1 năm kinh nghiệm kiểm thử phần mềm",
+          "normalizedName": "kiểm thử phần mềm",
+          "skillId": 135,
+          "skillName": "Kiểm thử phần mềm",
+          "type": "REQUIRED",
+          "minYears": 1
+        },
+        {
+          "id": 2,
+          "rawText": "Thành thạo Manual Testing, Test Case",
+          "normalizedName": "Manual Testing",
+          "skillId": 33,
+          "skillName": "Manual Testing",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 3,
+          "rawText": "Thành thạo Manual Testing, Test Case",
+          "normalizedName": "Test Case",
+          "skillId": 38,
+          "skillName": "Test Case",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 4,
+          "rawText": "Yêu cầu sử dụng tốt Jira, Postman",
+          "normalizedName": "Jira",
+          "skillId": 39,
+          "skillName": "Jira",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 5,
+          "rawText": "Yêu cầu sử dụng tốt Jira, Postman",
+          "normalizedName": "Postman",
+          "skillId": 36,
+          "skillName": "Postman",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 6,
+          "rawText": "Ưu tiên ứng viên biết Selenium",
+          "normalizedName": "Selenium",
+          "skillId": 35,
+          "skillName": "Selenium",
+          "type": "PREFERRED",
+          "minYears": null
+        },
+        {
+          "id": 7,
+          "rawText": "Biết thêm SQL là lợi thế",
+          "normalizedName": "SQL",
+          "skillId": 23,
+          "skillName": "SQL",
+          "type": "PREFERRED",
+          "minYears": null
+        }
+      ],
+      "checks": {}
+    },
+    {
+      "id": "04",
+      "file": "JD_04_DevOps.txt",
+      "label": {
+        "total": 8,
+        "required": 6,
+        "preferred": 2
+      },
+      "system": {
+        "total": 8,
+        "required": 6,
+        "preferred": 2,
+        "optional": 0,
+        "withSkill": 8,
+        "unresolvedCount": 0
+      },
+      "matched": 8,
+      "missing": [],
+      "extra": [],
+      "typeCorrect": 8,
+      "yearsCorrect": 1,
+      "yearsLabeled": 1,
+      "aligned": [
+        {
+          "label": "Linux",
+          "labelType": "REQUIRED",
+          "labelYears": 2,
+          "system": "Linux",
+          "systemType": "REQUIRED",
+          "systemYears": 2,
+          "systemSkill": "Linux",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Docker",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "Docker",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "Docker",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Kubernetes",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "Kubernetes",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "Kubernetes",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "CI/CD",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "CI/CD",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "CI/CD",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Jenkins",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "Jenkins",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "Jenkins",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Git",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "Git",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "Git",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "AWS",
+          "labelType": "PREFERRED",
+          "labelYears": null,
+          "system": "AWS",
+          "systemType": "PREFERRED",
+          "systemYears": null,
+          "systemSkill": "AWS",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Terraform",
+          "labelType": "PREFERRED",
+          "labelYears": null,
+          "system": "Terraform",
+          "systemType": "PREFERRED",
+          "systemYears": null,
+          "systemSkill": "Terraform",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        }
+      ],
+      "requirements": [
+        {
+          "id": 1,
+          "rawText": "Tối thiểu 2 năm kinh nghiệm với Linux",
+          "normalizedName": "Linux",
+          "skillId": 42,
+          "skillName": "Linux",
+          "type": "REQUIRED",
+          "minYears": 2
+        },
+        {
+          "id": 2,
+          "rawText": "Thành thạo Docker, Kubernetes",
+          "normalizedName": "Docker",
+          "skillId": 40,
+          "skillName": "Docker",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 3,
+          "rawText": "Thành thạo Docker, Kubernetes",
+          "normalizedName": "Kubernetes",
+          "skillId": 41,
+          "skillName": "Kubernetes",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 4,
+          "rawText": "Yêu cầu sử dụng tốt CI/CD, Jenkins",
+          "normalizedName": "CI/CD",
+          "skillId": 46,
+          "skillName": "CI/CD",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 5,
+          "rawText": "Yêu cầu sử dụng tốt CI/CD, Jenkins",
+          "normalizedName": "Jenkins",
+          "skillId": 47,
+          "skillName": "Jenkins",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 6,
+          "rawText": "Bắt buộc biết sử dụng Git",
+          "normalizedName": "Git",
+          "skillId": 21,
+          "skillName": "Git",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 7,
+          "rawText": "Ưu tiên ứng viên biết AWS",
+          "normalizedName": "AWS",
+          "skillId": 43,
+          "skillName": "AWS",
+          "type": "PREFERRED",
+          "minYears": null
+        },
+        {
+          "id": 8,
+          "rawText": "Biết thêm Terraform là lợi thế",
+          "normalizedName": "Terraform",
+          "skillId": 49,
+          "skillName": "Terraform",
+          "type": "PREFERRED",
+          "minYears": null
+        }
+      ],
+      "checks": {
+        "cicd": {
+          "names": [
+            "CI/CD",
+            "Jenkins"
+          ],
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "05",
+      "file": "JD_05_Data_Analyst.txt",
+      "label": {
+        "total": 7,
+        "required": 5,
+        "preferred": 2
+      },
+      "system": {
+        "total": 7,
+        "required": 5,
+        "preferred": 2,
+        "optional": 0,
+        "withSkill": 7,
+        "unresolvedCount": 0
+      },
+      "matched": 7,
+      "missing": [],
+      "extra": [],
+      "typeCorrect": 7,
+      "yearsCorrect": 1,
+      "yearsLabeled": 1,
+      "aligned": [
+        {
+          "label": "Data Analysis",
+          "labelType": "REQUIRED",
+          "labelYears": 2,
+          "system": "phân tích dữ liệu",
+          "systemType": "REQUIRED",
+          "systemYears": 2,
+          "systemSkill": "Data Analysis",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "SQL",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "SQL",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "SQL",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Power BI",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "Power BI",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "Power BI",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Python",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "Python",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "Python",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Pandas",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "Pandas",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "Pandas",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Tableau",
+          "labelType": "PREFERRED",
+          "labelYears": null,
+          "system": "Tableau",
+          "systemType": "PREFERRED",
+          "systemYears": null,
+          "systemSkill": "Tableau",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Machine Learning",
+          "labelType": "PREFERRED",
+          "labelYears": null,
+          "system": "Machine Learning",
+          "systemType": "PREFERRED",
+          "systemYears": null,
+          "systemSkill": "Machine Learning",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        }
+      ],
+      "requirements": [
+        {
+          "id": 1,
+          "rawText": "Tối thiểu 2 năm kinh nghiệm phân tích dữ liệu",
+          "normalizedName": "phân tích dữ liệu",
+          "skillId": 54,
+          "skillName": "Data Analysis",
+          "type": "REQUIRED",
+          "minYears": 2
+        },
+        {
+          "id": 2,
+          "rawText": "Thành thạo SQL, Power BI",
+          "normalizedName": "SQL",
+          "skillId": 23,
+          "skillName": "SQL",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 3,
+          "rawText": "Thành thạo SQL, Power BI",
+          "normalizedName": "Power BI",
+          "skillId": 50,
+          "skillName": "Power BI",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 4,
+          "rawText": "Yêu cầu sử dụng tốt Python, Pandas",
+          "normalizedName": "Python",
+          "skillId": 5,
+          "skillName": "Python",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 5,
+          "rawText": "Yêu cầu sử dụng tốt Python, Pandas",
+          "normalizedName": "Pandas",
+          "skillId": 52,
+          "skillName": "Pandas",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 6,
+          "rawText": "Ưu tiên ứng viên biết Tableau",
+          "normalizedName": "Tableau",
+          "skillId": 51,
+          "skillName": "Tableau",
+          "type": "PREFERRED",
+          "minYears": null
+        },
+        {
+          "id": 7,
+          "rawText": "Biết thêm Machine Learning là lợi thế",
+          "normalizedName": "Machine Learning",
+          "skillId": 53,
+          "skillName": "Machine Learning",
+          "type": "PREFERRED",
+          "minYears": null
+        }
+      ],
+      "checks": {}
+    },
+    {
+      "id": "06",
+      "file": "JD_06_Business_Analyst.txt",
+      "label": {
+        "total": 7,
+        "required": 5,
+        "preferred": 2
+      },
+      "system": {
+        "total": 7,
+        "required": 5,
+        "preferred": 2,
+        "optional": 0,
+        "withSkill": 7,
+        "unresolvedCount": 0
+      },
+      "matched": 7,
+      "missing": [],
+      "extra": [],
+      "typeCorrect": 7,
+      "yearsCorrect": 1,
+      "yearsLabeled": 1,
+      "aligned": [
+        {
+          "label": "Business Analysis",
+          "labelType": "REQUIRED",
+          "labelYears": 2,
+          "system": "phân tích nghiệp vụ",
+          "systemType": "REQUIRED",
+          "systemYears": 2,
+          "systemSkill": "Business Analysis",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Business Analysis",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "Business Analysis",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "Business Analysis",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "UML",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "UML",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "UML",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "BPMN",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "BPMN",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "BPMN",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "User Story",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "User Story",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "User Story",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Agile",
+          "labelType": "PREFERRED",
+          "labelYears": null,
+          "system": "Agile",
+          "systemType": "PREFERRED",
+          "systemYears": null,
+          "systemSkill": "Agile",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "SQL",
+          "labelType": "PREFERRED",
+          "labelYears": null,
+          "system": "SQL",
+          "systemType": "PREFERRED",
+          "systemYears": null,
+          "systemSkill": "SQL",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        }
+      ],
+      "requirements": [
+        {
+          "id": 1,
+          "rawText": "Tối thiểu 2 năm kinh nghiệm phân tích nghiệp vụ",
+          "normalizedName": "phân tích nghiệp vụ",
+          "skillId": 58,
+          "skillName": "Business Analysis",
+          "type": "REQUIRED",
+          "minYears": 2
+        },
+        {
+          "id": 2,
+          "rawText": "Thành thạo Business Analysis, UML",
+          "normalizedName": "Business Analysis",
+          "skillId": 58,
+          "skillName": "Business Analysis",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 3,
+          "rawText": "Thành thạo Business Analysis, UML",
+          "normalizedName": "UML",
+          "skillId": 63,
+          "skillName": "UML",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 4,
+          "rawText": "Yêu cầu sử dụng tốt BPMN, User Story",
+          "normalizedName": "BPMN",
+          "skillId": 64,
+          "skillName": "BPMN",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 5,
+          "rawText": "Yêu cầu sử dụng tốt BPMN, User Story",
+          "normalizedName": "User Story",
+          "skillId": 62,
+          "skillName": "User Story",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 6,
+          "rawText": "Ưu tiên ứng viên biết Agile",
+          "normalizedName": "Agile",
+          "skillId": 60,
+          "skillName": "Agile",
+          "type": "PREFERRED",
+          "minYears": null
+        },
+        {
+          "id": 7,
+          "rawText": "Biết thêm SQL là lợi thế",
+          "normalizedName": "SQL",
+          "skillId": 23,
+          "skillName": "SQL",
+          "type": "PREFERRED",
+          "minYears": null
+        }
+      ],
+      "checks": {}
+    },
+    {
+      "id": "07",
+      "file": "JD_07_UIUX_Designer.txt",
+      "label": {
+        "total": 7,
+        "required": 5,
+        "preferred": 2
+      },
+      "system": {
+        "total": 7,
+        "required": 5,
+        "preferred": 2,
+        "optional": 0,
+        "withSkill": 7,
+        "unresolvedCount": 0
+      },
+      "matched": 7,
+      "missing": [],
+      "extra": [],
+      "typeCorrect": 7,
+      "yearsCorrect": 1,
+      "yearsLabeled": 1,
+      "aligned": [
+        {
+          "label": "UI/UX",
+          "labelType": "REQUIRED",
+          "labelYears": 2,
+          "system": "UI/UX",
+          "systemType": "REQUIRED",
+          "systemYears": 2,
+          "systemSkill": "UI/UX",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Figma",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "Figma",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "Figma",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "UI Design",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "UI Design",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "UI Design",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "UX Research",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "UX Research",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "UX Research",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Wireframe",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "Wireframe",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "Wireframe",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Adobe XD",
+          "labelType": "PREFERRED",
+          "labelYears": null,
+          "system": "Adobe XD",
+          "systemType": "PREFERRED",
+          "systemYears": null,
+          "systemSkill": "Adobe XD",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Prototype",
+          "labelType": "PREFERRED",
+          "labelYears": null,
+          "system": "Prototype",
+          "systemType": "PREFERRED",
+          "systemYears": null,
+          "systemSkill": "Prototype",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        }
+      ],
+      "requirements": [
+        {
+          "id": 1,
+          "rawText": "Tối thiểu 2 năm kinh nghiệm thiết kế giao diện",
+          "normalizedName": "UI/UX",
+          "skillId": 70,
+          "skillName": "UI/UX",
+          "type": "REQUIRED",
+          "minYears": 2
+        },
+        {
+          "id": 2,
+          "rawText": "Thành thạo Figma, UI Design",
+          "normalizedName": "Figma",
+          "skillId": 66,
+          "skillName": "Figma",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 3,
+          "rawText": "Thành thạo Figma, UI Design",
+          "normalizedName": "UI Design",
+          "skillId": 71,
+          "skillName": "UI Design",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 4,
+          "rawText": "Yêu cầu sử dụng tốt UX Research, Wireframe",
+          "normalizedName": "UX Research",
+          "skillId": 72,
+          "skillName": "UX Research",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 5,
+          "rawText": "Yêu cầu sử dụng tốt UX Research, Wireframe",
+          "normalizedName": "Wireframe",
+          "skillId": 73,
+          "skillName": "Wireframe",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 6,
+          "rawText": "Ưu tiên ứng viên biết Adobe XD",
+          "normalizedName": "Adobe XD",
+          "skillId": 67,
+          "skillName": "Adobe XD",
+          "type": "PREFERRED",
+          "minYears": null
+        },
+        {
+          "id": 7,
+          "rawText": "Biết thêm Prototype là lợi thế",
+          "normalizedName": "Prototype",
+          "skillId": 74,
+          "skillName": "Prototype",
+          "type": "PREFERRED",
+          "minYears": null
+        }
+      ],
+      "checks": {}
+    },
+    {
+      "id": "08",
+      "file": "JD_08_Ke_toan_tong_hop.txt",
+      "label": {
+        "total": 7,
+        "required": 5,
+        "preferred": 2
+      },
+      "system": {
+        "total": 7,
+        "required": 5,
+        "preferred": 2,
+        "optional": 0,
+        "withSkill": 6,
+        "unresolvedCount": 0
+      },
+      "matched": 7,
+      "missing": [],
+      "extra": [],
+      "typeCorrect": 7,
+      "yearsCorrect": 1,
+      "yearsLabeled": 1,
+      "aligned": [
+        {
+          "label": "Kế toán tổng hợp",
+          "labelType": "REQUIRED",
+          "labelYears": 3,
+          "system": "Kế toán tổng hợp",
+          "systemType": "REQUIRED",
+          "systemYears": 3,
+          "systemSkill": "Kế toán tổng hợp",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Kế toán thuế",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "Kế toán thuế",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "Kế toán thuế",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Báo cáo tài chính",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "Báo cáo tài chính",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "Báo cáo tài chính",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "MISA",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "MISA",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "MISA",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Excel",
+          "labelType": "REQUIRED",
+          "labelYears": null,
+          "system": "Excel",
+          "systemType": "REQUIRED",
+          "systemYears": null,
+          "systemSkill": "Excel",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Phân tích tài chính",
+          "labelType": "PREFERRED",
+          "labelYears": null,
+          "system": "Phân tích tài chính",
+          "systemType": "PREFERRED",
+          "systemYears": null,
+          "systemSkill": "Phân tích tài chính",
+          "typeCorrect": true,
+          "yearsCorrect": true
+        },
+        {
+          "label": "Chứng chỉ Kế toán trưởng",
+          "labelType": "PREFERRED",
+          "labelYears": null,
+          "system": "Kế toán trưởng",
+          "systemType": "PREFERRED",
+          "systemYears": null,
+          "systemSkill": null,
+          "typeCorrect": true,
+          "yearsCorrect": true
+        }
+      ],
+      "requirements": [
+        {
+          "id": 1,
+          "rawText": "Tối thiểu 3 năm kinh nghiệm kế toán tổng hợp",
+          "normalizedName": "Kế toán tổng hợp",
+          "skillId": 111,
+          "skillName": "Kế toán tổng hợp",
+          "type": "REQUIRED",
+          "minYears": 3
+        },
+        {
+          "id": 2,
+          "rawText": "Thành thạo Kế toán thuế, Báo cáo tài chính",
+          "normalizedName": "Kế toán thuế",
+          "skillId": 112,
+          "skillName": "Kế toán thuế",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 3,
+          "rawText": "Thành thạo Kế toán thuế, Báo cáo tài chính",
+          "normalizedName": "Báo cáo tài chính",
+          "skillId": 115,
+          "skillName": "Báo cáo tài chính",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 4,
+          "rawText": "Yêu cầu sử dụng tốt MISA, Excel",
+          "normalizedName": "MISA",
+          "skillId": 114,
+          "skillName": "MISA",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 5,
+          "rawText": "Yêu cầu sử dụng tốt MISA, Excel",
+          "normalizedName": "Excel",
+          "skillId": 117,
+          "skillName": "Excel",
+          "type": "REQUIRED",
+          "minYears": null
+        },
+        {
+          "id": 6,
+          "rawText": "Ưu tiên ứng viên biết Phân tích tài chính",
+          "normalizedName": "Phân tích tài chính",
+          "skillId": 116,
+          "skillName": "Phân tích tài chính",
+          "type": "PREFERRED",
+          "minYears": null
+        },
+        {
+          "id": 7,
+          "rawText": "Có chứng chỉ Kế toán trưởng là lợi thế",
+          "normalizedName": "Kế toán trưởng",
+          "skillId": null,
+          "skillName": null,
+          "type": "PREFERRED",
+          "minYears": null
+        }
+      ],
+      "checks": {}
+    }
+  ],
+  "pairs": [
+    {
+      "jd": "01",
+      "cv": "01",
+      "expected": {
+        "supported": 5,
+        "total": 8,
+        "percent": 62.5
+      },
+      "system": {
+        "supported": 5,
+        "uncertain": 1,
+        "notFound": 2,
+        "total": 8,
+        "coverage": 62.5
+      },
+      "onLabeled": {
+        "supported": 5,
+        "total": 8,
+        "percent": 62.5
+      },
+      "correct": 8,
+      "rows": [
+        {
+          "label": "React",
+          "labelText": "React, tối thiểu 1 năm",
+          "years": 1,
+          "expected": "UNCERTAIN",
+          "system": "UNCERTAIN",
+          "correct": true,
+          "systemRequirement": "React",
+          "systemRawText": "Tối thiểu 1 năm kinh nghiệm với React",
+          "evidence": "Frontend để áp dụng kiến thức về React và JavaScript vào sản phẩm thực tế. Trong hai năm tới,",
+          "evidenceSource": "CandidateSkill",
+          "note": "có kỹ năng React nhưng thực tập chỉ 6 tháng, chưa đủ 1 năm"
+        },
+        {
+          "label": "HTML",
+          "labelText": "HTML",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "HTML",
+          "systemRawText": "Thành thạo HTML, CSS, JavaScript",
+          "evidence": "HTML",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "CSS",
+          "labelText": "CSS",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "CSS",
+          "systemRawText": "Thành thạo HTML, CSS, JavaScript",
+          "evidence": "CSS",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "JavaScript",
+          "labelText": "JavaScript",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "JavaScript",
+          "systemRawText": "Thành thạo HTML, CSS, JavaScript",
+          "evidence": "Frontend để áp dụng kiến thức về React và JavaScript vào sản phẩm thực tế. Trong hai năm tới,",
+          "evidenceSource": "CandidateSkill",
+          "note": "CV ghi `JavaScript (ES6+)`, phải chuẩn hóa về JavaScript"
+        },
+        {
+          "label": "TypeScript",
+          "labelText": "TypeScript",
+          "years": null,
+          "expected": "NOT_FOUND",
+          "system": "NOT_FOUND",
+          "correct": true,
+          "systemRequirement": "TypeScript",
+          "systemRawText": "Yêu cầu sử dụng tốt TypeScript",
+          "evidence": null,
+          "evidenceSource": null,
+          "note": null
+        },
+        {
+          "label": "Git",
+          "labelText": "Git",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Git",
+          "systemRawText": "Bắt buộc biết sử dụng Git",
+          "evidence": "Git",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "Next.js",
+          "labelText": "Next.js (ưu tiên)",
+          "years": null,
+          "expected": "NOT_FOUND",
+          "system": "NOT_FOUND",
+          "correct": true,
+          "systemRequirement": "Next.js",
+          "systemRawText": "Ưu tiên ứng viên biết Next.js",
+          "evidence": null,
+          "evidenceSource": null,
+          "note": null
+        },
+        {
+          "label": "Figma",
+          "labelText": "Figma (ưu tiên)",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Figma",
+          "systemRawText": "Biết thêm Figma là lợi thế",
+          "evidence": "Figma (cơ bản)",
+          "evidenceSource": "CandidateSkill",
+          "note": "CV ghi `Figma (cơ bản)`"
+        }
+      ],
+      "extraRequirements": []
+    },
+    {
+      "jd": "02",
+      "cv": "02",
+      "expected": {
+        "supported": 9,
+        "total": 9,
+        "percent": 100
+      },
+      "system": {
+        "supported": 8,
+        "uncertain": 1,
+        "notFound": 0,
+        "total": 9,
+        "coverage": 88.9
+      },
+      "onLabeled": {
+        "supported": 8,
+        "total": 9,
+        "percent": 88.9
+      },
+      "correct": 8,
+      "rows": [
+        {
+          "label": "Node.js",
+          "labelText": "Node.js, tối thiểu 2 năm",
+          "years": 2,
+          "expected": "SUPPORTED",
+          "system": "UNCERTAIN",
+          "correct": false,
+          "systemRequirement": "Node.js",
+          "systemRawText": "Tối thiểu 2 năm kinh nghiệm với Node.js",
+          "evidence": "Node.js",
+          "evidenceSource": "CandidateSkill",
+          "note": "kinh nghiệm từ 03/2023 tới nay, hơn 2 năm"
+        },
+        {
+          "label": "MySQL",
+          "labelText": "MySQL / REST API / TypeScript / Express / Git / Linux",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "MySQL",
+          "systemRawText": "Thành thạo MySQL, REST API",
+          "evidence": "MySQL",
+          "evidenceSource": "CandidateSkill",
+          "note": "đủ cả 6"
+        },
+        {
+          "label": "REST API",
+          "labelText": "MySQL / REST API / TypeScript / Express / Git / Linux",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "REST API",
+          "systemRawText": "Thành thạo MySQL, REST API",
+          "evidence": "REST API",
+          "evidenceSource": "CandidateSkill",
+          "note": "đủ cả 6"
+        },
+        {
+          "label": "TypeScript",
+          "labelText": "MySQL / REST API / TypeScript / Express / Git / Linux",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "TypeScript",
+          "systemRawText": "Yêu cầu sử dụng tốt TypeScript, Express",
+          "evidence": "TypeScript",
+          "evidenceSource": "CandidateSkill",
+          "note": "đủ cả 6"
+        },
+        {
+          "label": "Express",
+          "labelText": "MySQL / REST API / TypeScript / Express / Git / Linux",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Express",
+          "systemRawText": "Yêu cầu sử dụng tốt TypeScript, Express",
+          "evidence": "Express",
+          "evidenceSource": "CandidateSkill",
+          "note": "đủ cả 6"
+        },
+        {
+          "label": "Git",
+          "labelText": "MySQL / REST API / TypeScript / Express / Git / Linux",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Git",
+          "systemRawText": "Bắt buộc biết sử dụng Git, Linux",
+          "evidence": "Git",
+          "evidenceSource": "CandidateSkill",
+          "note": "đủ cả 6"
+        },
+        {
+          "label": "Linux",
+          "labelText": "MySQL / REST API / TypeScript / Express / Git / Linux",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Linux",
+          "systemRawText": "Bắt buộc biết sử dụng Git, Linux",
+          "evidence": "Linux",
+          "evidenceSource": "CandidateSkill",
+          "note": "đủ cả 6"
+        },
+        {
+          "label": "Docker",
+          "labelText": "Docker, Redis (ưu tiên)",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Docker",
+          "systemRawText": "Ưu tiên ứng viên biết Docker",
+          "evidence": "Docker",
+          "evidenceSource": "CandidateSkill",
+          "note": "đủ cả 2"
+        },
+        {
+          "label": "Redis",
+          "labelText": "Docker, Redis (ưu tiên)",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Redis",
+          "systemRawText": "Biết thêm Redis là lợi thế",
+          "evidence": "Redis",
+          "evidenceSource": "CandidateSkill",
+          "note": "đủ cả 2"
+        }
+      ],
+      "extraRequirements": []
+    },
+    {
+      "jd": "03",
+      "cv": "03",
+      "expected": {
+        "supported": 7,
+        "total": 7,
+        "percent": 100
+      },
+      "system": {
+        "supported": 6,
+        "uncertain": 1,
+        "notFound": 0,
+        "total": 7,
+        "coverage": 85.7
+      },
+      "onLabeled": {
+        "supported": 6,
+        "total": 7,
+        "percent": 85.7
+      },
+      "correct": 6,
+      "rows": [
+        {
+          "label": "Kiểm thử phần mềm",
+          "labelText": "Kiểm thử phần mềm, tối thiểu 1 năm",
+          "years": 1,
+          "expected": "SUPPORTED",
+          "system": "UNCERTAIN",
+          "correct": false,
+          "systemRequirement": "kiểm thử phần mềm",
+          "systemRawText": "Tối thiểu 1 năm kinh nghiệm kiểm thử phần mềm",
+          "evidence": "Chuyên viên Kiểm thử phần mềm",
+          "evidenceSource": "CandidateSkill",
+          "note": "từ T3/2022 tới nay"
+        },
+        {
+          "label": "Manual Testing",
+          "labelText": "Manual Testing / Test Case / Jira / Postman",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Manual Testing",
+          "systemRawText": "Thành thạo Manual Testing, Test Case",
+          "evidence": "Manual Testing",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "Test Case",
+          "labelText": "Manual Testing / Test Case / Jira / Postman",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Test Case",
+          "systemRawText": "Thành thạo Manual Testing, Test Case",
+          "evidence": "Test Case",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "Jira",
+          "labelText": "Manual Testing / Test Case / Jira / Postman",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Jira",
+          "systemRawText": "Yêu cầu sử dụng tốt Jira, Postman",
+          "evidence": "Jira",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "Postman",
+          "labelText": "Manual Testing / Test Case / Jira / Postman",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Postman",
+          "systemRawText": "Yêu cầu sử dụng tốt Jira, Postman",
+          "evidence": "Postman",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "Selenium",
+          "labelText": "Selenium, SQL (ưu tiên)",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Selenium",
+          "systemRawText": "Ưu tiên ứng viên biết Selenium",
+          "evidence": "Selenium",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "SQL",
+          "labelText": "Selenium, SQL (ưu tiên)",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "SQL",
+          "systemRawText": "Biết thêm SQL là lợi thế",
+          "evidence": "SQL",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        }
+      ],
+      "extraRequirements": []
+    },
+    {
+      "jd": "04",
+      "cv": "04",
+      "expected": {
+        "supported": 8,
+        "total": 8,
+        "percent": 100
+      },
+      "system": {
+        "supported": 7,
+        "uncertain": 1,
+        "notFound": 0,
+        "total": 8,
+        "coverage": 87.5
+      },
+      "onLabeled": {
+        "supported": 7,
+        "total": 8,
+        "percent": 87.5
+      },
+      "correct": 7,
+      "rows": [
+        {
+          "label": "Linux",
+          "labelText": "Linux, tối thiểu 2 năm",
+          "years": 2,
+          "expected": "SUPPORTED",
+          "system": "UNCERTAIN",
+          "correct": false,
+          "systemRequirement": "Linux",
+          "systemRawText": "Tối thiểu 2 năm kinh nghiệm với Linux",
+          "evidence": "Linux",
+          "evidenceSource": "CandidateSkill",
+          "note": "từ Tháng 5/2021 tới nay"
+        },
+        {
+          "label": "Docker",
+          "labelText": "Docker / Kubernetes / CI/CD / Jenkins / Git",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Docker",
+          "systemRawText": "Thành thạo Docker, Kubernetes",
+          "evidence": "Docker",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "Kubernetes",
+          "labelText": "Docker / Kubernetes / CI/CD / Jenkins / Git",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Kubernetes",
+          "systemRawText": "Thành thạo Docker, Kubernetes",
+          "evidence": "Kubernetes",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "CI/CD",
+          "labelText": "Docker / Kubernetes / CI/CD / Jenkins / Git",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "CI/CD",
+          "systemRawText": "Yêu cầu sử dụng tốt CI/CD, Jenkins",
+          "evidence": "CI/CD",
+          "evidenceSource": "CandidateSkill",
+          "note": "`CI/CD` phải là MỘT yêu cầu, không tách thành CI và CD"
+        },
+        {
+          "label": "Jenkins",
+          "labelText": "Docker / Kubernetes / CI/CD / Jenkins / Git",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Jenkins",
+          "systemRawText": "Yêu cầu sử dụng tốt CI/CD, Jenkins",
+          "evidence": "Jenkins",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "Git",
+          "labelText": "Docker / Kubernetes / CI/CD / Jenkins / Git",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Git",
+          "systemRawText": "Bắt buộc biết sử dụng Git",
+          "evidence": "Git",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "AWS",
+          "labelText": "AWS, Terraform (ưu tiên)",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "AWS",
+          "systemRawText": "Ưu tiên ứng viên biết AWS",
+          "evidence": "AWS",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "Terraform",
+          "labelText": "AWS, Terraform (ưu tiên)",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Terraform",
+          "systemRawText": "Biết thêm Terraform là lợi thế",
+          "evidence": "Terraform",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        }
+      ],
+      "extraRequirements": []
+    },
+    {
+      "jd": "05",
+      "cv": "05",
+      "expected": {
+        "supported": 6,
+        "total": 7,
+        "percent": 85.7
+      },
+      "system": {
+        "supported": 5,
+        "uncertain": 1,
+        "notFound": 1,
+        "total": 7,
+        "coverage": 71.4
+      },
+      "onLabeled": {
+        "supported": 5,
+        "total": 7,
+        "percent": 71.4
+      },
+      "correct": 6,
+      "rows": [
+        {
+          "label": "Data Analysis",
+          "labelText": "Phân tích dữ liệu, tối thiểu 2 năm",
+          "years": 2,
+          "expected": "SUPPORTED",
+          "system": "UNCERTAIN",
+          "correct": false,
+          "systemRequirement": "phân tích dữ liệu",
+          "systemRawText": "Tối thiểu 2 năm kinh nghiệm phân tích dữ liệu",
+          "evidence": "Chuyên viên Phân tích dữ liệu",
+          "evidenceSource": "CandidateSkill",
+          "note": "từ Tháng 3/2022 tới Tháng 11/2025"
+        },
+        {
+          "label": "SQL",
+          "labelText": "SQL / Power BI / Python / Pandas",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "SQL",
+          "systemRawText": "Thành thạo SQL, Power BI",
+          "evidence": "SQL",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "Power BI",
+          "labelText": "SQL / Power BI / Python / Pandas",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Power BI",
+          "systemRawText": "Thành thạo SQL, Power BI",
+          "evidence": "Power BI",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "Python",
+          "labelText": "SQL / Power BI / Python / Pandas",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Python",
+          "systemRawText": "Yêu cầu sử dụng tốt Python, Pandas",
+          "evidence": "Python",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "Pandas",
+          "labelText": "SQL / Power BI / Python / Pandas",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Pandas",
+          "systemRawText": "Yêu cầu sử dụng tốt Python, Pandas",
+          "evidence": "Pandas",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "Tableau",
+          "labelText": "Tableau (ưu tiên)",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Tableau",
+          "systemRawText": "Ưu tiên ứng viên biết Tableau",
+          "evidence": "Tableau",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "Machine Learning",
+          "labelText": "Machine Learning (ưu tiên)",
+          "years": null,
+          "expected": "NOT_FOUND",
+          "system": "NOT_FOUND",
+          "correct": true,
+          "systemRequirement": "Machine Learning",
+          "systemRawText": "Biết thêm Machine Learning là lợi thế",
+          "evidence": null,
+          "evidenceSource": null,
+          "note": null
+        }
+      ],
+      "extraRequirements": []
+    },
+    {
+      "jd": "06",
+      "cv": "06",
+      "expected": {
+        "supported": 7,
+        "total": 7,
+        "percent": 100
+      },
+      "system": {
+        "supported": 6,
+        "uncertain": 1,
+        "notFound": 0,
+        "total": 7,
+        "coverage": 85.7
+      },
+      "onLabeled": {
+        "supported": 6,
+        "total": 7,
+        "percent": 85.7
+      },
+      "correct": 6,
+      "rows": [
+        {
+          "label": "Business Analysis",
+          "labelText": "Phân tích nghiệp vụ, tối thiểu 2 năm",
+          "years": 2,
+          "expected": "SUPPORTED",
+          "system": "UNCERTAIN",
+          "correct": false,
+          "systemRequirement": "phân tích nghiệp vụ",
+          "systemRawText": "Tối thiểu 2 năm kinh nghiệm phân tích nghiệp vụ",
+          "evidence": "Chuyên viên Phân tích nghiệp vụ",
+          "evidenceSource": "CandidateSkill",
+          "note": "từ 01/2022 tới 10/2025"
+        },
+        {
+          "label": "Business Analysis",
+          "labelText": "Business Analysis / UML / BPMN / User Story",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Business Analysis",
+          "systemRawText": "Thành thạo Business Analysis, UML",
+          "evidence": "Chuyên viên Phân tích nghiệp vụ",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "UML",
+          "labelText": "Business Analysis / UML / BPMN / User Story",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "UML",
+          "systemRawText": "Thành thạo Business Analysis, UML",
+          "evidence": "UML",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "BPMN",
+          "labelText": "Business Analysis / UML / BPMN / User Story",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "BPMN",
+          "systemRawText": "Yêu cầu sử dụng tốt BPMN, User Story",
+          "evidence": "BPMN",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "User Story",
+          "labelText": "Business Analysis / UML / BPMN / User Story",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "User Story",
+          "systemRawText": "Yêu cầu sử dụng tốt BPMN, User Story",
+          "evidence": "User Story",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "Agile",
+          "labelText": "Agile, SQL (ưu tiên)",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Agile",
+          "systemRawText": "Ưu tiên ứng viên biết Agile",
+          "evidence": "Agile",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "SQL",
+          "labelText": "Agile, SQL (ưu tiên)",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "SQL",
+          "systemRawText": "Biết thêm SQL là lợi thế",
+          "evidence": "SQL",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        }
+      ],
+      "extraRequirements": []
+    },
+    {
+      "jd": "07",
+      "cv": "07",
+      "expected": {
+        "supported": 7,
+        "total": 7,
+        "percent": 100
+      },
+      "system": {
+        "supported": 6,
+        "uncertain": 1,
+        "notFound": 0,
+        "total": 7,
+        "coverage": 85.7
+      },
+      "onLabeled": {
+        "supported": 6,
+        "total": 7,
+        "percent": 85.7
+      },
+      "correct": 6,
+      "rows": [
+        {
+          "label": "UI/UX",
+          "labelText": "Thiết kế giao diện, tối thiểu 2 năm",
+          "years": 2,
+          "expected": "SUPPORTED",
+          "system": "UNCERTAIN",
+          "correct": false,
+          "systemRequirement": "UI/UX",
+          "systemRawText": "Tối thiểu 2 năm kinh nghiệm thiết kế giao diện",
+          "evidence": "Nhân viên Thiết kế UI/UX",
+          "evidenceSource": "CandidateSkill",
+          "note": "từ 04/2023 tới nay cộng việc trước đó"
+        },
+        {
+          "label": "Figma",
+          "labelText": "Figma / UI Design / UX Research / Wireframe",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Figma",
+          "systemRawText": "Thành thạo Figma, UI Design",
+          "evidence": "Figma",
+          "evidenceSource": "CandidateSkill",
+          "note": "CV này hai cột, chú ý việc trích chữ"
+        },
+        {
+          "label": "UI Design",
+          "labelText": "Figma / UI Design / UX Research / Wireframe",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "UI Design",
+          "systemRawText": "Thành thạo Figma, UI Design",
+          "evidence": "UI Design",
+          "evidenceSource": "CandidateSkill",
+          "note": "CV này hai cột, chú ý việc trích chữ"
+        },
+        {
+          "label": "UX Research",
+          "labelText": "Figma / UI Design / UX Research / Wireframe",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "UX Research",
+          "systemRawText": "Yêu cầu sử dụng tốt UX Research, Wireframe",
+          "evidence": "UX Research",
+          "evidenceSource": "CandidateSkill",
+          "note": "CV này hai cột, chú ý việc trích chữ"
+        },
+        {
+          "label": "Wireframe",
+          "labelText": "Figma / UI Design / UX Research / Wireframe",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Wireframe",
+          "systemRawText": "Yêu cầu sử dụng tốt UX Research, Wireframe",
+          "evidence": "Wireframe",
+          "evidenceSource": "CandidateSkill",
+          "note": "CV này hai cột, chú ý việc trích chữ"
+        },
+        {
+          "label": "Adobe XD",
+          "labelText": "Adobe XD, Prototype (ưu tiên)",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Adobe XD",
+          "systemRawText": "Ưu tiên ứng viên biết Adobe XD",
+          "evidence": "Adobe XD",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "Prototype",
+          "labelText": "Adobe XD, Prototype (ưu tiên)",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Prototype",
+          "systemRawText": "Biết thêm Prototype là lợi thế",
+          "evidence": "Prototype",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        }
+      ],
+      "extraRequirements": []
+    },
+    {
+      "jd": "08",
+      "cv": "09",
+      "expected": {
+        "supported": 7,
+        "total": 7,
+        "percent": 100
+      },
+      "system": {
+        "supported": 5,
+        "uncertain": 1,
+        "notFound": 1,
+        "total": 7,
+        "coverage": 71.4
+      },
+      "onLabeled": {
+        "supported": 5,
+        "total": 7,
+        "percent": 71.4
+      },
+      "correct": 5,
+      "rows": [
+        {
+          "label": "Kế toán tổng hợp",
+          "labelText": "Kế toán tổng hợp, tối thiểu 3 năm",
+          "years": 3,
+          "expected": "SUPPORTED",
+          "system": "UNCERTAIN",
+          "correct": false,
+          "systemRequirement": "Kế toán tổng hợp",
+          "systemRawText": "Tối thiểu 3 năm kinh nghiệm kế toán tổng hợp",
+          "evidence": "Kế toán tổng hợp",
+          "evidenceSource": "CandidateSkill",
+          "note": "từ Tháng 4/2021 tới Tháng 10/2025"
+        },
+        {
+          "label": "Kế toán thuế",
+          "labelText": "Kế toán thuế / Báo cáo tài chính / MISA / Excel",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Kế toán thuế",
+          "systemRawText": "Thành thạo Kế toán thuế, Báo cáo tài chính",
+          "evidence": "Kế toán thuế",
+          "evidenceSource": "CandidateSkill",
+          "note": "CV ghi `Excel (nâng cao)`"
+        },
+        {
+          "label": "Báo cáo tài chính",
+          "labelText": "Kế toán thuế / Báo cáo tài chính / MISA / Excel",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Báo cáo tài chính",
+          "systemRawText": "Thành thạo Kế toán thuế, Báo cáo tài chính",
+          "evidence": "Báo cáo tài chính",
+          "evidenceSource": "CandidateSkill",
+          "note": "CV ghi `Excel (nâng cao)`"
+        },
+        {
+          "label": "MISA",
+          "labelText": "Kế toán thuế / Báo cáo tài chính / MISA / Excel",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "MISA",
+          "systemRawText": "Yêu cầu sử dụng tốt MISA, Excel",
+          "evidence": "MISA",
+          "evidenceSource": "CandidateSkill",
+          "note": "CV ghi `Excel (nâng cao)`"
+        },
+        {
+          "label": "Excel",
+          "labelText": "Kế toán thuế / Báo cáo tài chính / MISA / Excel",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Excel",
+          "systemRawText": "Yêu cầu sử dụng tốt MISA, Excel",
+          "evidence": "Excel (nâng cao)",
+          "evidenceSource": "CandidateSkill",
+          "note": "CV ghi `Excel (nâng cao)`"
+        },
+        {
+          "label": "Phân tích tài chính",
+          "labelText": "Phân tích tài chính (ưu tiên)",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "SUPPORTED",
+          "correct": true,
+          "systemRequirement": "Phân tích tài chính",
+          "systemRawText": "Ưu tiên ứng viên biết Phân tích tài chính",
+          "evidence": "Phân tích tài chính",
+          "evidenceSource": "CandidateSkill",
+          "note": null
+        },
+        {
+          "label": "Chứng chỉ Kế toán trưởng",
+          "labelText": "Chứng chỉ Kế toán trưởng (ưu tiên)",
+          "years": null,
+          "expected": "SUPPORTED",
+          "system": "NOT_FOUND",
+          "correct": false,
+          "systemRequirement": "Kế toán trưởng",
+          "systemRawText": "Có chứng chỉ Kế toán trưởng là lợi thế",
+          "evidence": null,
+          "evidenceSource": null,
+          "note": "T36b: CV 09 ghi 'Chứng chỉ Kế toán trưởng (2023)' ở mục Chứng chỉ, trùng nguyên văn yêu cầu nên nhãn theo sự thật là Có bằng chứng (trước T36b nhãn là Không tìm thấy, đặt theo dự đoán hệ thống bỏ sót). Đây không phải kỹ năng trong từ điển nên hệ thống nhiều khả năng bỏ sót: điểm đáng bàn trong khóa luận."
+        }
+      ],
+      "extraRequirements": []
+    },
+    {
+      "jd": "01",
+      "cv": "08",
+      "expected": {
+        "supported": 0,
+        "total": 8,
+        "percent": 0
+      },
+      "system": {
+        "supported": 0,
+        "uncertain": 0,
+        "notFound": 8,
+        "total": 8,
+        "coverage": 0
+      },
+      "onLabeled": {
+        "supported": 0,
+        "total": 8,
+        "percent": 0
+      },
+      "correct": 8,
+      "rows": [
+        {
+          "label": "React",
+          "labelText": "Toàn bộ 8 yêu cầu",
+          "years": 1,
+          "expected": "NOT_FOUND",
+          "system": "NOT_FOUND",
+          "correct": true,
+          "systemRequirement": "React",
+          "systemRawText": "Tối thiểu 1 năm kinh nghiệm với React",
+          "evidence": null,
+          "evidenceSource": null,
+          "note": "cặp lệch ngành, dùng để kiểm tra hệ thống không khớp bừa"
+        },
+        {
+          "label": "HTML",
+          "labelText": "Toàn bộ 8 yêu cầu",
+          "years": null,
+          "expected": "NOT_FOUND",
+          "system": "NOT_FOUND",
+          "correct": true,
+          "systemRequirement": "HTML",
+          "systemRawText": "Thành thạo HTML, CSS, JavaScript",
+          "evidence": null,
+          "evidenceSource": null,
+          "note": null
+        },
+        {
+          "label": "CSS",
+          "labelText": "Toàn bộ 8 yêu cầu",
+          "years": null,
+          "expected": "NOT_FOUND",
+          "system": "NOT_FOUND",
+          "correct": true,
+          "systemRequirement": "CSS",
+          "systemRawText": "Thành thạo HTML, CSS, JavaScript",
+          "evidence": null,
+          "evidenceSource": null,
+          "note": null
+        },
+        {
+          "label": "JavaScript",
+          "labelText": "Toàn bộ 8 yêu cầu",
+          "years": null,
+          "expected": "NOT_FOUND",
+          "system": "NOT_FOUND",
+          "correct": true,
+          "systemRequirement": "JavaScript",
+          "systemRawText": "Thành thạo HTML, CSS, JavaScript",
+          "evidence": null,
+          "evidenceSource": null,
+          "note": null
+        },
+        {
+          "label": "TypeScript",
+          "labelText": "Toàn bộ 8 yêu cầu",
+          "years": null,
+          "expected": "NOT_FOUND",
+          "system": "NOT_FOUND",
+          "correct": true,
+          "systemRequirement": "TypeScript",
+          "systemRawText": "Yêu cầu sử dụng tốt TypeScript",
+          "evidence": null,
+          "evidenceSource": null,
+          "note": null
+        },
+        {
+          "label": "Git",
+          "labelText": "Toàn bộ 8 yêu cầu",
+          "years": null,
+          "expected": "NOT_FOUND",
+          "system": "NOT_FOUND",
+          "correct": true,
+          "systemRequirement": "Git",
+          "systemRawText": "Bắt buộc biết sử dụng Git",
+          "evidence": null,
+          "evidenceSource": null,
+          "note": null
+        },
+        {
+          "label": "Next.js",
+          "labelText": "Toàn bộ 8 yêu cầu",
+          "years": null,
+          "expected": "NOT_FOUND",
+          "system": "NOT_FOUND",
+          "correct": true,
+          "systemRequirement": "Next.js",
+          "systemRawText": "Ưu tiên ứng viên biết Next.js",
+          "evidence": null,
+          "evidenceSource": null,
+          "note": null
+        },
+        {
+          "label": "Figma",
+          "labelText": "Toàn bộ 8 yêu cầu",
+          "years": null,
+          "expected": "NOT_FOUND",
+          "system": "NOT_FOUND",
+          "correct": true,
+          "systemRequirement": "Figma",
+          "systemRawText": "Biết thêm Figma là lợi thế",
+          "evidence": null,
+          "evidenceSource": null,
+          "note": null
+        }
+      ],
+      "extraRequirements": []
+    },
+    {
+      "jd": "05",
+      "cv": "10",
+      "expected": {
+        "supported": 0,
+        "total": 7,
+        "percent": 0
+      },
+      "system": {
+        "supported": 0,
+        "uncertain": 0,
+        "notFound": 7,
+        "total": 7,
+        "coverage": 0
+      },
+      "onLabeled": {
+        "supported": 0,
+        "total": 7,
+        "percent": 0
+      },
+      "correct": 7,
+      "rows": [
+        {
+          "label": "Data Analysis",
+          "labelText": "Toàn bộ 7 yêu cầu",
+          "years": 2,
+          "expected": "NOT_FOUND",
+          "system": "NOT_FOUND",
+          "correct": true,
+          "systemRequirement": "phân tích dữ liệu",
+          "systemRawText": "Tối thiểu 2 năm kinh nghiệm phân tích dữ liệu",
+          "evidence": null,
+          "evidenceSource": null,
+          "note": "cặp lệch ngành, hồ sơ chỉ có 3 kỹ năng"
+        },
+        {
+          "label": "SQL",
+          "labelText": "Toàn bộ 7 yêu cầu",
+          "years": null,
+          "expected": "NOT_FOUND",
+          "system": "NOT_FOUND",
+          "correct": true,
+          "systemRequirement": "SQL",
+          "systemRawText": "Thành thạo SQL, Power BI",
+          "evidence": null,
+          "evidenceSource": null,
+          "note": null
+        },
+        {
+          "label": "Power BI",
+          "labelText": "Toàn bộ 7 yêu cầu",
+          "years": null,
+          "expected": "NOT_FOUND",
+          "system": "NOT_FOUND",
+          "correct": true,
+          "systemRequirement": "Power BI",
+          "systemRawText": "Thành thạo SQL, Power BI",
+          "evidence": null,
+          "evidenceSource": null,
+          "note": null
+        },
+        {
+          "label": "Python",
+          "labelText": "Toàn bộ 7 yêu cầu",
+          "years": null,
+          "expected": "NOT_FOUND",
+          "system": "NOT_FOUND",
+          "correct": true,
+          "systemRequirement": "Python",
+          "systemRawText": "Yêu cầu sử dụng tốt Python, Pandas",
+          "evidence": null,
+          "evidenceSource": null,
+          "note": null
+        },
+        {
+          "label": "Pandas",
+          "labelText": "Toàn bộ 7 yêu cầu",
+          "years": null,
+          "expected": "NOT_FOUND",
+          "system": "NOT_FOUND",
+          "correct": true,
+          "systemRequirement": "Pandas",
+          "systemRawText": "Yêu cầu sử dụng tốt Python, Pandas",
+          "evidence": null,
+          "evidenceSource": null,
+          "note": null
+        },
+        {
+          "label": "Tableau",
+          "labelText": "Toàn bộ 7 yêu cầu",
+          "years": null,
+          "expected": "NOT_FOUND",
+          "system": "NOT_FOUND",
+          "correct": true,
+          "systemRequirement": "Tableau",
+          "systemRawText": "Ưu tiên ứng viên biết Tableau",
+          "evidence": null,
+          "evidenceSource": null,
+          "note": null
+        },
+        {
+          "label": "Machine Learning",
+          "labelText": "Toàn bộ 7 yêu cầu",
+          "years": null,
+          "expected": "NOT_FOUND",
+          "system": "NOT_FOUND",
+          "correct": true,
+          "systemRequirement": "Machine Learning",
+          "systemRawText": "Biết thêm Machine Learning là lợi thế",
+          "evidence": null,
+          "evidenceSource": null,
+          "note": null
+        }
+      ],
+      "extraRequirements": []
+    }
+  ],
+  "matrix": {
+    "01": {
+      "10": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 8,
+        "coverage": 0
+      },
+      "01": {
+        "supported": 5,
+        "uncertain": 1,
+        "total": 8,
+        "coverage": 62.5
+      },
+      "02": {
+        "supported": 2,
+        "uncertain": 0,
+        "total": 8,
+        "coverage": 25
+      },
+      "03": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 8,
+        "coverage": 0
+      },
+      "04": {
+        "supported": 1,
+        "uncertain": 0,
+        "total": 8,
+        "coverage": 12.5
+      },
+      "05": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 8,
+        "coverage": 0
+      },
+      "06": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 8,
+        "coverage": 0
+      },
+      "07": {
+        "supported": 3,
+        "uncertain": 0,
+        "total": 8,
+        "coverage": 37.5
+      },
+      "08": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 8,
+        "coverage": 0
+      },
+      "09": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 8,
+        "coverage": 0
+      }
+    },
+    "02": {
+      "10": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 9,
+        "coverage": 0
+      },
+      "01": {
+        "supported": 2,
+        "uncertain": 0,
+        "total": 9,
+        "coverage": 22.2
+      },
+      "02": {
+        "supported": 8,
+        "uncertain": 1,
+        "total": 9,
+        "coverage": 88.9
+      },
+      "03": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 9,
+        "coverage": 0
+      },
+      "04": {
+        "supported": 3,
+        "uncertain": 0,
+        "total": 9,
+        "coverage": 33.3
+      },
+      "05": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 9,
+        "coverage": 0
+      },
+      "06": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 9,
+        "coverage": 0
+      },
+      "07": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 9,
+        "coverage": 0
+      },
+      "08": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 9,
+        "coverage": 0
+      },
+      "09": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 9,
+        "coverage": 0
+      }
+    },
+    "03": {
+      "10": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "01": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "02": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "03": {
+        "supported": 6,
+        "uncertain": 1,
+        "total": 7,
+        "coverage": 85.7
+      },
+      "04": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "05": {
+        "supported": 1,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 14.3
+      },
+      "06": {
+        "supported": 2,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 28.6
+      },
+      "07": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "08": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "09": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      }
+    },
+    "04": {
+      "10": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 8,
+        "coverage": 0
+      },
+      "01": {
+        "supported": 1,
+        "uncertain": 0,
+        "total": 8,
+        "coverage": 12.5
+      },
+      "02": {
+        "supported": 2,
+        "uncertain": 1,
+        "total": 8,
+        "coverage": 25
+      },
+      "03": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 8,
+        "coverage": 0
+      },
+      "04": {
+        "supported": 7,
+        "uncertain": 1,
+        "total": 8,
+        "coverage": 87.5
+      },
+      "05": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 8,
+        "coverage": 0
+      },
+      "06": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 8,
+        "coverage": 0
+      },
+      "07": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 8,
+        "coverage": 0
+      },
+      "08": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 8,
+        "coverage": 0
+      },
+      "09": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 8,
+        "coverage": 0
+      }
+    },
+    "05": {
+      "10": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "01": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "02": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "03": {
+        "supported": 1,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 14.3
+      },
+      "04": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "05": {
+        "supported": 5,
+        "uncertain": 1,
+        "total": 7,
+        "coverage": 71.4
+      },
+      "06": {
+        "supported": 1,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 14.3
+      },
+      "07": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "08": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "09": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      }
+    },
+    "06": {
+      "10": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "01": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "02": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "03": {
+        "supported": 1,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 14.3
+      },
+      "04": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "05": {
+        "supported": 1,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 14.3
+      },
+      "06": {
+        "supported": 6,
+        "uncertain": 1,
+        "total": 7,
+        "coverage": 85.7
+      },
+      "07": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "08": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "09": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      }
+    },
+    "07": {
+      "10": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "01": {
+        "supported": 1,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 14.3
+      },
+      "02": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "03": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "04": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "05": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "06": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "07": {
+        "supported": 6,
+        "uncertain": 1,
+        "total": 7,
+        "coverage": 85.7
+      },
+      "08": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "09": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      }
+    },
+    "08": {
+      "10": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "01": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "02": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "03": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "04": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "05": {
+        "supported": 1,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 14.3
+      },
+      "06": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "07": {
+        "supported": 0,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 0
+      },
+      "08": {
+        "supported": 1,
+        "uncertain": 0,
+        "total": 7,
+        "coverage": 14.3
+      },
+      "09": {
+        "supported": 5,
+        "uncertain": 1,
+        "total": 7,
+        "coverage": 71.4
+      }
+    }
+  },
+  "diagonal": [
+    {
+      "jd": "01",
+      "cv": "01",
+      "coverage": 62.5,
+      "maxOther": 37.5,
+      "meanOther": 8.3,
+      "isStrictMax": true
+    },
+    {
+      "jd": "02",
+      "cv": "02",
+      "coverage": 88.9,
+      "maxOther": 33.3,
+      "meanOther": 6.2,
+      "isStrictMax": true
+    },
+    {
+      "jd": "03",
+      "cv": "03",
+      "coverage": 85.7,
+      "maxOther": 28.6,
+      "meanOther": 4.8,
+      "isStrictMax": true
+    },
+    {
+      "jd": "04",
+      "cv": "04",
+      "coverage": 87.5,
+      "maxOther": 25,
+      "meanOther": 4.2,
+      "isStrictMax": true
+    },
+    {
+      "jd": "05",
+      "cv": "05",
+      "coverage": 71.4,
+      "maxOther": 14.3,
+      "meanOther": 3.2,
+      "isStrictMax": true
+    },
+    {
+      "jd": "06",
+      "cv": "06",
+      "coverage": 85.7,
+      "maxOther": 14.3,
+      "meanOther": 3.2,
+      "isStrictMax": true
+    },
+    {
+      "jd": "07",
+      "cv": "07",
+      "coverage": 85.7,
+      "maxOther": 14.3,
+      "meanOther": 1.6,
+      "isStrictMax": true
+    },
+    {
+      "jd": "08",
+      "cv": "09",
+      "coverage": 71.4,
+      "maxOther": 14.3,
+      "meanOther": 3.2,
+      "isStrictMax": true
+    }
+  ],
+  "expectedMatrix": {
+    "cvOrder": [
+      "01",
+      "02",
+      "03",
+      "04",
+      "05",
+      "06",
+      "07",
+      "08",
+      "09",
+      "10"
+    ],
+    "rows": {
+      "01": {
+        "total": 8,
+        "supported": [
+          6,
+          2,
+          0,
+          1,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0
+        ]
+      },
+      "02": {
+        "total": 9,
+        "supported": [
+          2,
+          9,
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "03": {
+        "total": 7,
+        "supported": [
+          0,
+          0,
+          7,
+          0,
+          1,
+          2,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "04": {
+        "total": 8,
+        "supported": [
+          1,
+          3,
+          0,
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "05": {
+        "total": 7,
+        "supported": [
+          0,
+          0,
+          1,
+          0,
+          6,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "06": {
+        "total": 7,
+        "supported": [
+          0,
+          0,
+          1,
+          0,
+          1,
+          7,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "07": {
+        "total": 7,
+        "supported": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7,
+          0,
+          0,
+          0
+        ]
+      },
+      "08": {
+        "total": 7,
+        "supported": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          6,
+          0
+        ]
+      }
+    },
+    "matchingCv": {
+      "01": "01",
+      "02": "02",
+      "03": "03",
+      "04": "04",
+      "05": "05",
+      "06": "06",
+      "07": "07",
+      "08": "09"
+    }
+  }
+}

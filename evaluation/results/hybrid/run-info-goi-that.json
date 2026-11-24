@@ -1,0 +1,252 @@
+{
+  "_ghiChu": "Lần chạy hybrid GỌI GEMINI THẬT (T37, lần một). run-info.json bị lần hai (chỉ đọc cache) ghi đè nên thông tin lần gọi thật lưu ở đây, dựng lại từ 10 file cache. Tổng thời gian chạy lần một lấy từ màn hình lúc chạy.",
+  "model": "gemini-3.5-flash",
+  "realCalls": 10,
+  "http200": 10,
+  "quota429": 0,
+  "totalRunMs": 169424,
+  "sumCallMs": 167713,
+  "avgCallMs": 16771,
+  "tokens": {
+    "prompt": 10787,
+    "output": 4782,
+    "thoughts": 17604,
+    "total": 33173
+  },
+  "calls": [
+    {
+      "subject": "CV 01",
+      "cacheFile": "evaluation/cache/8c53c8d16d578aa66c8f7cd9f9ca159d2fd9d2bc24d4f854beaf8a9bbceafa07.json",
+      "calledAt": "2026-11-23T09:28:10.795Z",
+      "httpStatus": 200,
+      "durationMs": 21875,
+      "finishReason": "STOP",
+      "tokens": {
+        "prompt": 1096,
+        "output": 454,
+        "thoughts": 2040,
+        "total": 3590
+      },
+      "geminiSkills": [
+        "JavaScript (ES6+)",
+        "React",
+        "HTML",
+        "CSS",
+        "Git",
+        "REST API",
+        "Figma (cơ bản)"
+      ]
+    },
+    {
+      "subject": "CV 02",
+      "cacheFile": "evaluation/cache/484c40206b59881e95a943e1f5e5da6b639590c18cd88bbf4948baa4558878ec.json",
+      "calledAt": "2026-11-23T09:28:30.388Z",
+      "httpStatus": 200,
+      "durationMs": 19506,
+      "finishReason": "STOP",
+      "tokens": {
+        "prompt": 1095,
+        "output": 526,
+        "thoughts": 1672,
+        "total": 3293
+      },
+      "geminiSkills": [
+        "Node.js",
+        "Express",
+        "TypeScript",
+        "MySQL",
+        "PostgreSQL",
+        "Docker",
+        "Redis",
+        "REST API",
+        "Git",
+        "Linux"
+      ]
+    },
+    {
+      "subject": "CV 03",
+      "cacheFile": "evaluation/cache/52253eb1ba4fdbeb5d8d6f820f8209b61e6e50f33e0ea0f751efdd6ad45d963e.json",
+      "calledAt": "2026-11-23T09:28:48.720Z",
+      "httpStatus": 200,
+      "durationMs": 17988,
+      "finishReason": "STOP",
+      "tokens": {
+        "prompt": 1057,
+        "output": 503,
+        "thoughts": 2270,
+        "total": 3830
+      },
+      "geminiSkills": [
+        "Manual Testing",
+        "Test Case",
+        "Jira",
+        "Postman",
+        "Selenium",
+        "SQL",
+        "QA"
+      ]
+    },
+    {
+      "subject": "CV 04",
+      "cacheFile": "evaluation/cache/f10b86ff46bc8174ece765db8aeecfee63bd77d4bdb454efa5285a1e056d1901.json",
+      "calledAt": "2026-11-23T09:29:03.733Z",
+      "httpStatus": 200,
+      "durationMs": 14953,
+      "finishReason": "STOP",
+      "tokens": {
+        "prompt": 1139,
+        "output": 561,
+        "thoughts": 1568,
+        "total": 3268
+      },
+      "geminiSkills": [
+        "Docker",
+        "Kubernetes",
+        "CI/CD",
+        "Jenkins",
+        "Linux",
+        "Nginx",
+        "AWS",
+        "Terraform",
+        "Git",
+        "TCP/IP"
+      ]
+    },
+    {
+      "subject": "CV 05",
+      "cacheFile": "evaluation/cache/4ed42a6edc03e9c2c38b3f58a9fcb8502def112e05995e27f6cbf438e12c07b7.json",
+      "calledAt": "2026-11-23T09:29:17.856Z",
+      "httpStatus": 200,
+      "durationMs": 14064,
+      "finishReason": "STOP",
+      "tokens": {
+        "prompt": 1195,
+        "output": 560,
+        "thoughts": 1762,
+        "total": 3517
+      },
+      "geminiSkills": [
+        "SQL",
+        "Power BI",
+        "Python",
+        "Pandas",
+        "Excel (nâng cao)",
+        "Tableau",
+        "Data Analysis",
+        "ETL"
+      ]
+    },
+    {
+      "subject": "CV 06",
+      "cacheFile": "evaluation/cache/808f9bc1a3e5611076143912f67158ebb0d5e47ca45e4d80686c9c5058847193.json",
+      "calledAt": "2026-11-23T09:29:40.011Z",
+      "httpStatus": 200,
+      "durationMs": 22110,
+      "finishReason": "STOP",
+      "tokens": {
+        "prompt": 1049,
+        "output": 514,
+        "thoughts": 1944,
+        "total": 3507
+      },
+      "geminiSkills": [
+        "Business Analysis",
+        "UML",
+        "BPMN",
+        "User Story",
+        "Agile",
+        "Scrum",
+        "SQL",
+        "Jira"
+      ]
+    },
+    {
+      "subject": "CV 07",
+      "cacheFile": "evaluation/cache/b266c7d0952f25f202a26548b5bb8eb87a2b83a206fd45e36df72ff8689e20f4.json",
+      "calledAt": "2026-11-23T09:29:49.638Z",
+      "httpStatus": 200,
+      "durationMs": 9592,
+      "finishReason": "STOP",
+      "tokens": {
+        "prompt": 1127,
+        "output": 457,
+        "thoughts": 938,
+        "total": 2522
+      },
+      "geminiSkills": [
+        "Figma",
+        "Adobe XD",
+        "UI Design",
+        "UX Research",
+        "Wireframe",
+        "Prototype",
+        "Photoshop",
+        "HTML",
+        "CSS"
+      ]
+    },
+    {
+      "subject": "CV 08",
+      "cacheFile": "evaluation/cache/3a7f749e8f1d49deb3fa2a18c96a5ac939833942574948ae0cfae4e9d4c2cc87.json",
+      "calledAt": "2026-11-23T09:30:13.158Z",
+      "httpStatus": 200,
+      "durationMs": 23329,
+      "finishReason": "STOP",
+      "tokens": {
+        "prompt": 1096,
+        "output": 400,
+        "thoughts": 2409,
+        "total": 3905
+      },
+      "geminiSkills": [
+        "Tuyển dụng",
+        "Employer Branding",
+        "Đào tạo nội bộ",
+        "Luật Lao động",
+        "Excel",
+        "Đàm phán"
+      ]
+    },
+    {
+      "subject": "CV 09",
+      "cacheFile": "evaluation/cache/56dcd76ee1c6baa787e9ea93d3a41ac6efe240d8dc5adfd3472514b83a2af599.json",
+      "calledAt": "2026-11-23T09:30:29.417Z",
+      "httpStatus": 200,
+      "durationMs": 16213,
+      "finishReason": "STOP",
+      "tokens": {
+        "prompt": 1165,
+        "output": 490,
+        "thoughts": 2098,
+        "total": 3753
+      },
+      "geminiSkills": [
+        "Kế toán tổng hợp",
+        "Kế toán thuế",
+        "MISA",
+        "Báo cáo tài chính",
+        "Excel (nâng cao)",
+        "Phân tích tài chính"
+      ]
+    },
+    {
+      "subject": "CV 10",
+      "cacheFile": "evaluation/cache/8c8e70c7cfcad029cb3597a8c6cfa63fbca90ed67f5ff89f61e27e9b01c23bf9.json",
+      "calledAt": "2026-11-23T09:30:37.626Z",
+      "httpStatus": 200,
+      "durationMs": 8083,
+      "finishReason": "STOP",
+      "tokens": {
+        "prompt": 768,
+        "output": 317,
+        "thoughts": 903,
+        "total": 1988
+      },
+      "geminiSkills": [
+        "B2B Sales",
+        "CRM",
+        "Đàm phán"
+      ]
+    }
+  ]
+}
