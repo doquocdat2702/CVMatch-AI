@@ -3,20 +3,20 @@
     "mode": "rule",
     "skills": {
       "micro": {
-        "tp": 81,
-        "fp": 2,
+        "tp": 82,
+        "fp": 1,
         "fn": 0,
-        "precision": 0.9759,
+        "precision": 0.988,
         "recall": 1,
-        "f1": 0.9878
+        "f1": 0.9939
       },
       "macro": {
-        "precision": 0.9784,
+        "precision": 0.9875,
         "recall": 1,
-        "f1": 0.9886
+        "f1": 0.9933
       },
       "systemTotal": 83,
-      "labelTotal": 81
+      "labelTotal": 82
     },
     "experiences": {
       "label": 18,
@@ -422,7 +422,8 @@
           "Redis",
           "REST API",
           "Git",
-          "Linux"
+          "Linux",
+          "Automation Testing"
         ],
         "system": [
           {
@@ -532,20 +533,22 @@
           {
             "label": "Linux",
             "system": "Linux"
+          },
+          {
+            "label": "Automation Testing",
+            "system": "Automation Testing"
           }
         ],
-        "fp": [
-          "Automation Testing"
-        ],
+        "fp": [],
         "fn": [],
         "counts": {
-          "tp": 10,
-          "fp": 1,
+          "tp": 11,
+          "fp": 0,
           "fn": 0
         },
-        "precision": 0.9091,
+        "precision": 1,
         "recall": 1,
-        "f1": 0.9524,
+        "f1": 1,
         "labelSkillNames": [
           {
             "label": "Node.js",
@@ -586,6 +589,10 @@
           {
             "label": "Linux",
             "skill": "Linux"
+          },
+          {
+            "label": "Automation Testing",
+            "skill": "Automation Testing"
           }
         ]
       },

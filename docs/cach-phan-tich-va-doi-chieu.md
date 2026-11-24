@@ -145,6 +145,22 @@ Chế độ NLP đặt bằng biến `NLP_MODE` (`rule` hoặc `hybrid`, mặc �
   (`resolveEducationDates`) đọc ngày từ đúng dòng trong phần Học vấn có tên trường.
 - Email, số điện thoại chỉ lấy từ rule; họ tên, tiêu đề hồ sơ lấy từ NLP.
 
+### 4.2b Kiểm đầu ra của Gemini (T37b, `cv-parser/llm-output.check.js`)
+
+Chỉ chạy ở chế độ hybrid, sau khi nhận phản hồi (không đổi request gửi đi). Mỗi lần can thiệp ghi một dòng log
+`[NLP] Kiểm đầu ra AI (<loại>): ...` (chỉ tên trường, vị trí mục, số lượng; không ghi nội dung CV) và một mục trong
+`parseCV(...).checks` (bộ đo đếm từ đây).
+
+| Loại | Quy tắc |
+|---|---|
+| `NGAY_RAC` | Ngày Gemini trả (kinh nghiệm, học vấn) chỉ nhận khi CẢ chuỗi là `YYYY`, `YYYY-MM` hoặc `YYYY-MM-DD` (chỉ chữ số và dấu gạch ngang), là ngày có thật và năm từ 1950 tới năm hiện tại + 1 (`nlp.parser.js: normalizeResult`). Sai thì `null`, **không vớt phần đầu** của chuỗi (`"2022-05abc"` -> `null`). `"05/2022"`, `"Present"`, `"1949"` cũng ra `null`. Ngày rule đọc từ evidence / dòng học vấn vẫn được ưu tiên như cũ |
+| `NAM_UOC_LUONG` | (T37b-1) Ngày chỉ có năm (`"2017"`) được chuẩn hóa thành `"2017-01"` và luôn ghi một dòng log kèm tên trường: tháng 01 là do hệ thống suy ra, không điền im lặng. Với ngày kết thúc, `"2021"` thành `2021-01` (cuối tháng 01), không phải cuối năm |
+| `DANG_LAM` | Kinh nghiệm lấy ngày từ Gemini, có ngày bắt đầu, không có ngày kết thúc: chỉ giữ là "đang làm" khi quanh mục có chữ "nay", "hiện tại", "present" hoặc "now" (so có dấu, đứng riêng: "này", "ngay" không tính). Quanh mục = evidence, mô tả, và trong văn bản CV các dòng có tên công ty (không có thì chức danh) cùng 1 dòng trước, 2 dòng sau. Không có dấu hiệu thì **bỏ cả ngày bắt đầu**: không có trường DB ghi "đã nghỉ, chưa rõ ngày nghỉ", mà "có bắt đầu, không kết thúc" luôn bị hiểu là đang làm (mục 8.2, trang Hồ sơ). Mục rule đọc ngày (đã có "nay" / "present") không xét |
+| `TRUNG` | Kinh nghiệm trùng chức danh + công ty (sau `normalizeText`): giữ mục đầu, gộp khoảng thời gian (bắt đầu sớm nhất, kết thúc muộn nhất; một mục đang làm thì bản gộp đang làm). Học vấn trùng trường + bằng cấp: giữ mục đầu |
+| `CAT` | Tối đa 30 kinh nghiệm, 30 học vấn, 100 kỹ năng (sau khi gộp với từ điển) mỗi CV, phần thừa bị cắt, log ghi số mục bị cắt |
+
+Thứ tự: ngày -> đang làm -> trùng -> cắt. Chế độ rule không qua bước này (`checks` rỗng).
+
 ### 4.3 Xử lý lỗi (`cv.service.js: parseCvToProfile`, `parseAndSave`)
 
 - Hybrid mà NLP lỗi (`parsed.errors.nlp`): trả **503** "Dịch vụ NLP đang không khả dụng, chưa bóc tách được CV. Dữ liệu

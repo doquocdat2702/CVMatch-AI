@@ -1,4 +1,4 @@
-# Kết quả đánh giá: chế độ rule (lượt 2, sau T36b)
+# Kết quả đánh giá: chế độ rule (lượt 2, sau T36b; số liệu cập nhật T37b)
 
 Bộ dữ liệu: 10 CV và 8 mô tả công việc (JD) hư cấu trong `evaluation/dataset/`, nhãn đúng do chủ dự án đặt
 (`dataset/cv/00_DOC_TRUOC_dap-an.md`, `dataset/jd/00_DOC_TRUOC_dap-an-JD.md`), máy đọc ở `evaluation/ground-truth.json`.
@@ -8,10 +8,13 @@ Bộ dữ liệu: 10 CV và 8 mô tả công việc (JD) hư cấu trong `evalua
   - sửa bộ tách yêu cầu JD (mục 3);
   - sửa seed: Express, Kiểm thử phần mềm (mục 4);
   - sửa nhãn đúng, có chủ dự án duyệt (mục 5).
+- **T37b** (số liệu trong thư mục này là của lần chạy T37b): nhãn CV 02 thêm Automation Testing, tổng nhãn kỹ năng 81 → 82
+  (mục 5, C7). Số liệu đổi: B1 (mục 1, 2, 6). Các hạng mục khác không đổi so với lượt 2. Lớp kiểm đầu ra LLM của T37b: 0 lần
+  can thiệp ở chế độ rule (`run-info.json`: `llmOutputChecks`).
 
 Chạy lại: `node evaluation/run-eval.js` (từ thư mục gốc repo). Hai lần chạy cho `raw.json` và 4 file CSV giống hệt từng
-byte. Thời gian chạy toàn bộ bộ đo khoảng 1 giây (`run-info.json`: 979 ms). Không gọi mạng (0 lần), số dòng 11 bảng của DB
-test trước và sau khi chạy giống hệt.
+byte. Thời gian chạy toàn bộ bộ đo khoảng 1 giây (`run-info.json` lần chạy T37b: 909 ms). Không gọi mạng (0 lần), số dòng
+11 bảng của DB test trước và sau khi chạy giống hệt.
 
 ## 0. Cách đo (không đổi so với lượt 1)
 
@@ -29,12 +32,12 @@ test trước và sau khi chạy giống hệt.
 - **Coverage "hiển thị"** là con số nhà tuyển dụng thấy (mọi yêu cầu tách được). **"Trên yêu cầu có nhãn"** chỉ đếm yêu
   cầu đã ghép với nhãn. Ở lượt 2 bộ tách không còn yêu cầu thừa nên hai con số này bằng nhau.
 
-## 1. Tóm tắt lượt 2
+## 1. Tóm tắt (T37b)
 
 | Hạng mục | Kết quả |
 |---|---|
-| B1 Bóc kỹ năng (micro) | Precision **97,6%**, Recall **100%**, F1 **98,8%** (81 đúng, 2 thừa, 0 thiếu; nhãn 81, hệ thống 83) |
-| B1 Bóc kỹ năng (macro) | Precision 97,8%, Recall 100%, F1 98,9% |
+| B1 Bóc kỹ năng (micro) | Precision **98,8%**, Recall **100%**, F1 **99,4%** (82 đúng, 1 thừa, 0 thiếu; nhãn 82, hệ thống 83) |
+| B1 Bóc kỹ năng (macro) | Precision 98,8%, Recall 100%, F1 99,3% |
 | B2 Kinh nghiệm / học vấn | **0/18**, **0/10**: chế độ rule không bóc hai loại này (giới hạn phương pháp, không phải lỗi) |
 | B3 Mục tiêu nghề nghiệp | Đúng **9/10** (CV 06 không có tiêu đề mục nên không lấy được) |
 | B4 Tách yêu cầu JD | **60/60**, đúng bằng nhãn, **0 thừa**, 0 thiếu |
@@ -49,30 +52,30 @@ test trước và sau khi chạy giống hệt.
 
 Bốn mốc chạy liên tiếp, mỗi mốc chỉ thêm một nhóm thay đổi, nên đọc được phần thay đổi nào do bước nào:
 
-| Chỉ số | Lượt 1 | Sau A1 (tách JD) | Sau A1 + B (seed) | Lượt 2 (sửa nhãn) |
-|---|---|---|---|---|
-| Kỹ năng: precision (micro) | 89.0% | 89.0% | 89.2% | 97.6% |
-| Kỹ năng: recall (micro) | 98.7% | 98.7% | 100.0% | 100.0% |
-| Kỹ năng: F1 (micro) | 93.6% | 93.6% | 94.3% | 98.8% |
-| Kỹ năng: F1 (macro) | 94.0% | 94.0% | 94.5% | 98.9% |
-| Kỹ năng: TP / FP / FN | 73 / 9 / 1 | 73 / 9 / 1 | 74 / 9 / 0 | 81 / 2 / 0 |
-| Kỹ năng: số nhãn | 74 | 74 | 74 | 81 |
-| Kinh nghiệm / học vấn | 0/18, 0/10 | 0/18, 0/10 | 0/18, 0/10 | 0/18, 0/10 |
-| Mục tiêu đúng | 9/10 | 9/10 | 9/10 | 9/10 |
-| Yêu cầu JD tách được (nhãn 60) | 92 | 60 | 60 | 60 |
-| Yêu cầu thừa | 32 | 0 | 0 | 0 |
-| Yêu cầu ghép được với nhãn | 60/60 | 60/60 | 60/60 | 60/60 |
-| Phân loại đúng | 60/60 | 60/60 | 60/60 | 60/60 |
-| Rule không phân loại được | 31 | 0 | 0 | 0 |
-| Yêu cầu gắn Skill | 58/92 | 58/60 | 59/60 | 59/60 |
-| Đối chiếu: trạng thái đúng | 68/75 (90.7%) | 68/75 (90.7%) | 68/75 (90.7%) | 67/75 (89.3%) |
-| Đối chiếu: Có bằng chứng → Chưa chắc chắn | 6 | 6 | 7 | 7 |
-| Đối chiếu: Có bằng chứng → Không tìm thấy | 1 | 1 | 0 | 1 |
-| Đối chiếu: nhãn Không tìm thấy, hệ thống đúng | 19/19 | 19/19 | 19/19 | 18/18 |
-| Coverage trên yêu cầu có nhãn khớp kỳ vọng | 3/10 cặp | 3/10 cặp | 3/10 cặp | 3/10 cặp |
-| Coverage hiển thị, 8 cặp cùng ngành | 45.5–71.4% | 62.5–88.9% | 62.5–88.9% | 62.5–88.9% |
-| Ma trận: đường chéo cao nhất hàng | 8/8 | 8/8 | 8/8 | 8/8 |
-| Ma trận: TB đường chéo / TB ô khác | 53% / 3% | 79.9% / 4.3% | 79.9% / 4.3% | 79.9% / 4.3% |
+| Chỉ số | Lượt 1 | Sau A1 (tách JD) | Sau A1 + B (seed) | Lượt 2 (sửa nhãn) | T37b (nhãn CV 02) |
+|---|---|---|---|---|---|
+| Kỹ năng: precision (micro) | 89.0% | 89.0% | 89.2% | 97.6% | 98.8% |
+| Kỹ năng: recall (micro) | 98.7% | 98.7% | 100.0% | 100.0% | 100.0% |
+| Kỹ năng: F1 (micro) | 93.6% | 93.6% | 94.3% | 98.8% | 99.4% |
+| Kỹ năng: F1 (macro) | 94.0% | 94.0% | 94.5% | 98.9% | 99.3% |
+| Kỹ năng: TP / FP / FN | 73 / 9 / 1 | 73 / 9 / 1 | 74 / 9 / 0 | 81 / 2 / 0 | 82 / 1 / 0 |
+| Kỹ năng: số nhãn | 74 | 74 | 74 | 81 | 82 |
+| Kinh nghiệm / học vấn | 0/18, 0/10 | 0/18, 0/10 | 0/18, 0/10 | 0/18, 0/10 | 0/18, 0/10 |
+| Mục tiêu đúng | 9/10 | 9/10 | 9/10 | 9/10 | 9/10 |
+| Yêu cầu JD tách được (nhãn 60) | 92 | 60 | 60 | 60 | 60 |
+| Yêu cầu thừa | 32 | 0 | 0 | 0 | 0 |
+| Yêu cầu ghép được với nhãn | 60/60 | 60/60 | 60/60 | 60/60 | 60/60 |
+| Phân loại đúng | 60/60 | 60/60 | 60/60 | 60/60 | 60/60 |
+| Rule không phân loại được | 31 | 0 | 0 | 0 | 0 |
+| Yêu cầu gắn Skill | 58/92 | 58/60 | 59/60 | 59/60 | 59/60 |
+| Đối chiếu: trạng thái đúng | 68/75 (90.7%) | 68/75 (90.7%) | 68/75 (90.7%) | 67/75 (89.3%) | 67/75 (89.3%) |
+| Đối chiếu: Có bằng chứng → Chưa chắc chắn | 6 | 6 | 7 | 7 | 7 |
+| Đối chiếu: Có bằng chứng → Không tìm thấy | 1 | 1 | 0 | 1 | 1 |
+| Đối chiếu: nhãn Không tìm thấy, hệ thống đúng | 19/19 | 19/19 | 19/19 | 18/18 | 18/18 |
+| Coverage trên yêu cầu có nhãn khớp kỳ vọng | 3/10 cặp | 3/10 cặp | 3/10 cặp | 3/10 cặp | 3/10 cặp |
+| Coverage hiển thị, 8 cặp cùng ngành | 45.5–71.4% | 62.5–88.9% | 62.5–88.9% | 62.5–88.9% | 62.5–88.9% |
+| Ma trận: đường chéo cao nhất hàng | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 |
+| Ma trận: TB đường chéo / TB ô khác | 53% / 3% | 79.9% / 4.3% | 79.9% / 4.3% | 79.9% / 4.3% | 79.9% / 4.3% |
 
 **Phần thay đổi do sửa lỗi tách JD (A1)**: hết 32 yêu cầu thừa (92 → 60), hết 31 câu không phân loại được, tỉ lệ gắn Skill
 từ 58/92 lên 58/60. Coverage hiển thị cho nhà tuyển dụng ở 8 cặp cùng ngành tăng từ 45,5–71,4% lên 62,5–88,9%, đường
@@ -193,15 +196,25 @@ tìm thấy theo dự đoán "hệ thống sẽ bỏ sót", tức nhãn theo hà
 
 ### C6. Tổng mới
 
-Kỹ năng 81 (trước 74); kinh nghiệm 18, học vấn 10, CV có mục tiêu 9, cặp có nhãn 10, yêu cầu JD 60 (không đổi). Bộ chạy
-tự kiểm các tổng này và tự kiểm mỗi cặp khớp số "có bằng chứng" của coverage kỳ vọng.
+Kỹ năng 81 (trước 74; T37b: 82); kinh nghiệm 18, học vấn 10, CV có mục tiêu 9, cặp có nhãn 10, yêu cầu JD 60 (không đổi).
+Bộ chạy tự kiểm các tổng này và tự kiểm mỗi cặp khớp số "có bằng chứng" của coverage kỳ vọng.
 
-## 6. B1: Bóc kỹ năng từ CV (lượt 2)
+### C7 (T37b). CV 02: thêm Automation Testing
+
+| CV | Kỹ năng | Câu nguyên văn trong CV | Thay đổi |
+|---|---|---|---|
+| 02 | Automation Testing | "Viết kiểm thử tự động cho các luồng nghiệp vụ chính" (mục kinh nghiệm) | Thêm vào nhãn (dòng CV 02 của bảng C1 thay bằng dòng này) |
+
+- **Ảnh hưởng**: nhãn kỹ năng 81 → 82, nhãn CV 02 10 → 11. Micro: TP 81 → 82, FP 2 → 1; precision 97,6% → 98,8%, F1 98,8% →
+  99,4%. Macro: precision 97,8% → 98,8%, F1 98,9% → 99,3%. CV 02: precision 90,9% → 100%, F1 95,2% → 100%.
+- Câu trích nguyên văn cho cả 82 nhãn kỹ năng: `evaluation/reference-details.json`, mục `skills` (82/82 có câu trích, 0 null).
+
+## 6. B1: Bóc kỹ năng từ CV (T37b)
 
 | CV | Nhãn | Hệ thống | TP | FP | FN | Precision | Recall | F1 | Thừa (FP) | Thiếu (FN) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 01 | 8 | 8 | 8 | 0 | 0 | 100.0% | 100.0% | 100.0% | — | — |
-| 02 | 10 | 11 | 10 | 1 | 0 | 90.9% | 100.0% | 95.2% | Automation Testing | — |
+| 02 | 11 | 11 | 11 | 0 | 0 | 100.0% | 100.0% | 100.0% | — | — |
 | 03 | 7 | 8 | 7 | 1 | 0 | 87.5% | 100.0% | 93.3% | Automation Testing | — |
 | 04 | 11 | 11 | 11 | 0 | 0 | 100.0% | 100.0% | 100.0% | — | — |
 | 05 | 10 | 10 | 10 | 0 | 0 | 100.0% | 100.0% | 100.0% | — | — |
@@ -210,8 +223,8 @@ tự kiểm các tổng này và tự kiểm mỗi cặp khớp số "có bằng
 | 08 | 7 | 7 | 7 | 0 | 0 | 100.0% | 100.0% | 100.0% | — | — |
 | 09 | 7 | 7 | 7 | 0 | 0 | 100.0% | 100.0% | 100.0% | — | — |
 | 10 | 3 | 3 | 3 | 0 | 0 | 100.0% | 100.0% | 100.0% | — | — |
-| **Micro** | 81 | 83 | 81 | 2 | 0 | 97.6% | 100.0% | 98.8% | | |
-| **Macro** | | | | | | 97.8% | 100.0% | 98.9% | | |
+| **Micro** | 82 | 83 | 82 | 1 | 0 | 98.8% | 100.0% | 99.4% | | |
+| **Macro** | | | | | | 98.8% | 100.0% | 99.3% | | |
 
 Quy tắc chuẩn hóa được thử đều đúng: `JavaScript (ES6+)` → JavaScript, `Figma (cơ bản)` → Figma, `Excel (nâng cao)` →
 Excel, `TCP/IP` → Networking, `CI/CD` giữ một kỹ năng, `QA` viết hoa đứng riêng → Kiểm thử phần mềm, Node.js và Express
@@ -316,7 +329,8 @@ tài liệu). Bảy ví dụ được nêu riêng vì mỗi cái cho thấy mộ
 10. **CV 06, không lấy được mục tiêu nghề nghiệp**: đoạn giới thiệu nằm ngay dưới phần liên hệ, không có tiêu đề trong danh
     sách nên `findObjective` trả `NO_HEADING`.
 
-(Cùng loại với ví dụ 9: CV 02 thừa Automation Testing từ câu "... teams that practice code review and automated testing.")
+(T37b: CV 02 Automation Testing không còn tính là thừa, nhãn đã thêm theo câu "Viết kiểm thử tự động cho các luồng nghiệp
+vụ chính", mục 5 C7.)
 
 ## 11. B6: Ma trận 8 JD × 10 CV (lượt 2)
 
@@ -356,7 +370,7 @@ Số có bằng chứng / số yêu cầu tách được (ô đậm là CV cùng
 | Kinh nghiệm, học vấn | 0/18, 0/10 | Hybrid bóc bằng Gemini; cần chấm số mục và ngày (6 kiểu viết ngày trong bộ CV) |
 | Yêu cầu có số năm | 7 yêu cầu có nhãn Có bằng chứng: rule đúng 0/7 (đều Chưa chắc chắn) | Hybrid có kinh nghiệm nên có thể đủ năm; JD 01 × CV 01 (thực tập 6 tháng) vẫn phải là Chưa chắc chắn |
 | Mục tiêu không có tiêu đề | CV 06 không lấy được | Gemini trả `objective` |
-| Ngữ cảnh câu | 2 kỹ năng bắt nhầm trong câu mục tiêu (CV 02, 03) | Hybrid vẫn chạy bộ từ điển rồi gộp, nên 2 kỹ năng này **vẫn còn**; đo xem Gemini thêm hay bớt kỹ năng thừa |
+| Ngữ cảnh câu | 1 kỹ năng bắt nhầm trong câu mục tiêu (CV 03); lượt 2 tính 2 (CV 02, 03), T37b chuyển CV 02 thành nhãn đúng | Hybrid vẫn chạy bộ từ điển rồi gộp, nên 2 kỹ năng này **vẫn còn**; đo xem Gemini thêm hay bớt kỹ năng thừa |
 | Chứng chỉ | "Chứng chỉ Kế toán trưởng" Không tìm thấy | Gemini có thể trả như kỹ năng (`skillId = null`, ghép theo tên); hồ sơ không có bảng chứng chỉ |
 | Họ tên, tiêu đề hồ sơ | Không bóc (chỉ lấy từ NLP) | Không nằm trong nhãn |
 | Tách yêu cầu JD | 60/60, không còn lỗi trên bộ mẫu | Bộ tách JD giống nhau ở hai chế độ; hybrid chỉ hỏi Gemini các câu rule không phân loại được (lượt 2: 0 câu) nên trên bộ mẫu hybrid **không** gọi Gemini cho JD |

@@ -252,6 +252,11 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
   ("CI / CD" ra CI/CD). Skill C/C++ (alias c++, cpp, c/c++; không có alias "c" đơn lẻ) giữ nguyên "C/C++",
   "C++" trong CV ra C/C++. UI Design bỏ alias "thiet ke ui" vì chiếm mất "thiết kế UI/UX".
 - Retry gọi LLM CHỈ với lỗi tạm thời (mạng, timeout, 5xx); KHÔNG retry 429, 401, 403.
+- **Kiểm đầu ra Gemini (T37b, `cv-parser/llm-output.check.js`, chỉ hybrid)**: ngày chỉ nhận cả chuỗi `YYYY` / `YYYY-MM` /
+  `YYYY-MM-DD`, năm 1950..(năm nay + 1), sai -> null (không vớt phần đầu); `YYYY` -> `YYYY-01` kèm log NAM_UOC_LUONG (T37b-1); kinh nghiệm không có ngày kết thúc chỉ là "đang làm" khi quanh mục có "nay" / "hiện tại" /
+  "present" / "now", không có thì bỏ cả ngày bắt đầu; gộp kinh nghiệm trùng chức danh + công ty, học vấn trùng trường + bằng;
+  tối đa 30 kinh nghiệm / 30 học vấn / 100 kỹ năng mỗi CV. Mỗi lần can thiệp một dòng log `[NLP] Kiểm đầu ra AI (...)` +
+  `parseCV().checks`. Chi tiết: `docs/cach-phan-tich-va-doi-chieu.md` mục 4.2b.
 - **Gemini trả phí (Task F4, đã kiểm bằng fetch giả)**: 429 gọi 1 lần, không thử lại, CV / JD trả 503 câu "Phân tích
   bằng AI đang tạm gián đoạn...". Tên model đọc từ `GEMINI_MODEL` trong .env (không đặt thì `gemini-3.5-flash`, env.js).
   `.env.example` có ghi chú dùng key của project bật billing + giới hạn quota.
@@ -390,7 +395,7 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
 | 9 Frontend | T26, T27, T28, T29, T29b, T30, T31, T32, T33, T34, T35, T35b, T35c, T35d, T35e, T35f, T35g, T35h, T35i, T35j, T35k, T35l, T35m | Xong (T35m chưa commit) |
 | 9b Dữ liệu & chuẩn hóa | Task F: F1, F2, F4, F5 (giữ cụm "A/B" là tên Skill), tin mẫu theo phòng ban (F3 làm trước đó) | Xong (đã seed DB thật) |
 | 9c Rà soát | QA1 (báo lỗi, `docs/qa-report.md`), QA2 (sửa theo QA1), QA3 (màn hình quản lý tin cho admin) | Xong |
-| 10 Đánh giá | T36 (bộ đo + chạy rule), T36b (sửa tách JD, seed, nhãn; chạy lại rule), T37 (hybrid + so sánh), **T38** | T36, T36b, T37 xong (chưa commit); **tiếp theo: T38** |
+| 10 Đánh giá | T36 (bộ đo + chạy rule), T36b (sửa tách JD, seed, nhãn; chạy lại rule), T37 (hybrid + so sánh), T37b (nhãn CV 02, kiểm đầu ra LLM), **T38** | T36, T36b, T37, T37b xong (chưa commit); **tiếp theo: T38** |
 
 ### Lưu ý cho các task còn lại
 - **T33**: Profile HR đặt `<ChangePasswordForm />`; trang Công ty sửa công ty duy nhất; JobList dùng GET /jobs/my,
@@ -553,6 +558,10 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
   CHƯA phải nhãn chủ dự án duyệt.
 - **U1 (chưa commit)**: nhận mọi CV PDF / DOCX hợp lệ theo nội dung, vá chữ tách dấu, PDF dạng ảnh (mục 4.3). Bộ đánh giá
   10 CV không đổi (bước vá không kích hoạt). Kiểm: `scripts/test-u1.js` (file local). Frontend vẫn `accept=".pdf,.docx"`.
+- **T37b (chưa commit)**: nhãn CV 02 thêm Automation Testing (82 nhãn kỹ năng, `changes` T37b-B2); `reference-details.json`
+  có mục `skills` (câu trích nguyên văn `trichDan` cho 82/82 nhãn); lớp kiểm đầu ra Gemini (mục 4.4). Chạy lại rule và
+  hybrid `--cache-only` (0 lần gọi mạng); `run-info.json` có `llmOutputChecks` (hybrid: 19 ngày sai dạng, 1 trùng). T37b-1 nhận thêm
+  `YYYY` (-> `YYYY-01`, log NAM_UOC_LUONG): hybrid 13 ngày sai dạng, 6 năm ước lượng tháng, 1 trùng; rule không đổi.
 - **T36–T38**: so sánh rule vs hybrid trên cùng bộ dữ liệu. Trước bảo vệ cần bộ **dữ liệu demo thật**
   (job đa ngành, JD đầy đủ, CV mẫu phân tích hybrid để ma trận có đủ xanh/vàng/đỏ).
 

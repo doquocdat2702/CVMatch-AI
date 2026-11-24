@@ -3,8 +3,8 @@
   "database": "cv_matching_test",
   "model": "gemini-3.5-flash",
   "refreshCache": false,
-  "ranAt": "2026-11-24T05:34:40.349Z",
-  "durationMs": 4805,
+  "ranAt": "2026-11-24T11:34:55.607Z",
+  "durationMs": 3249,
   "node": "v24.14.0",
   "network": {
     "calls": 0,
@@ -24,30 +24,174 @@
     "avgCallMs": null
   },
   "dbCountsBefore": {
-    "user": 25,
-    "candidateProfile": 14,
-    "cV": 26,
-    "candidateSkill": 109,
+    "user": 65,
+    "candidateProfile": 42,
+    "cV": 69,
+    "candidateSkill": 231,
     "candidateExperience": 3,
     "candidateEducation": 2,
     "skill": 135,
-    "job": 16,
-    "jobRequirement": 55,
-    "application": 5,
-    "notification": 17
+    "job": 35,
+    "jobRequirement": 100,
+    "application": 14,
+    "notification": 39
   },
   "dbCountsAfter": {
-    "user": 25,
-    "candidateProfile": 14,
-    "cV": 26,
-    "candidateSkill": 109,
+    "user": 65,
+    "candidateProfile": 42,
+    "cV": 69,
+    "candidateSkill": 231,
     "candidateExperience": 3,
     "candidateEducation": 2,
     "skill": 135,
-    "job": 16,
-    "jobRequirement": 55,
-    "application": 5,
-    "notification": 17
+    "job": 35,
+    "jobRequirement": 100,
+    "application": 14,
+    "notification": 39
   },
-  "dbUnchanged": true
+  "dbUnchanged": true,
+  "llmOutputChecks": {
+    "total": 20,
+    "byType": {
+      "NGAY_RAC": 13,
+      "NAM_UOC_LUONG": 6,
+      "DANG_LAM": 0,
+      "TRUNG": 1,
+      "CAT": 0
+    },
+    "byCv": {
+      "10": {
+        "TRUNG": 1
+      },
+      "01": {
+        "NGAY_RAC": 1
+      },
+      "02": {
+        "NGAY_RAC": 3
+      },
+      "03": {
+        "NAM_UOC_LUONG": 2
+      },
+      "04": {
+        "NAM_UOC_LUONG": 2
+      },
+      "05": {
+        "NGAY_RAC": 2
+      },
+      "06": {
+        "NAM_UOC_LUONG": 2
+      },
+      "07": {
+        "NGAY_RAC": 1
+      },
+      "08": {
+        "NGAY_RAC": 3
+      },
+      "09": {
+        "NGAY_RAC": 3
+      }
+    },
+    "items": [
+      {
+        "cv": "01",
+        "type": "NGAY_RAC",
+        "message": "experiences[0].startDate không đúng dạng YYYY, YYYY-MM hoặc YYYY-MM-DD với năm từ 1950 tới 2027 (246 ký tự), đặt null"
+      },
+      {
+        "cv": "02",
+        "type": "NGAY_RAC",
+        "message": "experiences[0].startDate không đúng dạng YYYY, YYYY-MM hoặc YYYY-MM-DD với năm từ 1950 tới 2027 (29 ký tự), đặt null"
+      },
+      {
+        "cv": "02",
+        "type": "NGAY_RAC",
+        "message": "experiences[1].startDate không đúng dạng YYYY, YYYY-MM hoặc YYYY-MM-DD với năm từ 1950 tới 2027 (32 ký tự), đặt null"
+      },
+      {
+        "cv": "02",
+        "type": "NGAY_RAC",
+        "message": "educations[0].startDate không đúng dạng YYYY, YYYY-MM hoặc YYYY-MM-DD với năm từ 1950 tới 2027 (26 ký tự), đặt null"
+      },
+      {
+        "cv": "03",
+        "type": "NAM_UOC_LUONG",
+        "message": "educations[0].startDate chỉ có năm, chuẩn hóa thành 2017-01 (tháng 01 do hệ thống suy ra)"
+      },
+      {
+        "cv": "03",
+        "type": "NAM_UOC_LUONG",
+        "message": "educations[0].endDate chỉ có năm, chuẩn hóa thành 2021-01 (tháng 01 do hệ thống suy ra)"
+      },
+      {
+        "cv": "04",
+        "type": "NAM_UOC_LUONG",
+        "message": "educations[0].startDate chỉ có năm, chuẩn hóa thành 2015-01 (tháng 01 do hệ thống suy ra)"
+      },
+      {
+        "cv": "04",
+        "type": "NAM_UOC_LUONG",
+        "message": "educations[0].endDate chỉ có năm, chuẩn hóa thành 2019-01 (tháng 01 do hệ thống suy ra)"
+      },
+      {
+        "cv": "05",
+        "type": "NGAY_RAC",
+        "message": "experiences[0].startDate không đúng dạng YYYY, YYYY-MM hoặc YYYY-MM-DD với năm từ 1950 tới 2027 (112 ký tự), đặt null"
+      },
+      {
+        "cv": "05",
+        "type": "NGAY_RAC",
+        "message": "experiences[1].startDate không đúng dạng YYYY, YYYY-MM hoặc YYYY-MM-DD với năm từ 1950 tới 2027 (24 ký tự), đặt null"
+      },
+      {
+        "cv": "06",
+        "type": "NAM_UOC_LUONG",
+        "message": "educations[0].startDate chỉ có năm, chuẩn hóa thành 2015-01 (tháng 01 do hệ thống suy ra)"
+      },
+      {
+        "cv": "06",
+        "type": "NAM_UOC_LUONG",
+        "message": "educations[0].endDate chỉ có năm, chuẩn hóa thành 2019-01 (tháng 01 do hệ thống suy ra)"
+      },
+      {
+        "cv": "07",
+        "type": "NGAY_RAC",
+        "message": "experiences[0].startDate không đúng dạng YYYY, YYYY-MM hoặc YYYY-MM-DD với năm từ 1950 tới 2027 (314 ký tự), đặt null"
+      },
+      {
+        "cv": "08",
+        "type": "NGAY_RAC",
+        "message": "experiences[0].startDate không đúng dạng YYYY, YYYY-MM hoặc YYYY-MM-DD với năm từ 1950 tới 2027 (40 ký tự), đặt null"
+      },
+      {
+        "cv": "08",
+        "type": "NGAY_RAC",
+        "message": "experiences[1].startDate không đúng dạng YYYY, YYYY-MM hoặc YYYY-MM-DD với năm từ 1950 tới 2027 (25 ký tự), đặt null"
+      },
+      {
+        "cv": "08",
+        "type": "NGAY_RAC",
+        "message": "educations[0].startDate không đúng dạng YYYY, YYYY-MM hoặc YYYY-MM-DD với năm từ 1950 tới 2027 (42 ký tự), đặt null"
+      },
+      {
+        "cv": "09",
+        "type": "NGAY_RAC",
+        "message": "experiences[0].startDate không đúng dạng YYYY, YYYY-MM hoặc YYYY-MM-DD với năm từ 1950 tới 2027 (13 ký tự), đặt null"
+      },
+      {
+        "cv": "09",
+        "type": "NGAY_RAC",
+        "message": "experiences[1].startDate không đúng dạng YYYY, YYYY-MM hoặc YYYY-MM-DD với năm từ 1950 tới 2027 (13 ký tự), đặt null"
+      },
+      {
+        "cv": "09",
+        "type": "NGAY_RAC",
+        "message": "educations[0].startDate không đúng dạng YYYY, YYYY-MM hoặc YYYY-MM-DD với năm từ 1950 tới 2027 (10 ký tự), đặt null"
+      },
+      {
+        "cv": "10",
+        "type": "TRUNG",
+        "message": "experiences[1] trùng chức danh + công ty với experiences[0], gộp khoảng thời gian"
+      }
+    ]
+  }
 }

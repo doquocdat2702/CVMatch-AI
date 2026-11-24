@@ -1,6 +1,6 @@
 ﻿CV,File,Nhãn,Hệ thống,TP,FP,FN,Precision,Recall,F1,Thừa (FP),Thiếu (FN),Kinh nghiệm nhãn,Kinh nghiệm hệ thống,Học vấn nhãn,Học vấn hệ thống,Mục tiêu nhãn,Mục tiêu hệ thống,Mục tiêu đúng
 01,CV_01_Frontend_Fresher.pdf,8,8,8,0,0,1,1,1,,,1,1,1,1,Có,Có,Đúng
-02,CV_02_Backend_3years.pdf,10,11,10,1,0,0.9091,1,0.9524,Automation Testing,,2,2,1,1,Có,Có,Đúng
+02,CV_02_Backend_3years.pdf,11,11,11,0,0,1,1,1,,,2,2,1,1,Có,Có,Đúng
 03,CV_03_Tester_QA.docx,7,8,7,1,0,0.875,1,0.9333,Automation Testing,,2,2,1,1,Có,Có,Đúng
 04,CV_04_DevOps.pdf,11,11,11,0,0,1,1,1,,,2,2,1,1,Có,Có,Đúng
 05,CV_05_Data_Analyst.pdf,10,10,10,0,0,1,1,1,,,2,2,1,1,Có,Có,Đúng
@@ -8,4 +8,4 @@
 07,CV_07_UIUX_hai_cot.pdf,10,10,10,0,0,1,1,1,,,2,1,1,0,Có,Có,Đúng
 08,CV_08_Tuyen_dung_HR.docx,7,7,7,0,0,1,1,1,,,2,2,1,1,Có,Có,Đúng
 09,CV_09_Ke_toan.pdf,7,7,7,0,0,1,1,1,,,2,2,1,1,Có,Có,Đúng
-10,CV_10_Kinh_doanh_ngan.docx,3,3,3,0,0,1,1,1,,,1,2,1,1,Không,Không,Đúng
+10,CV_10_Kinh_doanh_ngan.docx,3,3,3,0,0,1,1,1,,,1,1,1,1,Không,Không,Đúng

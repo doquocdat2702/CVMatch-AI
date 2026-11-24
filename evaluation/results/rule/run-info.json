@@ -3,8 +3,8 @@
   "database": "cv_matching_test",
   "model": null,
   "refreshCache": false,
-  "ranAt": "2026-11-24T05:34:01.980Z",
-  "durationMs": 6845,
+  "ranAt": "2026-11-24T11:34:45.585Z",
+  "durationMs": 6578,
   "node": "v24.14.0",
   "network": {
     "calls": 0,
@@ -24,30 +24,42 @@
     "avgCallMs": null
   },
   "dbCountsBefore": {
-    "user": 25,
-    "candidateProfile": 14,
-    "cV": 26,
-    "candidateSkill": 109,
+    "user": 65,
+    "candidateProfile": 42,
+    "cV": 69,
+    "candidateSkill": 231,
     "candidateExperience": 3,
     "candidateEducation": 2,
     "skill": 135,
-    "job": 16,
-    "jobRequirement": 55,
-    "application": 5,
-    "notification": 17
+    "job": 35,
+    "jobRequirement": 100,
+    "application": 14,
+    "notification": 39
   },
   "dbCountsAfter": {
-    "user": 25,
-    "candidateProfile": 14,
-    "cV": 26,
-    "candidateSkill": 109,
+    "user": 65,
+    "candidateProfile": 42,
+    "cV": 69,
+    "candidateSkill": 231,
     "candidateExperience": 3,
     "candidateEducation": 2,
     "skill": 135,
-    "job": 16,
-    "jobRequirement": 55,
-    "application": 5,
-    "notification": 17
+    "job": 35,
+    "jobRequirement": 100,
+    "application": 14,
+    "notification": 39
   },
-  "dbUnchanged": true
+  "dbUnchanged": true,
+  "llmOutputChecks": {
+    "total": 0,
+    "byType": {
+      "NGAY_RAC": 0,
+      "NAM_UOC_LUONG": 0,
+      "DANG_LAM": 0,
+      "TRUNG": 0,
+      "CAT": 0
+    },
+    "byCv": {},
+    "items": []
+  }
 }
