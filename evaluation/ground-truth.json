@@ -13,10 +13,11 @@
     { "task": "T36b", "id": "C2", "what": "CV 02 giữ nguyên 10 kỹ năng (Node.js và Express).", "why": "Seed T36b tách Express thành Skill riêng." },
     { "task": "T36b", "id": "C3", "what": "JD 03, yêu cầu 'Tối thiểu 1 năm kinh nghiệm kiểm thử phần mềm': nhãn Manual Testing -> Kiểm thử phần mềm (cả mục jds và cặp JD 03 x CV 03).", "why": "Seed T36b thêm Skill Kiểm thử phần mềm, cụm trong JD tra ra Skill này." },
     { "task": "T36b", "id": "C4", "what": "JD 07, yêu cầu 'Tối thiểu 2 năm kinh nghiệm thiết kế giao diện': nhãn UI Design -> UI/UX (cả mục jds và cặp JD 07 x CV 07).", "why": "Trong bảng Skill, 'thiết kế giao diện' là alias của Skill UI/UX." },
+    { "task": "T37b", "id": "B2", "what": "CV 02: thêm Automation Testing vào nhãn kỹ năng. Tổng kỹ năng 81 -> 82.", "why": "Mục kinh nghiệm của CV 02 có câu 'Viết kiểm thử tự động cho các luồng nghiệp vụ chính' (kỹ năng có thật). T36b xếp nhầm là bắt nhầm vì chỉ tìm chữ tiếng Anh. Chủ dự án duyệt." },
     { "task": "T36b", "id": "C5", "what": "Cặp JD 08 x CV 09, 'Chứng chỉ Kế toán trưởng (ưu tiên)': NOT_FOUND -> SUPPORTED; kỳ vọng 6/7 -> 7/7.", "why": "CV 09 ghi 'Chứng chỉ Kế toán trưởng (2023)' ở mục Chứng chỉ, trùng nguyên văn yêu cầu: hồ sơ có bằng cấp đúng với yêu cầu (docs/cach-phan-tich-va-doi-chieu.md mục 8.4, Có bằng chứng). Nhãn cũ đặt theo dự đoán hệ thống bỏ sót, không theo sự thật." }
   ],
   "totals": {
-    "skills": 81,
+    "skills": 82,
     "experiences": 18,
     "educations": 10,
     "cvsWithObjective": 9,
@@ -36,7 +37,7 @@
     {
       "id": "02",
       "file": "CV_02_Backend_3years.pdf",
-      "skills": ["Node.js", "Express", "TypeScript", "MySQL", "PostgreSQL", "Docker", "Redis", "REST API", "Git", "Linux"],
+      "skills": ["Node.js", "Express", "TypeScript", "MySQL", "PostgreSQL", "Docker", "Redis", "REST API", "Git", "Linux", "Automation Testing"],
       "experienceCount": 2,
       "educationCount": 1,
       "hasObjective": true,

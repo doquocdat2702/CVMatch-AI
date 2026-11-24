@@ -3,7 +3,8 @@
     "BẢNG THAM CHIẾU CHI TIẾT (T37), KHÔNG PHẢI NHÃN CHÍNH THỨC. Hai file đáp án của chủ dự án chỉ ghi SỐ LƯỢNG kinh nghiệm / học vấn (đã có trong ground-truth.json: 18 và 10).",
     "Để chấm C1, C2 của T37 (chức danh, công ty, ngày bắt đầu / kết thúc, tên trường, ngành), bảng này chép NGUYÊN VĂN từ văn bản 10 CV hư cấu (đọc bằng bộ trích chữ của hệ thống), không suy diễn. Cần chủ dự án duyệt trước khi coi là nhãn.",
     "Ngày ghi dạng YYYY-MM (hoặc YYYY khi CV chỉ ghi năm); end null = đang làm ('nay', 'Present'). 'text' là nguyên văn dòng ngày trong CV.",
-    "Số mục khớp đúng tổng của nhãn chính thức: 18 kinh nghiệm, 10 học vấn."
+    "Số mục khớp đúng tổng của nhãn chính thức: 18 kinh nghiệm, 10 học vấn.",
+    "skills (T37b): mỗi nhãn kỹ năng của ground-truth.json kèm trichDan = dòng NGUYÊN VĂN trong văn bản CV (đọc bằng bộ trích chữ của hệ thống) làm căn cứ cho nhãn; null khi không tìm được câu trích. Mục này chỉ để kiểm nhãn, bộ đo không đọc."
   ],
   "experiences": {
     "01": [
@@ -56,5 +57,109 @@
     "08": [{ "school": "Trường Đại học Công đoàn", "major": "Quản trị nhân lực", "text": "2016 - 2020" }],
     "09": [{ "school": "Trường Đại học Lạc Hồng", "major": "Kế toán", "text": "2014 - 2018" }],
     "10": [{ "school": "Trường Cao đẳng Kinh tế Đối ngoại", "major": "Quản trị kinh doanh", "text": "2019 - 2022" }]
+  },
+  "skills": {
+    "01": [
+      { "label": "JavaScript", "trichDan": "JavaScript (ES6+)" },
+      { "label": "React", "trichDan": "React" },
+      { "label": "HTML", "trichDan": "HTML" },
+      { "label": "CSS", "trichDan": "CSS" },
+      { "label": "Git", "trichDan": "Git" },
+      { "label": "REST API", "trichDan": "REST API" },
+      { "label": "Figma", "trichDan": "Figma (cơ bản)" },
+      { "label": "TOEIC", "trichDan": "TOEIC 700 (2025)" }
+    ],
+    "02": [
+      { "label": "Node.js", "trichDan": "Node.js" },
+      { "label": "Express", "trichDan": "Express" },
+      { "label": "TypeScript", "trichDan": "TypeScript" },
+      { "label": "MySQL", "trichDan": "MySQL" },
+      { "label": "PostgreSQL", "trichDan": "PostgreSQL" },
+      { "label": "Docker", "trichDan": "Docker" },
+      { "label": "Redis", "trichDan": "Redis" },
+      { "label": "REST API", "trichDan": "REST API" },
+      { "label": "Git", "trichDan": "Git" },
+      { "label": "Linux", "trichDan": "Linux" },
+      { "label": "Automation Testing", "trichDan": "Viết kiểm thử tự động cho các luồng nghiệp vụ chính" }
+    ],
+    "03": [
+      { "label": "Manual Testing", "trichDan": "Manual Testing" },
+      { "label": "Test Case", "trichDan": "Test Case" },
+      { "label": "Jira", "trichDan": "Jira" },
+      { "label": "Postman", "trichDan": "Postman" },
+      { "label": "Selenium", "trichDan": "Selenium" },
+      { "label": "SQL", "trichDan": "SQL" },
+      { "label": "QA", "trichDan": "QA" }
+    ],
+    "04": [
+      { "label": "Docker", "trichDan": "Docker" },
+      { "label": "Kubernetes", "trichDan": "Kubernetes" },
+      { "label": "CI/CD", "trichDan": "CI/CD" },
+      { "label": "Jenkins", "trichDan": "Jenkins" },
+      { "label": "Linux", "trichDan": "Linux" },
+      { "label": "Nginx", "trichDan": "Nginx" },
+      { "label": "AWS", "trichDan": "AWS" },
+      { "label": "Terraform", "trichDan": "Terraform" },
+      { "label": "Git", "trichDan": "Git" },
+      { "label": "Networking", "trichDan": "TCP/IP" },
+      { "label": "System Administration", "trichDan": "Quản trị hệ thống Tháng 7/2019 - Tháng 4/2021" }
+    ],
+    "05": [
+      { "label": "SQL", "trichDan": "SQL" },
+      { "label": "Power BI", "trichDan": "Power BI" },
+      { "label": "Python", "trichDan": "Python" },
+      { "label": "Pandas", "trichDan": "Pandas" },
+      { "label": "Excel", "trichDan": "Excel (nâng cao)" },
+      { "label": "Tableau", "trichDan": "Tableau" },
+      { "label": "Data Analysis", "trichDan": "Data Analysis" },
+      { "label": "ETL", "trichDan": "ETL" },
+      { "label": "Tiếng Anh giao tiếp", "trichDan": "Tiếng Anh: IELTS 6.5" },
+      { "label": "IELTS", "trichDan": "Tiếng Anh: IELTS 6.5" }
+    ],
+    "06": [
+      { "label": "Business Analysis", "trichDan": "Business Analysis" },
+      { "label": "UML", "trichDan": "UML" },
+      { "label": "BPMN", "trichDan": "BPMN" },
+      { "label": "User Story", "trichDan": "User Story" },
+      { "label": "Agile", "trichDan": "Agile" },
+      { "label": "Scrum", "trichDan": "Scrum" },
+      { "label": "SQL", "trichDan": "SQL" },
+      { "label": "Jira", "trichDan": "Jira" }
+    ],
+    "07": [
+      { "label": "Figma", "trichDan": "Figma" },
+      { "label": "Adobe XD", "trichDan": "Adobe XD" },
+      { "label": "UI Design", "trichDan": "UI Design" },
+      { "label": "UX Research", "trichDan": "UX Research" },
+      { "label": "Wireframe", "trichDan": "Wireframe" },
+      { "label": "Prototype", "trichDan": "Prototype" },
+      { "label": "Photoshop", "trichDan": "Photoshop" },
+      { "label": "HTML", "trichDan": "HTML" },
+      { "label": "CSS", "trichDan": "CSS" },
+      { "label": "UI/UX", "trichDan": "Nhân viên Thiết kế UI/UX" }
+    ],
+    "08": [
+      { "label": "Tuyển dụng", "trichDan": "Tuyển dụng" },
+      { "label": "Employer Branding", "trichDan": "Employer Branding" },
+      { "label": "Đào tạo nội bộ", "trichDan": "Đào tạo nội bộ" },
+      { "label": "Luật Lao động", "trichDan": "Luật Lao động" },
+      { "label": "Excel", "trichDan": "Excel" },
+      { "label": "Đàm phán", "trichDan": "Đàm phán" },
+      { "label": "Quản lý hồ sơ", "trichDan": "Quản lý hồ sơ nhân sự và theo dõi hợp đồng lao động" }
+    ],
+    "09": [
+      { "label": "Kế toán tổng hợp", "trichDan": "Kế toán tổng hợp" },
+      { "label": "Kế toán thuế", "trichDan": "Kế toán thuế" },
+      { "label": "MISA", "trichDan": "MISA" },
+      { "label": "Báo cáo tài chính", "trichDan": "Báo cáo tài chính" },
+      { "label": "Excel", "trichDan": "Excel (nâng cao)" },
+      { "label": "Phân tích tài chính", "trichDan": "Phân tích tài chính" },
+      { "label": "Thuế", "trichDan": "Kê khai và quyết toán thuế giá trị gia tăng, thuế thu nhập doanh nghiệp đúng hạn" }
+    ],
+    "10": [
+      { "label": "B2B Sales", "trichDan": "B2B Sales" },
+      { "label": "CRM", "trichDan": "CRM" },
+      { "label": "Đàm phán", "trichDan": "Đàm phán" }
+    ]
   }
 }

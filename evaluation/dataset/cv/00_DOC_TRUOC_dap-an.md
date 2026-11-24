@@ -30,7 +30,7 @@ Tên kỹ năng viết theo đúng tên trong bảng Skill của hệ thống (s
 | # | Kỹ năng đúng (tên chuẩn) | Số lượng |
 |---|---|---|
 | 01 | JavaScript, React, HTML, CSS, Git, REST API, Figma, TOEIC | 8 |
-| 02 | Node.js, Express, TypeScript, MySQL, PostgreSQL, Docker, Redis, REST API, Git, Linux | 10 |
+| 02 | Node.js, Express, TypeScript, MySQL, PostgreSQL, Docker, Redis, REST API, Git, Linux, Automation Testing | 11 |
 | 03 | Manual Testing, Test Case, Jira, Postman, Selenium, SQL, QA | 7 |
 | 04 | Docker, Kubernetes, CI/CD, Jenkins, Linux, Nginx, AWS, Terraform, Git, Networking, System Administration | 11 |
 | 05 | SQL, Power BI, Python, Pandas, Excel, Tableau, Data Analysis, ETL, Tiếng Anh giao tiếp, IELTS | 10 |
@@ -40,7 +40,7 @@ Tên kỹ năng viết theo đúng tên trong bảng Skill của hệ thống (s
 | 09 | Kế toán tổng hợp, Kế toán thuế, MISA, Báo cáo tài chính, Excel, Phân tích tài chính, Thuế | 7 |
 | 10 | B2B Sales, CRM, Đàm phán | 3 |
 
-**Tổng: 81 kỹ năng** (74 trước T36b; xem mục 5 "Lịch sử thay đổi nhãn").
+**Tổng: 82 kỹ năng** (74 trước T36b, 81 sau T36b; xem mục 5 "Lịch sử thay đổi nhãn").
 
 Ghi chú khi chấm:
 - CV 01: `JavaScript (ES6+)` phải ra `JavaScript`, `Figma (cơ bản)` phải ra `Figma`. Bắt cả phần trong ngoặc là **sai**.
@@ -100,6 +100,14 @@ sự lộn xộn của CV ngoài thực tế. Muốn chặt chẽ hơn thì bổ
 | 08 | Quản lý hồ sơ | "Quản lý hồ sơ nhân sự và theo dõi hợp đồng lao động" (kinh nghiệm) | Có thật |
 | 09 | Thuế | "Kê khai và quyết toán thuế giá trị gia tăng, thuế thu nhập doanh nghiệp đúng hạn" (kinh nghiệm) | Có thật, "quyết toán thuế" là alias của Skill Thuế |
 
-Giữ nguyên (bắt nhầm, ghi nhận là lỗi của hệ thống): Automation Testing ở CV 02 (chỉ có trong câu "... teams that practice
-code review and automated testing.") và CV 03 (chỉ có trong câu mục tiêu "... từng bước chuyển sang kiểm thử tự động.").
-CV 02 giữ nguyên 10 kỹ năng (Node.js và Express là hai Skill từ T36b).
+Giữ nguyên (bắt nhầm, ghi nhận là lỗi của hệ thống): Automation Testing ở CV 03 (chỉ có trong câu mục tiêu "... từng
+bước chuyển sang kiểm thử tự động."). T36b cũng xếp Automation Testing ở CV 02 là bắt nhầm; T37b sửa lại (xem dưới).
+CV 02 giữ nguyên 10 kỹ năng ở T36b (Node.js và Express là hai Skill từ T36b).
+
+**T37b** (chủ dự án duyệt):
+
+| CV | Thêm vào nhãn | Câu nguyên văn trong CV | Lý do |
+|---|---|---|---|
+| 02 | Automation Testing | "Viết kiểm thử tự động cho các luồng nghiệp vụ chính" (mục kinh nghiệm) | Có thật; T36b xếp nhầm là bắt nhầm vì chỉ tìm chữ tiếng Anh ("automated testing" ở câu mục tiêu) |
+
+Tổng kỹ năng 81 -> 82.

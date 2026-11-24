@@ -406,12 +406,18 @@ function gradeEducations(refs, items) {
   // ----- CV: trích chữ + phân tích, dựng hồ sơ trong bộ nhớ như parseAndSave -----
   const cvResults = [];
   const profiles = new Map();
+  // Các lần lớp kiểm đầu ra LLM can thiệp (T37b, hybrid.parser.js: checks), chỉ ghi vào run-info.json
+  const llmChecks = [];
+  const CHECK_TYPES = ['NGAY_RAC', 'NAM_UOC_LUONG', 'DANG_LAM', 'TRUNG', 'CAT'];
   for (const cv of gt.cvs) {
     const file = path.join(DATASET, 'cv', cv.file);
     const fileType = path.extname(file).slice(1).toUpperCase();
     const rawText = await extractText(file, fileType);
     currentSubject = `CV ${cv.id}`;
     const parsed = await parseCV(rawText, { mode: args.mode, skillIndex });
+    for (const check of parsed.checks || []) {
+      llmChecks.push({ cv: cv.id, type: check.type, message: check.message });
+    }
 
     // Hybrid mà NLP lỗi: hệ thống thật trả 503 và KHÔNG lưu gì (cv.service.js: parseAndSave), nên hồ sơ coi như rỗng
     const nlpFailed = args.mode === 'hybrid' && Boolean(parsed.errors && parsed.errors.nlp);
@@ -815,6 +821,16 @@ function gradeEducations(refs, items) {
       dbCountsBefore: countsBefore,
       dbCountsAfter: countsAfter,
       dbUnchanged,
+      llmOutputChecks: {
+        total: llmChecks.length,
+        byType: Object.fromEntries(CHECK_TYPES.map((type) => [type, llmChecks.filter((c) => c.type === type).length])),
+        byCv: llmChecks.reduce((acc, c) => {
+          acc[c.cv] = acc[c.cv] || {};
+          acc[c.cv][c.type] = (acc[c.cv][c.type] || 0) + 1;
+          return acc;
+        }, {}),
+        items: llmChecks,
+      },
     }, null, 2)}\n`,
     'utf8',
   );
@@ -823,6 +839,7 @@ function gradeEducations(refs, items) {
   // ----- In tóm tắt -----
   const s = summary;
   console.log(`\n=== KẾT QUẢ (${args.mode}) -> ${path.relative(ROOT, args.out)} ===`);
+  console.log(`Kiểm đầu ra LLM: ${llmChecks.length} lần can thiệp; ${CHECK_TYPES.map((type) => `${type} ${llmChecks.filter((c) => c.type === type).length}`).join(', ')}`);
   console.log(`B1 Kỹ năng: micro P=${pct(s.skills.micro.precision)}% R=${pct(s.skills.micro.recall)}% F1=${pct(s.skills.micro.f1)}% (TP ${micro.tp}, FP ${micro.fp}, FN ${micro.fn}); macro P=${pct(s.skills.macro.precision)}% R=${pct(s.skills.macro.recall)}% F1=${pct(s.skills.macro.f1)}%`);
   console.log(`B2 Kinh nghiệm ${s.experiences.system}/${s.experiences.label} (khớp tham chiếu ${s.experiences.found}, chức danh đúng ${s.experiences.positionOk}, công ty ${s.experiences.companyOk}, bắt đầu ${s.experiences.startOk}, kết thúc ${s.experiences.endOk}, "nay" ${s.experiences.currentOk}/${s.experiences.currentTotal}, thừa ${s.experiences.extra}); học vấn ${s.educations.system}/${s.educations.label} (trường đúng ${s.educations.schoolOk}, ngành ${s.educations.majorOk})`);
   console.log(`C4 Yêu cầu có số năm (nhãn Có bằng chứng): đúng ${s.pairs.years.correctOnSupported}/${s.pairs.years.labeledSupported}; React JD 01 x CV 01: nhãn ${s.pairs.years.react0101 && s.pairs.years.react0101.expected}, hệ thống ${s.pairs.years.react0101 && s.pairs.years.react0101.system}`);
