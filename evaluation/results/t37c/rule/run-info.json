@@ -1,0 +1,28 @@
+{
+  "mode": "rule",
+  "note": null,
+  "database": "cv_matching_test",
+  "model": null,
+  "cacheOnly": false,
+  "ranAt": "2026-11-24T13:29:15.981Z",
+  "durationMs": 1931,
+  "node": "v24.14.0",
+  "network": {
+    "realCalls": 0,
+    "blocked": 0,
+    "cacheHits": 0,
+    "cacheWrites": 0,
+    "statuses": {}
+  },
+  "dbUnchanged": true,
+  "llmOutputChecks": {
+    "total": 0,
+    "byType": {
+      "NGAY_RAC": 0,
+      "NAM_UOC_LUONG": 0,
+      "DANG_LAM": 0,
+      "TRUNG": 0,
+      "CAT": 0
+    }
+  }
+}

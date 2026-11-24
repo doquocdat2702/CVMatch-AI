@@ -1,0 +1,5 @@
+[
+  {"fileName":"CV_03_Tester_QA.docx","field":"skills","systemValue":"Automation Testing","expectedValue":null,"errorType":"SEMANTIC_AMBIGUITY","matchedString":"kiểm thử tự động","rawTextQuote":"Mong muốn làm việc trong nhóm QA của một công ty phần mềm, tập trung vào kiểm thử chức năng và từng bước chuyển sang kiểm thử tự động."},
+  {"fileName":"CV_07_UIUX_hai_cot.pdf","field":"experiences","systemValue":null,"expectedValue":{"position":"Thiết kế đồ họa","companyName":"Công ty TNHH Truyền thông Ánh Dương"},"errorType":"FALSE_NEGATIVE","matchedString":"Công ty TNHH Truyền thông Ánh Dương","rawTextQuote":"Công ty TNHH Truyền thông Ánh Dương"},
+  {"fileName":"CV_07_UIUX_hai_cot.pdf","field":"educations","systemValue":null,"expectedValue":"Trường Đại học Kiến trúc TP. Hồ Chí Minh","errorType":"FALSE_NEGATIVE","matchedString":"Trường Đại học Kiến trúc TP. Hồ Chí Minh","rawTextQuote":"Trường Đại học Kiến trúc TP. Hồ Chí Minh 2017 - 2021"}
+]

@@ -4,6 +4,9 @@
 //   node evaluation/run-eval.js                      chế độ rule, kết quả ở evaluation/results/rule/
 //   node evaluation/run-eval.js --mode=rule --out=evaluation/results/rule
 //   node evaluation/run-eval.js --mode=hybrid --allow-gemini --out=evaluation/results/hybrid   (T37, đọc cache trước)
+//   node evaluation/run-eval.js --mode=nlp --cache-only --field-metrics --out=evaluation/results/t37c/nlp  (T37c)
+//   --field-metrics (T37c): chỉ ghi metrics.json, errors.json, run-info.json (P/R/F1 theo trường + phân loại lỗi), không
+//   ghi các file CSV / raw.json; không cho ghi vào evaluation/results/rule hay /hybrid (số liệu chính thức)
 //   thêm --refresh-cache để bỏ qua cache và gọi Gemini lại (tốn hạn mức); --cache-only để chỉ đọc cache, trượt cache thì
 //   dừng chứ không gọi mạng
 //
@@ -33,17 +36,18 @@ const STATUSES = ['SUPPORTED', 'UNCERTAIN', 'NOT_FOUND'];
 
 // ===== Tham số =====
 function parseArgs(argv) {
-  const args = { mode: 'rule', out: null, allowGemini: false, refreshCache: false, cacheOnly: false };
+  const args = { mode: 'rule', out: null, allowGemini: false, refreshCache: false, cacheOnly: false, fieldMetrics: false };
   for (const arg of argv) {
     if (arg.startsWith('--mode=')) args.mode = arg.slice(7).trim().toLowerCase();
     else if (arg.startsWith('--out=')) args.out = arg.slice(6).trim();
     else if (arg === '--allow-gemini') args.allowGemini = true;
     else if (arg === '--refresh-cache') args.refreshCache = true;
     else if (arg === '--cache-only') args.cacheOnly = true;
+    else if (arg === '--field-metrics') args.fieldMetrics = true;
     else throw new Error(`Tham số không hiểu: ${arg}`);
   }
-  if (!['rule', 'hybrid'].includes(args.mode)) throw new Error('--mode chỉ nhận rule hoặc hybrid.');
-  args.out = path.resolve(ROOT, args.out || path.join('evaluation', 'results', args.mode));
+  if (!['rule', 'hybrid', 'nlp'].includes(args.mode)) throw new Error('--mode chỉ nhận rule, hybrid hoặc nlp.');
+  args.out = path.resolve(ROOT, args.out || path.join('evaluation', 'results', args.mode === 'nlp' ? 't37c/nlp' : args.mode));
   return args;
 }
 
@@ -52,6 +56,22 @@ if (args.mode === 'hybrid' && !args.allowGemini) {
   console.error('Chế độ hybrid gọi Gemini (tốn hạn mức). Thêm --allow-gemini nếu thật sự muốn chạy (T37).');
   process.exit(1);
 }
+// Chế độ nlp (T37c) chỉ có trong bộ đo: kết quả Gemini KHÔNG gộp với rule. Bắt buộc --cache-only (đọc lại phản hồi đã lưu ở
+// evaluation/cache/, 0 lần gọi mạng); thiếu cache cho CV nào thì dừng và báo tên file
+if (args.mode === 'nlp' && (!args.cacheOnly || !args.fieldMetrics)) {
+  console.error('Chế độ nlp chỉ chạy với --cache-only (đọc evaluation/cache/, không gọi mạng) và --field-metrics.');
+  process.exit(1);
+}
+const OFFICIAL_DIRS = ['rule', 'hybrid'].map((m) => path.resolve(ROOT, 'evaluation', 'results', m));
+if (args.fieldMetrics && OFFICIAL_DIRS.includes(args.out)) {
+  console.error('--field-metrics không được ghi vào evaluation/results/rule hay /hybrid (số liệu chính thức). Dùng evaluation/results/t37c/<chế độ>.');
+  process.exit(1);
+}
+// Hạn chế của chế độ nlp, ghi vào metrics.json và run-info.json
+// Email, số điện thoại ở chế độ nlp: prompt không hỏi hai trường này, ghi kèm để không bị hiểu là LLM đọc sai
+const NLP_SCOPE_NOTE = 'prompt gửi Gemini (nlp.parser.js: SYSTEM_PROMPT, RESPONSE_SCHEMA) KHÔNG yêu cầu email và số điện thoại; trong hệ thống hai trường này do rule bóc. Con số 0 ở chế độ nlp là do phạm vi của prompt, KHÔNG phải do LLM đọc sai';
+const NLP_OUT_OF_SCOPE = ['email', 'phone'];
+const NLP_MODE_NOTE = 'chế độ nlp không phải nlp thuần, vẫn dùng rule để dựng prompt (parseByNlp nhận các phần CV do rule tách sẵn, đúng như hybrid, để đọc được cache); kết quả rule không được gộp vào hồ sơ';
 
 // ===== Môi trường: chỉ DB test =====
 // Nạp backend/.env.test trước khi require backend (env.js đọc biến lúc require). dotenv trong env.js chỉ bù biến còn
@@ -62,7 +82,8 @@ if (dbName !== TEST_DB_NAME) {
   console.error(`Từ chối chạy: DATABASE_URL trỏ tới "${dbName}", chỉ được chạy trên ${TEST_DB_NAME}.`);
   process.exit(1);
 }
-process.env.NLP_MODE = args.mode;
+// NLP_MODE của hệ thống chỉ nhận rule | hybrid (env.js, CLAUDE.md 4.4); chế độ nlp của bộ đo chạy với hybrid
+process.env.NLP_MODE = args.mode === 'nlp' ? 'hybrid' : args.mode;
 if (args.mode === 'rule') {
   // Bảo đảm không gọi Gemini dù code nào đó lỡ gọi
   process.env.GEMINI_API_KEY = '';
@@ -92,6 +113,7 @@ const network = {
   durationsMs: [],
   quotaHit: false,
   capHit: false,
+  cacheMiss: null, // --cache-only mà trượt cache: mã CV / JD đang xử lý
   // Token do Gemini báo trong usageMetadata (cộng cả phản hồi đọc từ cache: là chi phí của lần gọi gốc)
   tokens: { prompt: 0, output: 0, thoughts: 0, total: 0 },
 };
@@ -144,6 +166,7 @@ globalThis.fetch = async (url, init = {}) => {
     // --cache-only: kiểm lần chạy lại chỉ đọc cache; trượt cache thì báo lỗi, KHÔNG gọi mạng
     network.blocked += 1;
     network.capHit = true;
+    network.cacheMiss = currentSubject;
     throw new Error('run-eval: --cache-only mà không có cache cho lời gọi này');
   }
   if (network.quotaHit) {
@@ -179,8 +202,10 @@ globalThis.fetch = async (url, init = {}) => {
 const backend = (p) => require(path.join(BACKEND, 'src', p));
 const prisma = backend('config/prisma');
 const { extractText } = backend('modules/ai/text-extraction');
-const { parseCV } = backend('modules/ai/cv-parser/hybrid.parser');
-const { findObjective } = backend('modules/ai/cv-parser/rule.parser');
+const { parseCV, dedupeSkills } = backend('modules/ai/cv-parser/hybrid.parser');
+const { findObjective, parseByRule, parseDateValue, clampObjective } = backend('modules/ai/cv-parser/rule.parser');
+const { parseByNlp } = backend('modules/ai/cv-parser/nlp.parser');
+const { checkCurrentJobs, dedupeExperiences, dedupeEducations, capList } = backend('modules/ai/cv-parser/llm-output.check');
 const { extractRequirements } = backend('modules/ai/jd-parser/requirement.extractor');
 const { classifyBatch, REQUIREMENT_TYPES } = backend('modules/ai/jd-parser/requirement.classifier');
 const {
@@ -190,6 +215,7 @@ const {
   expandSkillName,
   lookupSkillId,
   normalizeText,
+  skillNameKey,
 } = backend('modules/ai/normalization/normalizer');
 const { resolveEvidence, toStatus } = backend('modules/ai/matching/matcher');
 const { calculateCoverage } = backend('modules/ai/matching/coverage');
@@ -226,6 +252,62 @@ async function countTables() {
   const result = {};
   for (const table of COUNTED_TABLES) result[table] = await prisma[table].count();
   return result;
+}
+
+// ===== Chế độ nlp (T37c): chỉ kết quả Gemini, không gộp rule =====
+// - Gọi parseByNlp với đúng tham số như hybrid.parser.parseCV (văn bản CV + các phần rule đã tách để dựng prompt), nên body
+//   request trùng của hybrid và đọc được cache của T37. Phần rule CHỈ dùng để dựng prompt, không lấy kết quả nào của rule.
+// - Không gộp kỹ năng từ điển, không lấy ngày rule đọc trong evidence / dòng học vấn, không có email / số điện thoại
+//   (Gemini không trả hai trường này).
+// - Tên kỹ năng qua cùng bước chuẩn hóa expandSkillName + khử trùng như mergeSkills (tra bảng Skill, không phải rule).
+// - Đi qua lớp kiểm đầu ra LLM như hybrid: ngày (nlp.parser), đang làm, trùng, cắt (llm-output.check.js).
+async function parseNlpOnly(rawText, skillIndex) {
+  let sections = null;
+  try {
+    sections = parseByRule(rawText).sections;
+  } catch {
+    sections = null;
+  }
+  const nlp = await parseByNlp(rawText, sections);
+  const checks = [...(nlp.checks || [])];
+  const expanded = (nlp.skills || []).flatMap((skill) =>
+    expandSkillName(skill.rawName.trim(), skillIndex).map((item) => ({ rawName: item.name, skillId: item.skillId, evidence: skill.evidence, source: 'NLP' })),
+  );
+  const deduped = dedupeSkills(expanded, (skill) =>
+    skill.skillId !== null && skill.skillId !== undefined ? `id:${skill.skillId}` : `name:${skillNameKey(normalizeSkillName(skill.rawName).canonical)}`,
+  );
+  const experiences = (nlp.experiences || []).map((item) => ({
+    position: item.position || null,
+    companyName: item.companyName || null,
+    startDate: parseDateValue(item.startDate),
+    endDate: parseDateValue(item.endDate, true),
+    description: item.description || null,
+    evidence: item.evidence || null,
+    source: 'NLP',
+    dateSource: 'NLP',
+  }));
+  const educations = (nlp.educations || []).map((item) => ({
+    school: item.school || null,
+    major: item.major || null,
+    degree: item.degree || null,
+    startDate: parseDateValue(item.startDate),
+    endDate: parseDateValue(item.endDate, true),
+    source: 'NLP',
+    dateSource: 'NLP',
+  }));
+  return {
+    mode: 'nlp',
+    email: null,
+    phone: null,
+    fullName: nlp.fullName,
+    headline: nlp.headline,
+    objective: clampObjective(nlp.objective) || null,
+    skills: capList(deduped, 'skills', checks),
+    experiences: capList(dedupeExperiences(checkCurrentJobs(experiences, rawText, checks), checks), 'experiences', checks),
+    educations: capList(dedupeEducations(educations, checks), 'educations', checks),
+    errors: { rule: null, nlp: nlp.failed ? 'Không gọi được dịch vụ NLP' : null },
+    checks,
+  };
 }
 
 // ===== Kiểm nhãn: tổng phải khớp, lệch thì dừng =====
@@ -276,7 +358,8 @@ function matchSkills(labels, systemSkills, skillIndex) {
     }
   }
   const fp = systemSkills.filter((_, i) => !used.has(i)).map((sys) => sys.name);
-  return { tp, fp, fn, labelSkillNames: labelItems.map((l) => ({ label: l.name, skillId: l.id })) };
+  const fpItems = systemSkills.filter((_, i) => !used.has(i));
+  return { tp, fp, fn, fpItems, labelSkillNames: labelItems.map((l) => ({ label: l.name, skillId: l.id })) };
 }
 
 // ===== B4 / B5: ghép yêu cầu nhãn với yêu cầu hệ thống tách được =====
@@ -392,6 +475,225 @@ function gradeEducations(refs, items) {
   }).concat(items.filter((it) => !matched.includes(it)).map((it) => ({ ref: null, system: { school: it.school, major: it.major }, extra: true })));
 }
 
+// ===== T37c: P / R / F1 theo từng trường, phân loại lỗi =====
+// Nhãn: cvs[].email, cvs[].phone (T37c), cvs[].skills; cvs[].experiences [{ position, companyName }], cvs[].educations
+// [{ school }] nếu có. Trường không có nhãn ở mọi CV thì ghi "không có nhãn", không tính là sai.
+// So khớp (chủ dự án duyệt): bỏ qua hoa thường và khoảng trắng dư (fold). Email: không phân biệt hoa thường. Số điện
+// thoại: so phần chữ số. Kỹ năng: đúng như B1 (matchSkills). Kinh nghiệm: cặp position + companyName. Học vấn: school.
+const ERROR_TYPES = ['MISSING_INFORMATION', 'FALSE_NEGATIVE', 'FALSE_POSITIVE', 'INCORRECT_NORMALIZATION', 'SEMANTIC_AMBIGUITY'];
+const FIELDS = ['email', 'phone', 'skills', 'experiences', 'educations'];
+const fold = (text) => (typeof text === 'string' ? text.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim() : '');
+const digits = (text) => (typeof text === 'string' ? text.replace(/\D/g, '') : '');
+
+// Tìm chuỗi trong rawText theo từng dòng. kind: 'text' (fold, chứa chuỗi), 'digits' (phần chữ số), 'skill' (normalizeText,
+// đứng riêng thành từ). Trả { found, matched, quote } với quote là dòng nguyên văn chứa chuỗi
+function searchRaw(rawText, candidates, kind) {
+  const lines = rawText.split('\n').map((line) => line.trim()).filter(Boolean);
+  for (const candidate of candidates) {
+    if (typeof candidate !== 'string' || !candidate.trim()) continue;
+    for (const line of lines) {
+      let hit = false;
+      if (kind === 'digits') {
+        const d = digits(candidate);
+        hit = d.length > 0 && digits(line).includes(d);
+      } else if (kind === 'skill') {
+        const key = normalizeText(candidate);
+        hit = key.length > 0 && ` ${normalizeText(line)} `.includes(` ${key} `);
+      } else {
+        const key = fold(candidate);
+        hit = key.length > 0 && fold(line).includes(key);
+      }
+      if (hit) return { found: true, matched: candidate, quote: line };
+    }
+  }
+  return { found: false, matched: null, quote: null };
+}
+
+function errorRow(fileName, field, systemValue, expectedValue, errorType, search) {
+  return { fileName, field, systemValue, expectedValue, errorType, matchedString: search ? search.matched : null, rawTextQuote: search ? search.quote : null };
+}
+
+// Nhãn có, hệ thống không ra: tìm chuỗi nhãn trong rawText
+function classifyMissing(fileName, field, expectedValue, rawText, candidates, kind) {
+  const search = searchRaw(rawText, candidates, kind);
+  return errorRow(fileName, field, null, expectedValue, search.found ? 'FALSE_NEGATIVE' : 'MISSING_INFORMATION', search);
+}
+
+// Hệ thống ra, không khớp nhãn: không có trong rawText -> FALSE_POSITIVE; có -> SEMANTIC_AMBIGUITY kèm câu trích
+function classifyExtra(fileName, field, systemValue, rawText, candidates, kind) {
+  const search = searchRaw(rawText, candidates, kind);
+  return errorRow(fileName, field, systemValue, null, search.found ? 'SEMANTIC_AMBIGUITY' : 'FALSE_POSITIVE', search);
+}
+
+// Kỹ năng thừa và kỹ năng thiếu "cùng gốc tên": tên đã chuẩn hóa của bên này chứa trọn tên bên kia thành từ
+// (vd "react" và "react native"), khác Skill
+function sameRoot(a, b) {
+  const x = normalizeText(a);
+  const y = normalizeText(b);
+  if (!x || !y || x === y) return false;
+  return ` ${x} `.includes(` ${y} `) || ` ${y} `.includes(` ${x} `);
+}
+
+function countPrf(tp, fp, fn) {
+  return { tp, fp, fn, ...prf(tp, fp, fn) };
+}
+
+// Ghép một-một theo khóa, trả số khớp và danh sách còn lại hai bên
+function pairByKey(labels, items, keyOf) {
+  const used = new Set();
+  const missing = [];
+  let tp = 0;
+  for (const label of labels) {
+    const key = keyOf(label);
+    const hit = items.findIndex((item, i) => !used.has(i) && keyOf(item) === key);
+    if (hit >= 0) {
+      used.add(hit);
+      tp += 1;
+    } else {
+      missing.push(label);
+    }
+  }
+  return { tp, missing, extra: items.filter((_, i) => !used.has(i)) };
+}
+
+function computeFieldMetrics(inputs, skillTerms, outOfScope = []) {
+  const errors = [];
+  const totals = Object.fromEntries(FIELDS.map((f) => [f, { tp: 0, fp: 0, fn: 0, labeled: 0 }]));
+  const perCv = [];
+  for (const { cv, rawText, parsed, systemSkills, match } of inputs) {
+    const row = { id: cv.id, file: cv.file };
+    const add = (field, tp, fp, fn) => {
+      totals[field].tp += tp;
+      totals[field].fp += fp;
+      totals[field].fn += fn;
+      totals[field].labeled += 1;
+      row[field] = { tp, fp, fn };
+    };
+
+    // email, phone: mỗi CV tối đa một giá trị nhãn, một giá trị hệ thống
+    const single = (field, label, system, same, kind) => {
+      if (label === undefined) {
+        row[field] = 'không có nhãn';
+        return;
+      }
+      const hasLabel = label !== null && String(label).trim() !== '';
+      const hasSystem = system !== null && system !== undefined && String(system).trim() !== '';
+      const ok = hasLabel && hasSystem && same(label, system);
+      add(field, ok ? 1 : 0, hasSystem && !ok ? 1 : 0, hasLabel && !ok ? 1 : 0);
+      if (hasLabel && !ok) errors.push(classifyMissing(cv.file, field, label, rawText, [label], kind));
+      if (hasSystem && !ok) errors.push(classifyExtra(cv.file, field, system, rawText, [system], kind));
+    };
+    single('email', cv.email, parsed.email, (a, b) => fold(a) === fold(b), 'text');
+    single('phone', cv.phone, parsed.phone, (a, b) => digits(a) === digits(b), 'digits');
+
+    // skills: đúng cách chấm của B1
+    add('skills', match.tp.length, match.fp.length, match.fn.length);
+    const fnLeft = [...match.fn];
+    for (const sys of match.fpItems) {
+      const at = fnLeft.findIndex((label) => sameRoot(sys.name, label) || sameRoot(sys.rawName, label));
+      if (at >= 0) {
+        const label = fnLeft.splice(at, 1)[0];
+        const search = searchRaw(rawText, [sys.rawName, sys.name], 'skill');
+        errors.push(errorRow(cv.file, 'skills', sys.name, label, 'INCORRECT_NORMALIZATION', search));
+        continue;
+      }
+      errors.push(classifyExtra(cv.file, 'skills', sys.name, rawText, [sys.rawName, sys.name], 'skill'));
+    }
+    for (const label of fnLeft) {
+      errors.push(classifyMissing(cv.file, 'skills', label, rawText, skillTerms(label), 'skill'));
+    }
+
+    // experiences: cặp position + companyName
+    if (Array.isArray(cv.experiences)) {
+      const keyOf = (e) => `${fold(e.position)}|${fold(e.companyName)}`;
+      const result = pairByKey(cv.experiences, parsed.experiences || [], keyOf);
+      add('experiences', result.tp, result.extra.length, result.missing.length);
+      for (const label of result.missing) {
+        const pos = searchRaw(rawText, [label.position], 'text');
+        const com = searchRaw(rawText, [label.companyName], 'text');
+        const found = pos.found && com.found;
+        errors.push(errorRow(cv.file, 'experiences', null, { position: label.position, companyName: label.companyName }, found ? 'FALSE_NEGATIVE' : 'MISSING_INFORMATION', found ? com : pos.found ? pos : com));
+      }
+      for (const item of result.extra) {
+        const pos = searchRaw(rawText, [item.position], 'text');
+        const com = searchRaw(rawText, [item.companyName], 'text');
+        const found = pos.found && com.found;
+        errors.push(errorRow(cv.file, 'experiences', { position: item.position, companyName: item.companyName }, null, found ? 'SEMANTIC_AMBIGUITY' : 'FALSE_POSITIVE', found ? com : pos.found ? com : pos));
+      }
+    } else {
+      row.experiences = 'không có nhãn';
+    }
+
+    // educations: school
+    if (Array.isArray(cv.educations)) {
+      const keyOf = (e) => fold(e.school);
+      const result = pairByKey(cv.educations, parsed.educations || [], keyOf);
+      add('educations', result.tp, result.extra.length, result.missing.length);
+      for (const label of result.missing) errors.push(classifyMissing(cv.file, 'educations', label.school, rawText, [label.school], 'text'));
+      for (const item of result.extra) errors.push(classifyExtra(cv.file, 'educations', item.school, rawText, [item.school], 'text'));
+    } else {
+      row.educations = 'không có nhãn';
+    }
+    perCv.push(row);
+  }
+
+  const fields = {};
+  for (const field of FIELDS) {
+    const t = totals[field];
+    fields[field] = t.labeled === 0 ? { status: 'không có nhãn' } : { ...countPrf(t.tp, t.fp, t.fn), cvsLabeled: t.labeled };
+  }
+  for (const field of outOfScope) if (!fields[field].status) fields[field].note = NLP_SCOPE_NOTE;
+  for (const row of errors) if (outOfScope.includes(row.field)) row.note = NLP_SCOPE_NOTE;
+  const labeledFields = FIELDS.filter((f) => !fields[f].status);
+  // precision null khi hệ thống không trả giá trị nào cho trường đó (TP + FP = 0): không đưa vào trung bình precision
+  const macro = {
+    fields: labeledFields,
+    precisionFields: labeledFields.filter((f) => fields[f].precision !== null),
+    precision: mean(labeledFields.map((f) => fields[f].precision)),
+    recall: mean(labeledFields.map((f) => fields[f].recall)),
+    f1: mean(labeledFields.map((f) => fields[f].f1)),
+  };
+  const errorCounts = Object.fromEntries(ERROR_TYPES.map((type) => [type, errors.filter((e) => e.errorType === type).length]));
+  const errorCountsByField = Object.fromEntries(
+    FIELDS.map((field) => [field, Object.fromEntries(ERROR_TYPES.map((type) => [type, errors.filter((e) => e.field === field && e.errorType === type).length]))]),
+  );
+  return { fields, macro, errorCounts, errorCountsByField, perCv, errors };
+}
+
+// JSON mỗi phần tử một dòng, để so bằng git diff
+function writeJsonLines(fileName, list) {
+  const body = list.length ? `[\n${list.map((item) => `  ${JSON.stringify(item)}`).join(',\n')}\n]\n` : '[]\n';
+  fs.writeFileSync(fileName, body, 'utf8');
+}
+
+// Bảng so sánh 3 chế độ từ evaluation/results/t37c/<chế độ>/metrics.json (chế độ nào chưa chạy thì để trống)
+function printModeComparison() {
+  const base = path.join(ROOT, 'evaluation', 'results', 't37c');
+  const modes = ['rule', 'nlp', 'hybrid'];
+  const data = Object.fromEntries(modes.map((m) => {
+    const f = path.join(base, m, 'metrics.json');
+    return [m, fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null];
+  }));
+  const cell = (m, field, key) => {
+    const d = data[m];
+    if (!d) return '(chưa chạy)';
+    const v = field === 'macro' ? d.macro : d.fields[field];
+    if (!v || v.status) return 'không có nhãn';
+    const p = (x) => (x === null || x === undefined ? 'không xác định' : pct(x));
+    return key === 'counts' ? `${v.tp}/${v.fp}/${v.fn}` : `${p(v.precision)} / ${p(v.recall)} / ${p(v.f1)}`;
+  };
+  console.log('\n=== T37c: P / R / F1 (%) theo trường; TP/FP/FN ===');
+  console.log(['Trường', ...modes].join(' | '));
+  for (const field of [...FIELDS, 'macro']) {
+    console.log([field, ...modes.map((m) => cell(m, field, 'prf') + (field === 'macro' ? '' : ` (${cell(m, field, 'counts')})`))].join(' | '));
+  }
+  console.log('\n=== T37c: số lỗi theo nhóm ===');
+  console.log(['Nhóm lỗi', ...modes].join(' | '));
+  for (const type of ERROR_TYPES) {
+    console.log([type, ...modes.map((m) => (data[m] ? data[m].errorCounts[type] : '(chưa chạy)'))].join(' | '));
+  }
+}
+
 // ===== Chạy =====
 (async () => {
   const started = Date.now();
@@ -401,6 +703,14 @@ function gradeEducations(refs, items) {
 
   const skillIndex = await loadSkillIndex();
   const skillRows = await prisma.skill.findMany({ select: { id: true, name: true } });
+  // T37c: tên + alias của Skill, để tìm chuỗi của nhãn kỹ năng trong rawText khi phân loại lỗi
+  const fieldInputs = [];
+  const skillTermRows = args.fieldMetrics ? await prisma.skill.findMany({ select: { id: true, name: true, aliases: true } }) : [];
+  const skillTerms = (label) => {
+    const id = lookupSkillId(label, skillIndex);
+    const row = skillTermRows.find((r) => r.id === id);
+    return [label, ...(row ? [row.name, ...String(row.aliases || '').split(',').map((a) => a.trim())] : [])];
+  };
   const skillNameById = new Map(skillRows.map((row) => [row.id, row.name]));
 
   // ----- CV: trích chữ + phân tích, dựng hồ sơ trong bộ nhớ như parseAndSave -----
@@ -414,13 +724,13 @@ function gradeEducations(refs, items) {
     const fileType = path.extname(file).slice(1).toUpperCase();
     const rawText = await extractText(file, fileType);
     currentSubject = `CV ${cv.id}`;
-    const parsed = await parseCV(rawText, { mode: args.mode, skillIndex });
+    const parsed = args.mode === 'nlp' ? await parseNlpOnly(rawText, skillIndex) : await parseCV(rawText, { mode: args.mode, skillIndex });
     for (const check of parsed.checks || []) {
       llmChecks.push({ cv: cv.id, type: check.type, message: check.message });
     }
 
     // Hybrid mà NLP lỗi: hệ thống thật trả 503 và KHÔNG lưu gì (cv.service.js: parseAndSave), nên hồ sơ coi như rỗng
-    const nlpFailed = args.mode === 'hybrid' && Boolean(parsed.errors && parsed.errors.nlp);
+    const nlpFailed = args.mode !== 'rule' && Boolean(parsed.errors && parsed.errors.nlp);
     if (nlpFailed) {
       console.error(`[run-eval] CV ${cv.id}: NLP lỗi (${parsed.errors.nlp}), hệ thống sẽ trả 503 và không lưu hồ sơ`);
       parsed.skills = [];
@@ -444,6 +754,7 @@ function gradeEducations(refs, items) {
       return { name, rawName: s.rawName, skillId: s.skillId, evidence: s.evidence, key: normalizeText(name), rawKey: normalizeText(s.rawName) };
     });
     const match = matchSkills(cv.skills, systemSkills, skillIndex);
+    if (args.fieldMetrics) fieldInputs.push({ cv, rawText, parsed, systemSkills, match });
     const objective = parsed.objective ? parsed.objective.trim() : '';
     cvResults.push({
       id: cv.id,
@@ -477,7 +788,11 @@ function gradeEducations(refs, items) {
     // Gặp 429 hoặc chạm giới hạn số lần gọi mạng: dừng ngay, lưu phần đã chạy, không gọi thêm
     if (network.quotaHit || network.capHit) {
       const done = cvResults.filter((item) => !item.nlpFailed).map((item) => item.id);
-      const reason = network.quotaHit ? 'Gemini trả 429 (hết hạn mức)' : `đã gọi mạng ${MAX_NETWORK_CALLS} lần (giới hạn của bộ đo)`;
+      const reason = network.quotaHit
+        ? 'Gemini trả 429 (hết hạn mức)'
+        : network.cacheMiss
+          ? `--cache-only: không có cache cho ${cv.file} (${network.cacheMiss}), không gọi mạng`
+          : `đã gọi mạng ${MAX_NETWORK_CALLS} lần (giới hạn của bộ đo)`;
       fs.mkdirSync(args.out, { recursive: true });
       fs.writeFileSync(
         path.join(args.out, 'partial.json'),
@@ -485,7 +800,7 @@ function gradeEducations(refs, items) {
         'utf8',
       );
       console.error(`\nDỪNG ở CV ${cv.id}: ${reason}. CV phân tích xong: ${done.join(', ') || 'không có'}. Kết quả dở: ${path.relative(ROOT, path.join(args.out, 'partial.json'))}`);
-      console.error('Chạy tiếp hôm sau bằng đúng lệnh cũ: CV đã có cache sẽ đọc từ cache, chỉ CV còn thiếu mới gọi Gemini.');
+      if (!network.cacheMiss) console.error('Chạy tiếp hôm sau bằng đúng lệnh cũ: CV đã có cache sẽ đọc từ cache, chỉ CV còn thiếu mới gọi Gemini.');
       await prisma.$disconnect();
       process.exit(2);
     }
@@ -738,6 +1053,53 @@ function gradeEducations(refs, items) {
     },
   };
 
+  // ----- T37c: chỉ ghi metrics.json, errors.json, run-info.json -----
+  if (args.fieldMetrics) {
+    const fm = computeFieldMetrics(fieldInputs, skillTerms, args.mode === 'nlp' ? NLP_OUT_OF_SCOPE : []);
+    const countsAfterFm = await countTables();
+    const dbUnchangedFm = COUNTED_TABLES.every((t) => countsBefore[t] === countsAfterFm[t]);
+    const note = args.mode === 'nlp' ? NLP_MODE_NOTE : null;
+    const labelSources = {
+      email: 'ground-truth.json cvs[].email (T37c, chủ dự án duyệt)',
+      phone: 'ground-truth.json cvs[].phone (T37c, chủ dự án duyệt)',
+      skills: 'ground-truth.json cvs[].skills',
+      experiences: gt.cvs.some((c) => Array.isArray(c.experiences)) ? 'ground-truth.json cvs[].experiences' : 'không có nhãn',
+      educations: gt.cvs.some((c) => Array.isArray(c.educations)) ? 'ground-truth.json cvs[].educations' : 'không có nhãn',
+    };
+    fs.mkdirSync(args.out, { recursive: true });
+    fs.writeFileSync(
+      path.join(args.out, 'metrics.json'),
+      `${JSON.stringify({ mode: args.mode, note, labelSources, fields: fm.fields, macro: fm.macro, errorCounts: fm.errorCounts, errorCountsByField: fm.errorCountsByField, perCv: fm.perCv }, null, 2)}\n`,
+      'utf8',
+    );
+    writeJsonLines(path.join(args.out, 'errors.json'), fm.errors);
+    fs.writeFileSync(
+      path.join(args.out, 'run-info.json'),
+      `${JSON.stringify({
+        mode: args.mode,
+        note,
+        database: dbName,
+        model: args.mode !== 'rule' ? process.env.GEMINI_MODEL || 'gemini-3.5-flash' : null,
+        cacheOnly: args.cacheOnly,
+        ranAt: new Date().toISOString(),
+        durationMs: Date.now() - started,
+        node: process.version,
+        network: { realCalls: args.mode === 'rule' ? 0 : network.calls, blocked: network.blocked, cacheHits: network.cacheHits, cacheWrites: network.cacheWrites, statuses: network.statuses },
+        dbUnchanged: dbUnchangedFm,
+        llmOutputChecks: {
+          total: llmChecks.length,
+          byType: Object.fromEntries(CHECK_TYPES.map((type) => [type, llmChecks.filter((c) => c.type === type).length])),
+        },
+      }, null, 2)}\n`,
+      'utf8',
+    );
+    console.log(`\n=== T37c (${args.mode}) -> ${path.relative(ROOT, args.out)} ===`);
+    console.log(`Gọi mạng thật: ${args.mode === 'rule' ? 0 : network.calls}; đọc cache: ${network.cacheHits}; DB không đổi: ${dbUnchangedFm ? 'đúng' : 'SAI'}`);
+    printModeComparison();
+    await prisma.$disconnect();
+    return;
+  }
+
   // ----- Ghi file -----
   fs.mkdirSync(args.out, { recursive: true });
   writeCsv(
@@ -812,7 +1174,7 @@ function gradeEducations(refs, items) {
     `${JSON.stringify({
       mode: args.mode,
       database: dbName,
-      model: args.mode === 'hybrid' ? process.env.GEMINI_MODEL || 'gemini-3.5-flash' : null,
+      model: args.mode !== 'rule' ? process.env.GEMINI_MODEL || 'gemini-3.5-flash' : null,
       refreshCache: args.refreshCache,
       ranAt: new Date().toISOString(),
       durationMs,

@@ -6,7 +6,9 @@
     "jds[].required / preferred: mục 1 'Chi tiết từng JD'; years là số năm tối thiểu ghi trong ngoặc.",
     "pairs: mục 3 file đáp án JD. Dòng gộp nhiều kỹ năng trong bảng (vd 'MySQL / REST API / ... | đủ cả 6') tách thành từng yêu cầu, labelText giữ nguyên chữ của dòng trong bảng; name lấy theo danh sách mục 1 của cùng JD.",
     "expectedMatrix: mục 2 file đáp án JD (mức trần lý thuyết, KHÔNG phải nhãn chính thức, chưa tính số năm).",
-    "T36b: nhãn được chủ dự án cho sửa (task T36b). Mỗi thay đổi ghi trong 'changes' bên dưới và ở mục 'Lịch sử thay đổi nhãn' của hai file đáp án."
+    "T36b: nhãn được chủ dự án cho sửa (task T36b). Mỗi thay đổi ghi trong 'changes' bên dưới và ở mục 'Lịch sử thay đổi nhãn' của hai file đáp án.",
+    "T37c: cvs[].email / phone là nhãn email, số điện thoại do chủ dự án duyệt (đối chiếu với nguồn sinh CV, 10/10 khớp). phone lưu nguyên văn trong CV; bộ đo so phần chữ số, email so không phân biệt hoa thường.",
+    "T37c: cvs[].experiences [{ position, companyName }] và cvs[].educations [{ school }] là nhãn đúng do chủ dự án duyệt, trích trực tiếp từ script sinh 10 CV (gen_cv.py; file nhan-dung-kinh-nghiem-hoc-van.md), không chép lại từ văn bản do bộ trích chữ đọc. So: bỏ qua hoa thường và khoảng trắng dư."
   ],
   "changes": [
     { "task": "T36b", "id": "C1", "what": "Thêm 7 kỹ năng có thật vào nhãn: CV 01 TOEIC; CV 04 System Administration; CV 05 Tiếng Anh giao tiếp, IELTS; CV 07 UI/UX; CV 08 Quản lý hồ sơ; CV 09 Thuế. Tổng kỹ năng 74 -> 81.", "why": "Cụm nằm trong văn bản CV và là Skill hợp lệ của bảng Skill. Automation Testing (CV 02, 03) chỉ có trong câu mục tiêu nên là bắt nhầm, giữ nguyên nhãn." },
@@ -14,7 +16,9 @@
     { "task": "T36b", "id": "C3", "what": "JD 03, yêu cầu 'Tối thiểu 1 năm kinh nghiệm kiểm thử phần mềm': nhãn Manual Testing -> Kiểm thử phần mềm (cả mục jds và cặp JD 03 x CV 03).", "why": "Seed T36b thêm Skill Kiểm thử phần mềm, cụm trong JD tra ra Skill này." },
     { "task": "T36b", "id": "C4", "what": "JD 07, yêu cầu 'Tối thiểu 2 năm kinh nghiệm thiết kế giao diện': nhãn UI Design -> UI/UX (cả mục jds và cặp JD 07 x CV 07).", "why": "Trong bảng Skill, 'thiết kế giao diện' là alias của Skill UI/UX." },
     { "task": "T37b", "id": "B2", "what": "CV 02: thêm Automation Testing vào nhãn kỹ năng. Tổng kỹ năng 81 -> 82.", "why": "Mục kinh nghiệm của CV 02 có câu 'Viết kiểm thử tự động cho các luồng nghiệp vụ chính' (kỹ năng có thật). T36b xếp nhầm là bắt nhầm vì chỉ tìm chữ tiếng Anh. Chủ dự án duyệt." },
-    { "task": "T36b", "id": "C5", "what": "Cặp JD 08 x CV 09, 'Chứng chỉ Kế toán trưởng (ưu tiên)': NOT_FOUND -> SUPPORTED; kỳ vọng 6/7 -> 7/7.", "why": "CV 09 ghi 'Chứng chỉ Kế toán trưởng (2023)' ở mục Chứng chỉ, trùng nguyên văn yêu cầu: hồ sơ có bằng cấp đúng với yêu cầu (docs/cach-phan-tich-va-doi-chieu.md mục 8.4, Có bằng chứng). Nhãn cũ đặt theo dự đoán hệ thống bỏ sót, không theo sự thật." }
+    { "task": "T36b", "id": "C5", "what": "Cặp JD 08 x CV 09, 'Chứng chỉ Kế toán trưởng (ưu tiên)': NOT_FOUND -> SUPPORTED; kỳ vọng 6/7 -> 7/7.", "why": "CV 09 ghi 'Chứng chỉ Kế toán trưởng (2023)' ở mục Chứng chỉ, trùng nguyên văn yêu cầu: hồ sơ có bằng cấp đúng với yêu cầu (docs/cach-phan-tich-va-doi-chieu.md mục 8.4, Có bằng chứng). Nhãn cũ đặt theo dự đoán hệ thống bỏ sót, không theo sự thật." },
+    { "task": "T37c", "id": "D1", "what": "Thêm nhãn email và số điện thoại cho 10 CV (cvs[].email, cvs[].phone). Không sửa nhãn nào đang có.", "why": "Chủ dự án duyệt bảng email / số điện thoại trích từ văn bản 10 CV, đối chiếu với nguồn sinh CV: 10/10 email, 10/10 số điện thoại khớp." },
+    { "task": "T37c", "id": "D2", "what": "Thêm nhãn kinh nghiệm (18 mục, position + companyName) và học vấn (10 mục, school) cho 10 CV (cvs[].experiences, cvs[].educations). Không sửa nhãn nào đang có; experienceCount / educationCount khớp số mục.", "why": "Chủ dự án duyệt, nguồn là script sinh 10 CV (gen_cv.py). So với evaluation/reference-details.json (bản chép từ văn bản trích, T37): 18/18 kinh nghiệm, 10/10 học vấn trùng nguyên văn, 0 chỗ lệch." }
   ],
   "totals": {
     "skills": 82,
@@ -28,6 +32,14 @@
     {
       "id": "01",
       "file": "CV_01_Frontend_Fresher.pdf",
+      "email": "hoangminh.nguyen@example.com",
+      "phone": "0901 234 567",
+      "experiences": [
+        { "position": "Thực tập sinh Frontend", "companyName": "Công ty TNHH Giải pháp Số Minh Khôi" }
+      ],
+      "educations": [
+        { "school": "Trường Đại học Khoa học Tự nhiên" }
+      ],
       "skills": ["JavaScript", "React", "HTML", "CSS", "Git", "REST API", "Figma", "TOEIC"],
       "experienceCount": 1,
       "educationCount": 1,
@@ -37,6 +49,15 @@
     {
       "id": "02",
       "file": "CV_02_Backend_3years.pdf",
+      "email": "baotq.dev@example.com",
+      "phone": "0912 888 334",
+      "experiences": [
+        { "position": "Backend Developer", "companyName": "Công ty Cổ phần Công nghệ Vạn Xuân" },
+        { "position": "Lập trình viên", "companyName": "Công ty TNHH Phần mềm Tân Tiến" }
+      ],
+      "educations": [
+        { "school": "Trường Đại học Bách khoa Hà Nội" }
+      ],
       "skills": ["Node.js", "Express", "TypeScript", "MySQL", "PostgreSQL", "Docker", "Redis", "REST API", "Git", "Linux", "Automation Testing"],
       "experienceCount": 2,
       "educationCount": 1,
@@ -46,6 +67,15 @@
     {
       "id": "03",
       "file": "CV_03_Tester_QA.docx",
+      "email": "nhung.le.qa@example.com",
+      "phone": "0987 112 445",
+      "experiences": [
+        { "position": "Chuyên viên kiểm thử", "companyName": "Công ty Cổ phần Giải pháp Sông Hàn" },
+        { "position": "Thực tập sinh kiểm thử", "companyName": "Công ty TNHH Công nghệ Biển Đông" }
+      ],
+      "educations": [
+        { "school": "Trường Đại học Duy Tân" }
+      ],
       "skills": ["Manual Testing", "Test Case", "Jira", "Postman", "Selenium", "SQL", "QA"],
       "experienceCount": 2,
       "educationCount": 1,
@@ -55,6 +85,15 @@
     {
       "id": "04",
       "file": "CV_04_DevOps.pdf",
+      "email": "thang.pham.devops@example.com",
+      "phone": "0933 557 118",
+      "experiences": [
+        { "position": "Kỹ sư hệ thống", "companyName": "Công ty Cổ phần Hạ tầng số Hoàng Gia" },
+        { "position": "Quản trị hệ thống", "companyName": "Công ty TNHH Viễn thông Đại Việt" }
+      ],
+      "educations": [
+        { "school": "Học viện Công nghệ Bưu chính Viễn thông" }
+      ],
       "skills": ["Docker", "Kubernetes", "CI/CD", "Jenkins", "Linux", "Nginx", "AWS", "Terraform", "Git", "Networking", "System Administration"],
       "experienceCount": 2,
       "educationCount": 1,
@@ -64,6 +103,15 @@
     {
       "id": "05",
       "file": "CV_05_Data_Analyst.pdf",
+      "email": "linh.vu.data@example.com",
+      "phone": "0978 443 220",
+      "experiences": [
+        { "position": "Data Analyst", "companyName": "Công ty Cổ phần Bán lẻ Phương Nam" },
+        { "position": "Nhân viên phân tích", "companyName": "Công ty TNHH Thương mại Hoa Sen Vàng" }
+      ],
+      "educations": [
+        { "school": "Trường Đại học Kinh tế TP. Hồ Chí Minh" }
+      ],
       "skills": ["SQL", "Power BI", "Python", "Pandas", "Excel", "Tableau", "Data Analysis", "ETL", "Tiếng Anh giao tiếp", "IELTS"],
       "experienceCount": 2,
       "educationCount": 1,
@@ -73,6 +121,15 @@
     {
       "id": "06",
       "file": "CV_06_BA_khong_tieu_de_muc_tieu.pdf",
+      "email": "ha.dang.ba@example.com",
+      "phone": "0905 667 889",
+      "experiences": [
+        { "position": "Business Analyst", "companyName": "Công ty Cổ phần Phần mềm Hải Âu" },
+        { "position": "Nhân viên triển khai phần mềm", "companyName": "Công ty TNHH Tin học Đông Á" }
+      ],
+      "educations": [
+        { "school": "Trường Đại học Hàng hải Việt Nam" }
+      ],
       "skills": ["Business Analysis", "UML", "BPMN", "User Story", "Agile", "Scrum", "SQL", "Jira"],
       "experienceCount": 2,
       "educationCount": 1,
@@ -83,6 +140,15 @@
     {
       "id": "07",
       "file": "CV_07_UIUX_hai_cot.pdf",
+      "email": "huy.bui.design@example.com",
+      "phone": "0944 220 771",
+      "experiences": [
+        { "position": "UI/UX Designer", "companyName": "Công ty Cổ phần Sáng tạo Nam Việt" },
+        { "position": "Thiết kế đồ họa", "companyName": "Công ty TNHH Truyền thông Ánh Dương" }
+      ],
+      "educations": [
+        { "school": "Trường Đại học Kiến trúc TP. Hồ Chí Minh" }
+      ],
       "skills": ["Figma", "Adobe XD", "UI Design", "UX Research", "Wireframe", "Prototype", "Photoshop", "HTML", "CSS", "UI/UX"],
       "experienceCount": 2,
       "educationCount": 1,
@@ -92,6 +158,15 @@
     {
       "id": "08",
       "file": "CV_08_Tuyen_dung_HR.docx",
+      "email": "phuong.hoang.hr@example.com",
+      "phone": "0967 334 528",
+      "experiences": [
+        { "position": "Chuyên viên tuyển dụng", "companyName": "Công ty Cổ phần Nhân lực Thành Đạt" },
+        { "position": "Nhân viên hành chính nhân sự", "companyName": "Công ty TNHH Dịch vụ Minh Long" }
+      ],
+      "educations": [
+        { "school": "Trường Đại học Công đoàn" }
+      ],
       "skills": ["Tuyển dụng", "Employer Branding", "Đào tạo nội bộ", "Luật Lao động", "Excel", "Đàm phán", "Quản lý hồ sơ"],
       "experienceCount": 2,
       "educationCount": 1,
@@ -101,6 +176,15 @@
     {
       "id": "09",
       "file": "CV_09_Ke_toan.pdf",
+      "email": "tung.ngo.acc@example.com",
+      "phone": "0918 772 640",
+      "experiences": [
+        { "position": "Kế toán tổng hợp", "companyName": "Công ty TNHH Sản xuất Bao bì Tân Phú" },
+        { "position": "Kế toán viên", "companyName": "Công ty Cổ phần Thương mại Đại Phúc" }
+      ],
+      "educations": [
+        { "school": "Trường Đại học Lạc Hồng" }
+      ],
       "skills": ["Kế toán tổng hợp", "Kế toán thuế", "MISA", "Báo cáo tài chính", "Excel", "Phân tích tài chính", "Thuế"],
       "experienceCount": 2,
       "educationCount": 1,
@@ -110,6 +194,14 @@
     {
       "id": "10",
       "file": "CV_10_Kinh_doanh_ngan.docx",
+      "email": "khoa.trinh@example.com",
+      "phone": "0922 118 305",
+      "experiences": [
+        { "position": "Nhân viên kinh doanh", "companyName": "Công ty TNHH Thiết bị Văn phòng Sao Mai" }
+      ],
+      "educations": [
+        { "school": "Trường Cao đẳng Kinh tế Đối ngoại" }
+      ],
       "skills": ["B2B Sales", "CRM", "Đàm phán"],
       "experienceCount": 1,
       "educationCount": 1,

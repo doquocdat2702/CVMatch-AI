@@ -1,0 +1,413 @@
+{
+  "mode": "nlp",
+  "note": "chế độ nlp không phải nlp thuần, vẫn dùng rule để dựng prompt (parseByNlp nhận các phần CV do rule tách sẵn, đúng như hybrid, để đọc được cache); kết quả rule không được gộp vào hồ sơ",
+  "labelSources": {
+    "email": "ground-truth.json cvs[].email (T37c, chủ dự án duyệt)",
+    "phone": "ground-truth.json cvs[].phone (T37c, chủ dự án duyệt)",
+    "skills": "ground-truth.json cvs[].skills",
+    "experiences": "ground-truth.json cvs[].experiences",
+    "educations": "ground-truth.json cvs[].educations"
+  },
+  "fields": {
+    "email": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 10,
+      "precision": null,
+      "recall": 0,
+      "f1": 0,
+      "cvsLabeled": 10,
+      "note": "prompt gửi Gemini (nlp.parser.js: SYSTEM_PROMPT, RESPONSE_SCHEMA) KHÔNG yêu cầu email và số điện thoại; trong hệ thống hai trường này do rule bóc. Con số 0 ở chế độ nlp là do phạm vi của prompt, KHÔNG phải do LLM đọc sai"
+    },
+    "phone": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 10,
+      "precision": null,
+      "recall": 0,
+      "f1": 0,
+      "cvsLabeled": 10,
+      "note": "prompt gửi Gemini (nlp.parser.js: SYSTEM_PROMPT, RESPONSE_SCHEMA) KHÔNG yêu cầu email và số điện thoại; trong hệ thống hai trường này do rule bóc. Con số 0 ở chế độ nlp là do phạm vi của prompt, KHÔNG phải do LLM đọc sai"
+    },
+    "skills": {
+      "tp": 74,
+      "fp": 0,
+      "fn": 8,
+      "precision": 1,
+      "recall": 0.9024,
+      "f1": 0.9487,
+      "cvsLabeled": 10
+    },
+    "experiences": {
+      "tp": 17,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1,
+      "recall": 0.9444,
+      "f1": 0.9714,
+      "cvsLabeled": 10
+    },
+    "educations": {
+      "tp": 9,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1,
+      "recall": 0.9,
+      "f1": 0.9474,
+      "cvsLabeled": 10
+    }
+  },
+  "macro": {
+    "fields": [
+      "email",
+      "phone",
+      "skills",
+      "experiences",
+      "educations"
+    ],
+    "precisionFields": [
+      "skills",
+      "experiences",
+      "educations"
+    ],
+    "precision": 1,
+    "recall": 0.5494,
+    "f1": 0.5735
+  },
+  "errorCounts": {
+    "MISSING_INFORMATION": 0,
+    "FALSE_NEGATIVE": 30,
+    "FALSE_POSITIVE": 0,
+    "INCORRECT_NORMALIZATION": 0,
+    "SEMANTIC_AMBIGUITY": 0
+  },
+  "errorCountsByField": {
+    "email": {
+      "MISSING_INFORMATION": 0,
+      "FALSE_NEGATIVE": 10,
+      "FALSE_POSITIVE": 0,
+      "INCORRECT_NORMALIZATION": 0,
+      "SEMANTIC_AMBIGUITY": 0
+    },
+    "phone": {
+      "MISSING_INFORMATION": 0,
+      "FALSE_NEGATIVE": 10,
+      "FALSE_POSITIVE": 0,
+      "INCORRECT_NORMALIZATION": 0,
+      "SEMANTIC_AMBIGUITY": 0
+    },
+    "skills": {
+      "MISSING_INFORMATION": 0,
+      "FALSE_NEGATIVE": 8,
+      "FALSE_POSITIVE": 0,
+      "INCORRECT_NORMALIZATION": 0,
+      "SEMANTIC_AMBIGUITY": 0
+    },
+    "experiences": {
+      "MISSING_INFORMATION": 0,
+      "FALSE_NEGATIVE": 1,
+      "FALSE_POSITIVE": 0,
+      "INCORRECT_NORMALIZATION": 0,
+      "SEMANTIC_AMBIGUITY": 0
+    },
+    "educations": {
+      "MISSING_INFORMATION": 0,
+      "FALSE_NEGATIVE": 1,
+      "FALSE_POSITIVE": 0,
+      "INCORRECT_NORMALIZATION": 0,
+      "SEMANTIC_AMBIGUITY": 0
+    }
+  },
+  "perCv": [
+    {
+      "id": "01",
+      "file": "CV_01_Frontend_Fresher.pdf",
+      "email": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      },
+      "phone": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      },
+      "skills": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 1
+      },
+      "experiences": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "educations": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "id": "02",
+      "file": "CV_02_Backend_3years.pdf",
+      "email": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      },
+      "phone": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      },
+      "skills": {
+        "tp": 10,
+        "fp": 0,
+        "fn": 1
+      },
+      "experiences": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "educations": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "id": "03",
+      "file": "CV_03_Tester_QA.docx",
+      "email": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      },
+      "phone": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      },
+      "skills": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      "experiences": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "educations": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "id": "04",
+      "file": "CV_04_DevOps.pdf",
+      "email": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      },
+      "phone": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      },
+      "skills": {
+        "tp": 10,
+        "fp": 0,
+        "fn": 1
+      },
+      "experiences": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "educations": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "id": "05",
+      "file": "CV_05_Data_Analyst.pdf",
+      "email": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      },
+      "phone": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      },
+      "skills": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 2
+      },
+      "experiences": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "educations": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "id": "06",
+      "file": "CV_06_BA_khong_tieu_de_muc_tieu.pdf",
+      "email": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      },
+      "phone": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      },
+      "skills": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0
+      },
+      "experiences": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "educations": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "id": "07",
+      "file": "CV_07_UIUX_hai_cot.pdf",
+      "email": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      },
+      "phone": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      },
+      "skills": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 1
+      },
+      "experiences": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 1
+      },
+      "educations": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      }
+    },
+    {
+      "id": "08",
+      "file": "CV_08_Tuyen_dung_HR.docx",
+      "email": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      },
+      "phone": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      },
+      "skills": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 1
+      },
+      "experiences": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "educations": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "id": "09",
+      "file": "CV_09_Ke_toan.pdf",
+      "email": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      },
+      "phone": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      },
+      "skills": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 1
+      },
+      "experiences": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "educations": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "id": "10",
+      "file": "CV_10_Kinh_doanh_ngan.docx",
+      "email": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      },
+      "phone": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      },
+      "skills": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0
+      },
+      "experiences": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "educations": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      }
+    }
+  ]
+}

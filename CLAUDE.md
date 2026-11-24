@@ -395,7 +395,7 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
 | 9 Frontend | T26, T27, T28, T29, T29b, T30, T31, T32, T33, T34, T35, T35b, T35c, T35d, T35e, T35f, T35g, T35h, T35i, T35j, T35k, T35l, T35m | Xong (T35m chưa commit) |
 | 9b Dữ liệu & chuẩn hóa | Task F: F1, F2, F4, F5 (giữ cụm "A/B" là tên Skill), tin mẫu theo phòng ban (F3 làm trước đó) | Xong (đã seed DB thật) |
 | 9c Rà soát | QA1 (báo lỗi, `docs/qa-report.md`), QA2 (sửa theo QA1), QA3 (màn hình quản lý tin cho admin) | Xong |
-| 10 Đánh giá | T36 (bộ đo + chạy rule), T36b (sửa tách JD, seed, nhãn; chạy lại rule), T37 (hybrid + so sánh), T37b (nhãn CV 02, kiểm đầu ra LLM), **T38** | T36, T36b, T37, T37b xong (chưa commit); **tiếp theo: T38** |
+| 10 Đánh giá | T36 (bộ đo + chạy rule), T36b (sửa tách JD, seed, nhãn; chạy lại rule), T37 (hybrid + so sánh), T37b (nhãn CV 02, kiểm đầu ra LLM), T37c (chế độ nlp, chỉ số theo trường, phân loại lỗi), **T38** | T36–T37b đã commit; T37c xong (chưa commit); **tiếp theo: T38** |
 
 ### Lưu ý cho các task còn lại
 - **T33**: Profile HR đặt `<ChangePasswordForm />`; trang Công ty sửa công ty duy nhất; JobList dùng GET /jobs/my,
@@ -558,10 +558,16 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
   CHƯA phải nhãn chủ dự án duyệt.
 - **U1 (chưa commit)**: nhận mọi CV PDF / DOCX hợp lệ theo nội dung, vá chữ tách dấu, PDF dạng ảnh (mục 4.3). Bộ đánh giá
   10 CV không đổi (bước vá không kích hoạt). Kiểm: `scripts/test-u1.js` (file local). Frontend vẫn `accept=".pdf,.docx"`.
-- **T37b (chưa commit)**: nhãn CV 02 thêm Automation Testing (82 nhãn kỹ năng, `changes` T37b-B2); `reference-details.json`
+- **T37b (đã commit)**: nhãn CV 02 thêm Automation Testing (82 nhãn kỹ năng, `changes` T37b-B2); `reference-details.json`
   có mục `skills` (câu trích nguyên văn `trichDan` cho 82/82 nhãn); lớp kiểm đầu ra Gemini (mục 4.4). Chạy lại rule và
   hybrid `--cache-only` (0 lần gọi mạng); `run-info.json` có `llmOutputChecks` (hybrid: 19 ngày sai dạng, 1 trùng). T37b-1 nhận thêm
   `YYYY` (-> `YYYY-01`, log NAM_UOC_LUONG): hybrid 13 ngày sai dạng, 6 năm ước lượng tháng, 1 trùng; rule không đổi.
+- **T37c (chưa commit)**: `run-eval.js` thêm `--mode=nlp` (chỉ trong bộ đo, bắt buộc `--cache-only --field-metrics`; NLP_MODE vẫn
+  rule|hybrid; KHÔNG phải nlp thuần: prompt vẫn kèm phần CV do rule tách, như hybrid, để đọc cache; không gộp kết quả rule;
+  qua lớp kiểm đầu ra LLM) và `--field-metrics` (P/R/F1 theo email, phone, skills, experiences, educations + macro; phân
+  loại lỗi 5 nhóm; chỉ ghi `metrics.json`, `errors.json`, `run-info.json` vào `evaluation/results/t37c/<chế độ>/`, từ chối ghi
+  vào results/rule|hybrid). `ground-truth.json` thêm nhãn email / phone (D1) và kinh nghiệm / học vấn từ gen_cv.py (D2).
+  Email / phone ở chế độ nlp = 0 do prompt không hỏi hai trường này.
 - **T36–T38**: so sánh rule vs hybrid trên cùng bộ dữ liệu. Trước bảo vệ cần bộ **dữ liệu demo thật**
   (job đa ngành, JD đầy đủ, CV mẫu phân tích hybrid để ma trận có đủ xanh/vàng/đỏ).
 

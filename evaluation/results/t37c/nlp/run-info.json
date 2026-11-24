@@ -1,0 +1,28 @@
+{
+  "mode": "nlp",
+  "note": "chế độ nlp không phải nlp thuần, vẫn dùng rule để dựng prompt (parseByNlp nhận các phần CV do rule tách sẵn, đúng như hybrid, để đọc được cache); kết quả rule không được gộp vào hồ sơ",
+  "database": "cv_matching_test",
+  "model": "gemini-3.5-flash",
+  "cacheOnly": true,
+  "ranAt": "2026-11-24T13:29:21.828Z",
+  "durationMs": 2059,
+  "node": "v24.14.0",
+  "network": {
+    "realCalls": 0,
+    "blocked": 0,
+    "cacheHits": 10,
+    "cacheWrites": 0,
+    "statuses": {}
+  },
+  "dbUnchanged": true,
+  "llmOutputChecks": {
+    "total": 22,
+    "byType": {
+      "NGAY_RAC": 13,
+      "NAM_UOC_LUONG": 6,
+      "DANG_LAM": 2,
+      "TRUNG": 1,
+      "CAT": 0
+    }
+  }
+}
