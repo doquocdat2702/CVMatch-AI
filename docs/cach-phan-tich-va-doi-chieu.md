@@ -1,7 +1,8 @@
 # Cách hệ thống phân tích CV, phân tích JD và đối chiếu yêu cầu
 
 Tài liệu mô tả đúng theo code hiện tại (T35g, cập nhật ở Task F: chuẩn hóa tên kỹ năng, ghép theo tên, seed theo
-phòng ban, giữ cụm "A/B" là tên Skill) để dùng khi viết khóa luận. Mỗi bước có dẫn `file: hàm`
+phòng ban, giữ cụm "A/B" là tên Skill; T36b: bộ tách JD chỉ lấy phần Yêu cầu / Ưu tiên, seed thêm Express và Kiểm thử
+phần mềm) để dùng khi viết khóa luận. Mỗi bước có dẫn `file: hàm`
 (đường dẫn tính từ `backend/src/`). Không chứa key, mật khẩu hay dữ liệu thật; hai ví dụ cuối tài liệu dùng CV và JD
 tự viết, chạy bằng chính code của hệ thống ở chế độ rule.
 
@@ -32,15 +33,44 @@ Chế độ NLP đặt bằng biến `NLP_MODE` (`rule` hoặc `hybrid`, mặc �
 
 ## 2. Tải CV lên và trích xuất văn bản
 
-- **Tải lên** (`upload.middleware.js`): chỉ nhận `.pdf` / `.docx`, tối đa 5MB, kiểm byte đầu file (PDF bắt đầu `%PDF`,
-  DOCX bắt đầu `PK`), tên file lưu là UUID. CV mới có trạng thái `UPLOADED`.
+- **Tải lên** (`upload.middleware.js`, U1): tối đa 5MB, nhận diện định dạng theo **nội dung** file
+  (`detectCvFileType`), không tin đuôi tên file hay Content-Type trình duyệt gửi:
+  - PDF: có chuỗi `%PDF-` trong 1024 byte đầu (đặc tả PDF cho phép rác trước header; CV xuất từ TopCV bắt đầu bằng `
+`).
+  - DOCX: bỏ UTF-8 BOM và byte trắng ở đầu (tối đa 8 byte), thấy `PK`, VÀ trong file có `word/document.xml`
+    (phân biệt với XLSX / PPTX / ZIP thường).
+  - File khác bị từ chối (400) với câu theo loại: `.doc` cũ (D0 CF 11 E0), ảnh JPEG / PNG, file nén không phải `.docx`,
+    RTF / ODT ("Định dạng này chưa được hỗ trợ"), còn lại câu chung kèm "Hệ thống chỉ nhận file PDF hoặc .docx.".
+  - multer lưu tạm `<uuid>.upload`; đúng định dạng thì đổi thành `<uuid>.pdf` / `<uuid>.docx` theo nội dung và
+    `CV.fileType` lấy theo nội dung; sai thì xóa ngay. CV mới có trạng thái `UPLOADED`.
 - **Trích xuất** (`cv.service.js: extractCvText`): CV chuyển `PROCESSING`, chọn bộ đọc theo `fileType`
   (`text-extraction/index.js: extractText`):
   - PDF: `pdf.extractor.js: extractFromPdf` dùng `pdf-parse` (`PDFParse.getText`, nối các trang bằng xuống dòng).
   - DOCX: `docx.extractor.js: extractFromDocx` dùng `mammoth.extractRawText`.
+  - **Vá chữ bị tách dấu** (`text-cleaner.js: repairSplitDiacritics`, U1), là bước **phòng ngừa**, chạy trên chữ thô ngay
+    sau khi thư viện trả chữ, TRƯỚC `cleanText` (vì ranh giới từ thật là chuỗi 2 dấu cách mà `cleanText` sẽ gộp mất), áp
+    dụng cho cả rule và hybrid. Kiểu lỗi phòng ngừa: chữ trích ra bị chèn dấu cách quanh ký tự có dấu ("TR Ầ N V Ă N",
+    "ngh ề  nghi ệ p"). Chỉ kích hoạt khi token dài đúng 1 ký tự chiếm > 25% VÀ có >= 50 token. Vá: bỏ mỗi dấu cách ĐƠN có
+    một bên là chữ cái, bên kia là ký tự có dấu (chữ cái ngoài a-z, A-Z), rồi gộp chuỗi 2 dấu cách trở lên thành 1; văn bản
+    chuẩn hóa NFC trước. Ghi một dòng log `[CV] Vá chữ bị tách dấu: ...` kèm tỉ lệ trước / sau; chỉ lưu bản đã vá.
+    - **Chưa có CV thật nào kích hoạt bước này.** Bước vá chỉ được kiểm chứng trên dữ liệu giả lập: 3 CV hư cấu bị chèn
+      dấu cách có 63–68% token 1 ký tự trước khi vá, còn 2,3–3,2% sau khi vá, lấy lại được tiêu đề mục và mục tiêu.
+    - Ngưỡng 25% so với mức cao nhất đo được trên CV thật là 7,8% (10 CV của bộ đánh giá: 1,6–7,8%; CV TopCV thật: 5,7%).
+    - CV TopCV thật (lý do làm U1): `pdf-parse` 2.4.5 mà hệ thống dùng đọc file này **bình thường**: 5,7% token 1 ký tự
+      (23/404), lấy đủ tiêu đề mục và 996 ký tự mục tiêu, bước vá không kích hoạt. Con số 411/733 (56%) nêu khi lập U1 là
+      đo bằng `pypdf`, không phải bộ đọc của hệ thống. Lỗi thật của file này chỉ là byte đầu `\n` trước `%PDF` (đã sửa ở
+      bước kiểm định dạng).
+    - Khoảng 9/404 từ dính nhau (kiểu "vàDjango") trong văn bản trích từ CV TopCV là hạn chế có sẵn của bước trích chữ
+      (`pdf-parse`), không do bước vá gây ra (bước vá không chạy với file này).
+    - Hạn chế của chính bước vá (trên dữ liệu giả lập): khi PDF không giữ hai dấu cách ở ranh giới từ, khoảng 2-3% chỗ
+      hai từ bị dính ("cánhân").
   - Làm sạch chung `text-cleaner.js: cleanText`: thống nhất ký tự xuống dòng, bỏ ký tự điều khiển, gộp khoảng trắng
-    trong dòng, gộp nhiều dòng trống. `hasUsableText` đòi ít nhất 10 ký tự không phải khoảng trắng; ít hơn thì báo
-    "File PDF không chứa văn bản, có thể là bản scan" (hệ thống không OCR).
+    trong dòng, gộp nhiều dòng trống. `hasUsableText` (U1) đòi ít nhất **100** ký tự không phải khoảng trắng; ít hơn thì
+    CV `FAILED` (hệ thống không OCR; file vẫn được nhận và lưu). Câu lỗi:
+    - PDF: "Phân tích thất bại: không đọc được chữ trong file. CV của bạn có thể là ảnh chụp hoặc bản scan. Bạn hãy tải lên
+      bản PDF có chữ chọn được."
+    - DOCX (U1b): "Phân tích thất bại: không đọc được chữ trong file. File Word của bạn có thể chỉ chứa ảnh hoặc không có
+      nội dung chữ. Bạn hãy kiểm tra lại file rồi tải lên lại."
 - Quá `EXTRACT_TIMEOUT_MS` (mặc định 15000 ms) hoặc file hỏng: CV chuyển `FAILED` kèm lý do, file giữ nguyên.
   Thành công: lưu `rawText`, CV chuyển `COMPLETED`. Bước này KHÔNG đổi `parsedAt` (QA-24): `parsedAt` chỉ ghi khi phân
   tích thành công (mục 5, bước 6), đọc file lỗi hay phân tích lỗi đều giữ nguyên giá trị cũ.
@@ -64,7 +94,8 @@ Chế độ NLP đặt bằng biến `NLP_MODE` (`rule` hoặc `hybrid`, mặc �
 
 - Từ điển là **bảng `Skill` trong database** (`name` + `aliases` ngăn cách bằng dấu phẩy, do `prisma/seed.js` tạo),
   nạp một lần bằng `normalizer.js: loadSkillIndex` thành chỉ mục `khóa đã chuẩn hóa -> skillId`.
-- Seed có 133 Skill, nhóm theo phòng ban (Phát triển phần mềm, Ứng dụng di động, Kiểm thử, DevOps, Dữ liệu và AI,
+- Seed có 135 Skill (133 ở Task F; T36b thêm Express tách khỏi Node.js và Kiểm thử phần mềm nhận alias "QA" từ Quản lý
+  chất lượng), nhóm theo phòng ban (Phát triển phần mềm, Ứng dụng di động, Kiểm thử, DevOps, Dữ liệu và AI,
   Sản phẩm / phân tích nghiệp vụ, Thiết kế UI/UX, Quản lý dự án, IT nội bộ / bảo mật, Kinh doanh, Chăm sóc khách hàng,
   Marketing, Nhân sự, Kế toán / tài chính, Hành chính / pháp chế, Ngoại ngữ) cộng nhóm kỹ thuật có từ trước. Không có
   kỹ năng mềm mới. Alias tránh từ đơn lẻ dễ khớp nhầm ("go", "ads", "test", "api", "ai"...); một khóa chỉ thuộc
@@ -189,7 +220,7 @@ Dùng chung cho kỹ năng của CV (rule, Gemini) và tên yêu cầu khi phân
   (không phải Skill) bị bỏ khi trong ngoặc đã có MySQL, PostgreSQL.
 - Cụm mô tả (năm, cấp độ, "nâng cao", "TOEIC 750", "JLPT N2") không khớp Skill nào nên không bị tách.
 - Khóa ngắn dưới 3 ký tự trong ngoặc theo cùng quy tắc với mục 3.2: chỉ nhận khi viết HOA đúng nguyên khóa và đứng
-  riêng ("(QA)" ra Quản lý chất lượng; "(qa)", "(ba năm)" không ra gì).
+  riêng ("(QA)" ra Kiểm thử phần mềm từ T36b, trước đó là Quản lý chất lượng; "(qa)", "(ba năm)" không ra gì).
 - `skillNameKey`: khóa so tên kỹ năng = bỏ phần trong ngoặc + `normalizeText` (bỏ dấu, không phân biệt hoa thường,
   gộp khoảng trắng). Dùng cho gộp kỹ năng và ghép theo tên khi đối chiếu (mục 8.1).
 
@@ -203,9 +234,16 @@ Dùng chung cho kỹ năng của CV (rule, Gemini) và tên yêu cầu khi phân
 
 ### 7.1 Tách yêu cầu (`jd-parser/requirement.extractor.js: extractRequirements`, chỉ rule, không gọi AI)
 
-- Đọc từng dòng JD. Dòng tiêu đề phần nội dung (Mô tả, Yêu cầu, Requirements...) mở lại việc đọc; dòng tiêu đề phần
-  quyền lợi (Quyền lợi, Phúc lợi, Benefits...) thì **bỏ toàn bộ phần đó**. Nhãn dính liền nội dung
-  ("Phúc lợi: du lịch...") cũng được nhận.
+- Đọc từng dòng JD và nhận diện tiêu đề phần (T36b; so sau khi bỏ dấu, chữ thường, có / không dấu ":"; tiêu đề đứng riêng
+  hoặc dính liền nội dung như "Yêu cầu: ..."):
+  - **Lấy**: phần Yêu cầu ("Yêu cầu ứng viên", "Yêu cầu", "Yêu cầu công việc", "Kỹ năng", "Requirements",
+    "Qualifications", "Skills"...) và phần Ưu tiên ("Ưu tiên", "Ưu tiên ứng viên", "Nice to have", "Preferred").
+  - **Bỏ qua**: phần mô tả ("Mô tả công việc", "Mô tả", "Trách nhiệm", "Nhiệm vụ", "Công việc cụ thể", "Job Description",
+    "Responsibilities"), phần quyền lợi ("Quyền lợi", "Phúc lợi", "Benefits"...) và "Thông tin khác".
+  - JD có **ít nhất một** tiêu đề Yêu cầu / Ưu tiên: chỉ lấy dòng nằm dưới hai loại tiêu đề đó (dòng trước tiêu đề đầu tiên
+    cũng bỏ). JD **không có** tiêu đề Yêu cầu / Ưu tiên nào (văn bản tự do, hoặc chỉ có "Mô tả công việc"): giữ cách cũ,
+    lấy mọi dòng, chỉ bỏ phần quyền lợi và thông tin khác.
+  - Mỗi yêu cầu mang `section` (`REQUIREMENT` / `PREFERRED` / `null`) để bộ phân loại biết dòng nằm dưới tiêu đề nào.
 - Một dòng tách tiếp theo dấu `;`. `rawText` **giữ nguyên câu gốc** làm dẫn chứng.
 - `extractMinYears`: số năm nhỏ nhất trong câu theo các mẫu "tối thiểu / ít nhất / trên N năm", "N+ năm",
   "N-M năm", "N năm trở lên", "N years"... (1–50).
@@ -221,6 +259,7 @@ Dùng chung cho kỹ năng của CV (rule, Gemini) và tên yêu cầu khi phân
 
 ### 7.2 Phân loại (`jd-parser/requirement.classifier.js: classifyBatch`)
 
+- Dòng nằm dưới tiêu đề **Ưu tiên** (`section = PREFERRED`, T36b): luôn `PREFERRED`, không xét từ khóa, không hỏi LLM.
 - **Rule trước** (`classifyByRule`, so sau khi bỏ dấu): có từ khóa bắt buộc ("yêu cầu", "bắt buộc", "phải có",
   "tối thiểu", "thành thạo", "must have", "required") -> `REQUIRED`; có từ khóa ưu tiên ("ưu tiên", "là lợi thế",
   "biết thêm", "nice to have", "plus") -> `PREFERRED`. Có cả hai thì nhóm xuất hiện sớm hơn thắng; trùng vị trí thì
@@ -371,24 +410,25 @@ Kết quả bóc CV:
 Email và số điện thoại (`0901234567`) bóc được; rule tính được tổng 5,7 năm từ khoảng "03/2021 – nay" nhưng **không lưu
 kinh nghiệm, học vấn** (chế độ rule chỉ bóc kỹ năng). Hồ sơ sau khi lưu chỉ có 4 kỹ năng trên.
 
-Kết quả tách JD: 6 yêu cầu (phần "Quyền lợi" bị bỏ), `unresolvedCount = 2`.
+Kết quả tách JD: 5 yêu cầu (JD có tiêu đề "Yêu cầu ứng viên" nên chỉ lấy phần Yêu cầu và Ưu tiên; dòng dưới "Mô tả công
+việc" và phần "Quyền lợi" bị bỏ, T36b), `unresolvedCount = 1`.
 
 | Câu gốc | Tên yêu cầu | Loại | Số năm | Trạng thái |
 |---|---|---|---|---|
-| Lập báo cáo thuế hằng tháng | Lập báo cáo thuế hằng tháng | PREFERRED (rule không quyết được) | | NOT_FOUND |
 | Tối thiểu 2 năm kinh nghiệm kế toán tổng hợp | Kế toán tổng hợp | REQUIRED ("tối thiểu") | 2 | UNCERTAIN |
 | Thành thạo Excel, MISA | Excel | REQUIRED ("thành thạo") | | SUPPORTED |
 | Thành thạo Excel, MISA | MISA | REQUIRED | | SUPPORTED |
 | Có kiến thức về thuế | Có kiến thức về thuế | PREFERRED (rule không quyết được) | | NOT_FOUND |
-| Ưu tiên ứng viên có chứng chỉ CPA | CPA | PREFERRED ("ưu tiên") | | NOT_FOUND |
+| Ưu tiên ứng viên có chứng chỉ CPA | CPA | PREFERRED (dòng dưới tiêu đề "Ưu tiên") | | NOT_FOUND |
 
 - "Excel": yêu cầu và kỹ năng "MS Excel" cùng `skillId` -> EXACT -> SUPPORTED.
 - "Kế toán tổng hợp": kỹ năng khớp nhưng yêu cầu có `minYears = 2` mà hồ sơ không có kinh nghiệm -> PARTIAL ->
   UNCERTAIN (mục 8.2).
-- Coverage = 2/6 = **33,3%** (1 chưa chắc chắn, 3 không tìm thấy).
+- Coverage = 2/5 = **40%** (1 chưa chắc chắn, 2 không tìm thấy).
 
-Hai dòng không phân loại được cũng cho thấy giới hạn của bộ tách JD bằng rule: dòng mô tả công việc
-("Lập báo cáo thuế hằng tháng") vẫn bị coi là yêu cầu, và tên không được gọt về "Thuế".
+Dòng "Có kiến thức về thuế" không có từ khóa nên rule không phân loại được (để PREFERRED), tên cũng không được gọt về
+"Thuế": giới hạn của bộ tách JD bằng rule. Trước T36b dòng mô tả "Lập báo cáo thuế hằng tháng" cũng bị coi là yêu cầu
+(6 yêu cầu, coverage 33,3%).
 
 ### Ví dụ 2: hồ sơ có kinh nghiệm (dữ liệu như chế độ hybrid bóc được, hoặc ứng viên tự nhập)
 
@@ -396,19 +436,23 @@ Cùng JD, hồ sơ thêm một kinh nghiệm nhập tay (không gọi Gemini): v
 từ 03/2021, đang làm; học vấn Đại học Kinh tế, ngành Kế toán.
 
 - Kinh nghiệm liên quan "Kế toán tổng hợp" kéo dài hơn 2 năm -> `checkYearsRequirement` trả EXACT -> SUPPORTED.
-  Coverage = 3/6 = **50%**.
-- Đổi ngày bắt đầu thành 01/2025 (chưa đủ 2 năm) -> PARTIAL -> UNCERTAIN, coverage quay về **33,3%**.
+  Coverage = 3/5 = **60%**.
+- Đổi ngày bắt đầu thành 01/2025 (chưa đủ 2 năm) -> PARTIAL -> UNCERTAIN, coverage quay về **40%**.
 
 Ví dụ này cho thấy: coverage chỉ đếm yêu cầu có bằng chứng rõ ràng trong hồ sơ; cùng một CV nhưng khác chế độ phân
 tích (rule không lưu kinh nghiệm) sẽ ra coverage khác, vì vậy coverage không được dùng như điểm năng lực.
 
 ## 11. Giới hạn đã biết (để nêu trong khóa luận)
 
-- Không OCR: PDF bản scan không trích được chữ.
+- Không OCR: PDF bản scan không trích được chữ (dưới 100 ký tự chữ thì CV FAILED với câu hướng dẫn, U1).
+- Bước vá chữ bị tách dấu (U1) là bước phòng ngừa, chỉ kiểm chứng trên dữ liệu giả lập, chưa có CV thật nào kích hoạt;
+  nếu kích hoạt, PDF không giữ hai dấu cách ở ranh giới từ còn khoảng 2-3% chỗ hai từ dính nhau.
+- Bước trích chữ PDF (`pdf-parse`) đôi khi làm dính hai từ (CV TopCV thật: khoảng 9/404 từ, kiểu "vàDjango").
 - Kỹ năng bằng rule chỉ nhận cụm có trong bảng Skill; kỹ năng ngoài từ điển chỉ có ở chế độ hybrid.
 - Chế độ rule không bóc kinh nghiệm, học vấn nên yêu cầu có số năm thường chỉ ra UNCERTAIN.
-- Bộ tách JD dựa trên tiêu đề phần và từ khóa: câu mô tả công việc cũng có thể thành yêu cầu, câu không có từ khóa
-  thì không phân loại được bằng rule (chế độ rule để PREFERRED, HR nên kiểm tra lại).
+- Bộ tách JD dựa trên tiêu đề phần và từ khóa: JD không có tiêu đề Yêu cầu / Ưu tiên thì câu mô tả công việc vẫn có thể
+  thành yêu cầu; câu không có từ khóa (và không nằm dưới tiêu đề Ưu tiên) thì không phân loại được bằng rule (chế độ rule
+  để PREFERRED, HR nên kiểm tra lại). Tiêu đề lạ ngoài danh sách không được nhận.
 - Đối chiếu dùng hồ sơ hiện tại, không dùng file CV gửi kèm đơn (mục 9).
 - Mục tiêu nghề nghiệp bằng rule chỉ nhận theo danh sách tiêu đề; CV nhiều cột có thể làm đoạn mục tiêu lẫn chữ của
   cột bên cạnh (mục 5.1).

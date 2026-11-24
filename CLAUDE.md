@@ -127,8 +127,19 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
 - HR/Admin quên mật khẩu: admin đặt lại (PATCH /admin/users/:id/password).
   Admin duy nhất quên: `node scripts/reset-admin-password.js` (ghi ở README.md mục Vận hành; trang Hồ sơ admin chỉ ghi
   "Nếu quên mật khẩu, liên hệ bộ phận kỹ thuật để đặt lại.", không hiện lệnh).
-- Upload: tên file UUID, kiểm magic bytes (%PDF / PK), tối đa 5MB, `defParamCharset: 'utf8'` cho tên tiếng Việt.
+- Upload: tên file UUID, kiểm magic bytes, tối đa 5MB, `defParamCharset: 'utf8'` cho tên tiếng Việt.
   Thư mục upload KHÔNG phục vụ dạng file tĩnh.
+  **Từ U1**: định dạng CV xác định THEO NỘI DUNG (`upload.middleware.js: detectCvFileType`), không tin đuôi tên file /
+  Content-Type (đã bỏ lớp lọc đuôi + mimetype của multer): PDF = có `%PDF-` trong 1024 byte đầu; DOCX = sau BOM / byte trắng
+  (tối đa 8 byte) là `PK` VÀ file có `word/document.xml`. Lưu tạm `<uuid>.upload`, đúng thì đổi thành `.pdf` /
+  `.docx` và `CV.fileType` theo nội dung, sai thì xóa + 400 câu theo loại (.doc cũ, ảnh, zip không phải .docx, RTF / ODT,
+  còn lại câu chung + "Hệ thống chỉ nhận file PDF hoặc .docx."). Kiểm ảnh đại diện KHÔNG đổi. Trích chữ: vá chữ bị tách dấu
+  (`text-cleaner.js: repairSplitDiacritics`, token 1 ký tự > 25% và >= 50 token, chạy trước `cleanText`, có log; bước
+  PHÒNG NGỪA, chưa CV thật nào kích hoạt, CV TopCV thật đọc bằng pdf-parse chỉ 5,7%); dưới 100 ký tự chữ -> CV FAILED,
+  PDF: "Phân tích thất bại: không đọc được chữ trong file. CV của bạn có thể là ảnh chụp hoặc bản scan. Bạn hãy tải lên
+  bản PDF có chữ chọn được."; DOCX (U1b): "Phân tích thất bại: không đọc được chữ trong file. File Word của bạn có thể chỉ
+  chứa ảnh hoặc không có nội dung chữ. Bạn hãy kiểm tra lại file rồi tải lên lại." (không OCR). `find-orphan-uploads.js`
+  liệt kê riêng file tạm `*.upload` còn sót (U1b). Chi tiết: `docs/cach-phan-tich-va-doi-chieu.md` mục 2.
 - Xem file CV gốc (T35f, endpoint đã duyệt; quyền đổi ở T35g): `GET /api/cvs/:id/file`, cần đăng nhập. Ứng viên chỉ
   xem CV của mình; RECRUITER / ADMIN xem được khi CV đó là `cvId` của ít nhất một đơn (xem chung), và với đơn cũ
   `cvId` null thì xem được CV hiện tại của ứng viên đó (đúng CV trang Đơn đang hiện). Không có quyền hoặc mã sai -> 404
@@ -187,6 +198,12 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
   Kinh nghiệm/học vấn không bóc, giữ nguyên dữ liệu cũ. Yêu cầu JD rule không phân loại được -> PREFERRED.
 - **hybrid**: rule + Gemini, gộp kỹ năng theo skillId. Gemini lỗi hoặc thiếu key -> 503, giữ nguyên dữ liệu cũ.
 - Parse JD trả `data = { requirements, mode, unresolvedCount }`. Parse CV trả thêm `mode`.
+- **Tách yêu cầu JD (T36b)**: `requirement.extractor.js` nhận tiêu đề phần (bỏ dấu, không phân biệt hoa thường, đứng riêng
+  hoặc "Yêu cầu: ..."). JD có tiêu đề Yêu cầu / Ưu tiên ("Yêu cầu ứng viên", "Yêu cầu", "Yêu cầu công việc", "Kỹ năng",
+  "Requirements", "Qualifications", "Ưu tiên", "Ưu tiên ứng viên", "Nice to have", "Preferred"...) thì CHỈ lấy dòng dưới
+  hai loại tiêu đề đó; bỏ "Mô tả công việc", "Trách nhiệm", "Công việc cụ thể", "Job Description", "Responsibilities",
+  quyền lợi, "Thông tin khác". JD không có tiêu đề Yêu cầu / Ưu tiên nào (văn bản tự do) thì lấy cả văn bản như cũ (chỉ bỏ
+  quyền lợi, thông tin khác). Dòng dưới tiêu đề Ưu tiên luôn PREFERRED (`classifyBatch`, không xét từ khóa, không hỏi LLM).
 - Parse lỗi -> CV.status = FAILED, errorMessage "Phân tích thất bại: <lý do>", giữ rawText.
   Parse thành công -> COMPLETED + cập nhật parsedAt (trong cùng transaction với dữ liệu).
   **QA-24**: chỉ bước phân tích thành công ghi parsedAt; bước trích xuất chữ (`extractCvText`) không đụng parsedAt,
@@ -214,6 +231,11 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
   Ngoại ngữ, cộng nhóm kỹ thuật có từ trước. Không thêm kỹ năng mềm. Một khóa (name / alias) chỉ thuộc một Skill; tên đã
   là alias của Skill khác thì không thêm Skill mới (Project Management, C&B, Tiếng Anh, Customer Support). Không dùng
   alias từ đơn dễ khớp nhầm ("go", "ads", "test", "api", "ai", "ml"...). `skill.dictionary.json` tách HTML, CSS thành 2 mục.
+  **T36b (đã duyệt)**: 135 Skill. **Express** thành Skill riêng (alias express, expressjs, express.js; bỏ "express" khỏi
+  Node.js; framework tách khỏi nền tảng như Spring Boot / Java, quy tắc T14). Thêm **Kiểm thử phần mềm** (nhóm Kiểm thử,
+  alias qa, kiem thu phan mem, software testing, tester, qa phan mem; "tester" là ngoại lệ duyệt của quy tắc "không alias
+  từ đơn"). Bỏ "qa" khỏi Quản lý chất lượng (QA/QC sản xuất) ở cả seed và `skill.dictionary.json`. Seed DB thật CHƯA
+  chạy (chủ dự án tự chạy `npm run seed` trong `backend` sau khi sao lưu DB).
 - **Chuẩn hóa tên kỹ năng (Task F1)**, `normalizer.js: expandSkillName`, dùng chung cho kỹ năng CV (rule, Gemini, trước
   bước gộp theo skillId) và tên yêu cầu khi phân tích JD: bỏ phần trong ngoặc ("JavaScript (ES6+)" -> JavaScript);
   trong ngoặc là Skill đã biết thì tách riêng ("Cơ sở dữ liệu (MySQL, PostgreSQL)" -> MySQL, PostgreSQL); trong ngoặc
@@ -368,7 +390,7 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
 | 9 Frontend | T26, T27, T28, T29, T29b, T30, T31, T32, T33, T34, T35, T35b, T35c, T35d, T35e, T35f, T35g, T35h, T35i, T35j, T35k, T35l, T35m | Xong (T35m chưa commit) |
 | 9b Dữ liệu & chuẩn hóa | Task F: F1, F2, F4, F5 (giữ cụm "A/B" là tên Skill), tin mẫu theo phòng ban (F3 làm trước đó) | Xong (đã seed DB thật) |
 | 9c Rà soát | QA1 (báo lỗi, `docs/qa-report.md`), QA2 (sửa theo QA1), QA3 (màn hình quản lý tin cho admin) | Xong |
-| 10 Đánh giá | **T36**–T38 | **Tiếp theo: T36** |
+| 10 Đánh giá | T36 (bộ đo + chạy rule), T36b (sửa tách JD, seed, nhãn; chạy lại rule), T37 (hybrid + so sánh), **T38** | T36, T36b, T37 xong (chưa commit); **tiếp theo: T38** |
 
 ### Lưu ý cho các task còn lại
 - **T33**: Profile HR đặt `<ChangePasswordForm />`; trang Công ty sửa công ty duy nhất; JobList dùng GET /jobs/my,
@@ -516,6 +538,21 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
   bình có đủ 2 dòng vẫn 1 trang ở cả 3 mẫu (PDF thật). Kiểm: `scripts/test-t35m.js` (file local, B1–B3). /privacy đã
   thêm "liên kết GitHub, LinkedIn" vào câu liệt kê dữ liệu thu thập (cùng câu với mục tiêu nghề nghiệp, ảnh đại diện).
   Liên kết dài tự xuống dòng ở cột trái mẫu Chuyên nghiệp: chủ dự án chốt giữ nguyên.
+- **T36 / T36b (chưa commit)**: bộ đo `evaluation/run-eval.js` (được commit; gọi thẳng parser / matcher, chỉ đọc bảng Skill
+  của DB test, không ghi DB, chế độ rule chặn mọi lệnh gọi mạng; hybrid cần `--allow-gemini`), nhãn máy đọc
+  `evaluation/ground-truth.json` (81 kỹ năng, 18 kinh nghiệm, 10 học vấn, 9 mục tiêu, 10 cặp, 60 yêu cầu; mục `changes`
+  ghi mọi lần sửa nhãn), dữ liệu `evaluation/dataset/`. Kết quả: `evaluation/results/rule/` (lượt 2, kèm `ket-qua.md`),
+  `evaluation/results/rule-lan-1/` (lượt 1). `matcher.js` export thêm `resolveEvidence`, `toStatus` cho bộ đo.
+  Nhãn chỉ được sửa khi chủ dự án duyệt, ghi lý do và ảnh hưởng tới con số.
+- **T37 (chưa commit)**: chạy hybrid `node evaluation/run-eval.js --mode=hybrid --allow-gemini --out=evaluation/results/hybrid`.
+  Cache Gemini của bộ đo ở `evaluation/cache/` (được commit; khóa SHA-256 của body + model + phiên bản prompt; file lưu phản
+  hồi thô, không lưu key). Mặc định đọc cache; `--refresh-cache` gọi lại; `--cache-only` trượt cache thì dừng, không gọi mạng.
+  Giới hạn cứng 12 lần gọi mạng mỗi lượt, gặp 429 dừng ngay và ghi `partial.json`. Cache chỉ nằm trong bộ đo (bọc `fetch`),
+  không đụng luồng chạy thật. Đã gọi thật 10 lần (23/11/2026), lần chạy lại đọc 10/10 từ cache. Kết quả `results/hybrid/`,
+  so sánh `results/so-sanh.md`. `evaluation/reference-details.json`: bảng chi tiết kinh nghiệm / học vấn chép từ CV để chấm C1, C2,
+  CHƯA phải nhãn chủ dự án duyệt.
+- **U1 (chưa commit)**: nhận mọi CV PDF / DOCX hợp lệ theo nội dung, vá chữ tách dấu, PDF dạng ảnh (mục 4.3). Bộ đánh giá
+  10 CV không đổi (bước vá không kích hoạt). Kiểm: `scripts/test-u1.js` (file local). Frontend vẫn `accept=".pdf,.docx"`.
 - **T36–T38**: so sánh rule vs hybrid trên cùng bộ dữ liệu. Trước bảo vệ cần bộ **dữ liệu demo thật**
   (job đa ngành, JD đầy đủ, CV mẫu phân tích hybrid để ma trận có đủ xanh/vàng/đỏ).
 
