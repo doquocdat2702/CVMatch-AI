@@ -16,8 +16,9 @@ const ROLES = [
 // Kỹ năng đa ngành, aliases là chuỗi ngăn cách bởi dấu phẩy, nhóm theo phòng ban của công ty.
 // Quy tắc alias (bóc kỹ năng bằng từ điển so NGUYÊN CỤM sau khi bỏ dấu, chữ thường):
 //   - Khóa dưới 3 ký tự (js, ts, qa, ba...) chỉ khớp khi CV viết HOA và đứng riêng (rule.parser.js).
-//   - Không dùng từ đơn lẻ dễ khớp nhầm: "go", "ads", "test", "tester", "kiem thu", "api", "rest", "next",
-//     "network", "spring", "b2b", "ml", "xd", "ai"...
+//   - Không dùng từ đơn lẻ dễ khớp nhầm: "go", "ads", "test", "kiem thu", "api", "rest", "next",
+//     "network", "spring", "b2b", "ml", "xd", "ai"... Ngoại lệ chủ dự án duyệt ở T36b: "tester" là alias của
+//     Kiểm thử phần mềm (chữ "tester" trong CV gần như luôn chỉ nghề kiểm thử).
 //   - Một khóa chỉ thuộc một Skill; tên trùng name / alias của Skill khác thì không thêm Skill mới.
 // Mỗi hệ quản trị CSDL là Skill riêng, không làm alias của SQL (quy tắc T14).
 // Upsert theo name: chạy lại seed không tạo trùng, chỉ đặt lại aliases của các Skill có trong danh sách.
@@ -26,7 +27,10 @@ const SKILLS = [
   { name: 'JavaScript', aliases: 'js,ecmascript,java script' },
   { name: 'TypeScript', aliases: 'ts,type script' },
   { name: 'React', aliases: 'reactjs,react.js' },
-  { name: 'Node.js', aliases: 'nodejs,node,express,node js' },
+  { name: 'Node.js', aliases: 'nodejs,node,node js' },
+  // T36b: Express là framework riêng chạy trên Node.js, tách khỏi Node.js như Spring Boot tách khỏi Java, Laravel tách
+  // khỏi PHP (quy tắc T14: thư viện / framework là Skill riêng, không làm alias của ngôn ngữ / nền tảng)
+  { name: 'Express', aliases: 'express,expressjs,express.js' },
   { name: 'Python', aliases: 'python3,py' },
   { name: 'Java', aliases: 'core java,java se' },
   { name: 'Spring Boot', aliases: 'springboot,spring-boot,spring framework' },
@@ -61,6 +65,9 @@ const SKILLS = [
   { name: 'iOS', aliases: 'lap trinh ios' },
 
   // ===== Kiểm thử =====
+  // T36b: kỹ năng kiểm thử phần mềm nói chung (QA phần mềm). "QA" là khóa ngắn: chỉ khớp khi CV viết HOA và đứng riêng.
+  // "QA" chuyển từ Quản lý chất lượng sang đây (Quản lý chất lượng là QA/QC sản xuất, khác nghĩa)
+  { name: 'Kiểm thử phần mềm', aliases: 'qa,kiem thu phan mem,software testing,tester,qa phan mem' },
   { name: 'Manual Testing', aliases: 'manual test,kiem thu thu cong,test thu cong' },
   { name: 'Automation Testing', aliases: 'automation test,test automation,automated testing,kiem thu tu dong' },
   { name: 'Selenium', aliases: 'selenium webdriver' },
@@ -199,7 +206,8 @@ const SKILLS = [
   { name: 'SolidWorks', aliases: 'solid works,thiet ke 3d' },
   { name: 'Bảo trì máy móc', aliases: 'maintenance,bao tri thiet bi' },
   { name: 'PLC', aliases: 'lap trinh plc,plc siemens' },
-  { name: 'Quản lý chất lượng', aliases: 'qa,qc,quality control,iso 9001' },
+  // QA/QC sản xuất. Từ T36b không còn alias "qa" (đã chuyển sang Kiểm thử phần mềm)
+  { name: 'Quản lý chất lượng', aliases: 'qc,quality control,iso 9001' },
   { name: 'An toàn lao động', aliases: 'hse,safety,an toan ve sinh lao dong' },
   // Kỹ năng chung
   { name: 'Làm việc nhóm', aliases: 'teamwork,team work,phoi hop nhom' },
