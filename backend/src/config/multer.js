@@ -18,8 +18,8 @@ const storage = multer.diskStorage({
     cb(null, UPLOAD_PATH);
   },
   filename: (req, file, cb) => {
-    // Tên file: {uuid}.{pdf|docx}, không dùng tên gốc do người dùng gửi lên.
-    // fileFilter đã chạy trước nên đuôi chắc chắn là .pdf hoặc .docx
+    // Tên file: {uuid}.upload, không dùng tên gốc do người dùng gửi lên. U1: lưu tạm với đuôi trung tính, middleware
+    // kiểm nội dung (upload.middleware.js) xong mới đổi thành .pdf / .docx theo nội dung thật, sai định dạng thì xóa
     prisma.candidateProfile
       .findUnique({ where: { userId: req.user.userId } })
       .then((profile) => {
@@ -30,8 +30,7 @@ const storage = multer.diskStorage({
         }
 
         req.candidateProfileId = profile.id;
-        const ext = path.extname(file.originalname).toLowerCase();
-        return cb(null, `${crypto.randomUUID()}${ext}`);
+        return cb(null, `${crypto.randomUUID()}.upload`);
       })
       .catch((err) => cb(err));
   },

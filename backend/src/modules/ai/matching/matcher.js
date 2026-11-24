@@ -148,4 +148,6 @@ async function matchJobWithCandidate(jobId, candidateProfileId, options = {}) {
   return result;
 }
 
-module.exports = { matchJobWithCandidate };
+// resolveEvidence, toStatus export thêm cho bộ đo đánh giá (evaluation/run-eval.js, T36): đối chiếu hồ sơ và yêu cầu
+// dựng trong bộ nhớ bằng đúng code này, không đọc / ghi DB
+module.exports = { matchJobWithCandidate, resolveEvidence, toStatus };

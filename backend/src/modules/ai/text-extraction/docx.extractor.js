@@ -1,7 +1,7 @@
 const fs = require('fs');
 const mammoth = require('mammoth');
 
-const { cleanText, hasUsableText } = require('./text-cleaner');
+const { cleanText, hasUsableText, repairSplitDiacritics, NO_TEXT_DOCX_MESSAGE } = require('./text-cleaner');
 
 function createError(message) {
   const err = new Error(message);
@@ -25,10 +25,12 @@ async function extractFromDocx(filePath) {
     throw createError('File Word bị hỏng hoặc không đọc được. Vui lòng chọn file khác.');
   }
 
-  const text = cleanText(result && result.value);
+  // U1: vá chữ bị tách dấu trên chữ thô (trước cleanText), rồi mới làm sạch
+  const text = cleanText(repairSplitDiacritics(result && result.value).text);
 
   if (!hasUsableText(text)) {
-    throw createError('File Word không có nội dung chữ. Vui lòng chọn file khác.');
+    // U1b: dưới 100 ký tự chữ (bỏ khoảng trắng) coi như không đọc được; câu riêng cho file Word (PDF dùng NO_TEXT_MESSAGE)
+    throw createError(NO_TEXT_DOCX_MESSAGE);
   }
 
   return text;

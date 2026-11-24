@@ -1,7 +1,7 @@
 const fs = require('fs');
 const { PDFParse } = require('pdf-parse');
 
-const { cleanText, hasUsableText } = require('./text-cleaner');
+const { cleanText, hasUsableText, repairSplitDiacritics, NO_TEXT_MESSAGE } = require('./text-cleaner');
 
 function createError(message) {
   const err = new Error(message);
@@ -32,12 +32,12 @@ async function extractFromPdf(filePath) {
     }
   }
 
-  const text = cleanText(result && result.text);
+  // U1: vá chữ bị tách dấu trên chữ thô (trước cleanText), rồi mới làm sạch
+  const text = cleanText(repairSplitDiacritics(result && result.text).text);
 
+  // U1: dưới 100 ký tự chữ (bỏ khoảng trắng) coi như PDF dạng ảnh chụp / bản scan (không OCR)
   if (!hasUsableText(text)) {
-    throw createError(
-      'File PDF không có nội dung chữ, có thể là bản scan. Vui lòng chọn file PDF có chữ.'
-    );
+    throw createError(NO_TEXT_MESSAGE);
   }
 
   return text;

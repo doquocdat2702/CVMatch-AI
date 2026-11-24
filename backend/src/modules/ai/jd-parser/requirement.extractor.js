@@ -18,7 +18,8 @@
 //
 //   Mong đợi: 'Kế toán' + 'Kiểm toán' (cùng rawText dòng tốt nghiệp);
 //   'kế toán tổng hợp' với minYears = 2; 'Excel' + 'MISA'; 'Fast Accounting'; 'CPA'.
-//   Hai dòng tiêu đề thuần bị bỏ, toàn bộ mục dưới "QUYỀN LỢI" bị bỏ.
+//   Hai dòng tiêu đề thuần bị bỏ, toàn bộ mục dưới "QUYỀN LỢI" bị bỏ. Từ T36b dòng dưới "MÔ TẢ CÔNG VIỆC"
+//   cũng bị bỏ vì JD có tiêu đề "YÊU CẦU CÔNG VIỆC" (chỉ lấy phần Yêu cầu / Ưu tiên).
 //
 // --- JD MẪU 2: Nhân viên Marketing ---
 //   Yêu cầu:
@@ -76,34 +77,44 @@ function normalizeForMatch(text) {
 
 // ===== Nhận diện tiêu đề section =====
 
-// Tiêu đề mở phần nội dung cần lấy
-const CONTENT_HEADINGS = [
+// Tiêu đề phần (T36b). So sau khi bỏ dấu, chữ thường, bỏ dấu ":" cuối.
+// - REQUIREMENT, PREFERRED: phần LẤY yêu cầu. Dòng dưới tiêu đề Ưu tiên luôn ra loại PREFERRED (classifier).
+// - DESCRIPTION: mô tả / trách nhiệm công việc. BENEFIT: quyền lợi. OTHER: thông tin khác. Ba loại này BỎ QUA.
+// JD có ít nhất một tiêu đề REQUIREMENT / PREFERRED thì CHỈ lấy dòng thuộc hai phần đó (dòng trước tiêu đề đầu tiên cũng
+// bỏ). JD không có tiêu đề Yêu cầu / Ưu tiên nào (HR dán văn bản tự do, hoặc chỉ có "Mô tả công việc") thì giữ cách cũ:
+// lấy mọi dòng, chỉ bỏ phần quyền lợi và thông tin khác
+const REQUIREMENT_HEADINGS = [
+  'yeu cau ung vien',
+  'yeu cau',
+  'yeu cau cong viec',
+  'yeu cau chung',
+  'ky nang',
+  'ky nang can co',
+  'ky nang yeu cau',
+  'requirements',
+  'requirement',
+  'job requirements',
+  'qualifications',
+  'skills',
+  'required skills',
+  'your skills',
+];
+
+const PREFERRED_HEADINGS = ['uu tien', 'uu tien ung vien', 'nice to have', 'nice-to-have', 'preferred', 'preferred qualifications'];
+
+const DESCRIPTION_HEADINGS = [
   'mo ta cong viec',
   'mo ta chi tiet cong viec',
   'mo ta chi tiet',
   'mo ta',
-  'yeu cau cong viec',
-  'yeu cau ung vien',
-  'yeu cau chung',
-  'yeu cau',
-  'ky nang',
-  'ky nang can co',
-  'ky nang yeu cau',
   'trach nhiem',
   'trach nhiem chinh',
   'nhiem vu',
   'nhiem vu chinh',
   'cong viec cu the',
   'job description',
-  'job requirements',
   'responsibilities',
-  'requirements',
-  'requirement',
-  'qualifications',
-  'skills',
-  'required skills',
   'what you will do',
-  'your skills',
 ];
 
 // Tiêu đề mở phần quyền lợi / phúc lợi -> bỏ toàn bộ nội dung bên dưới
@@ -130,6 +141,17 @@ const BENEFIT_HEADINGS = [
   'salary',
 ];
 
+const OTHER_HEADINGS = ['thong tin khac', 'thong tin them', 'other information', 'additional information'];
+
+function headingKindOf(key) {
+  if (REQUIREMENT_HEADINGS.includes(key)) return 'REQUIREMENT';
+  if (PREFERRED_HEADINGS.includes(key)) return 'PREFERRED';
+  if (DESCRIPTION_HEADINGS.includes(key)) return 'DESCRIPTION';
+  if (BENEFIT_HEADINGS.includes(key)) return 'BENEFIT';
+  if (OTHER_HEADINGS.includes(key)) return 'OTHER';
+  return null;
+}
+
 // Bỏ ký tự bullet / số thứ tự ở ĐẦU dòng (không chạm dấu + trong "2+ years")
 function stripBulletPrefix(line) {
   return String(line || '')
@@ -138,27 +160,21 @@ function stripBulletPrefix(line) {
 }
 
 // Cắt nhãn tiêu đề dính liền nội dung: "Yêu cầu: tối thiểu 2 năm" -> "tối thiểu 2 năm".
-// Trả kèm loại nhãn để biết đoạn sau có thuộc phần quyền lợi hay không.
+// Trả kèm loại nhãn (headingKindOf) để biết đoạn sau thuộc phần nào.
 function splitHeadingLabel(text) {
   const colonIndex = text.indexOf(':');
   if (colonIndex <= 0 || colonIndex > 40) {
     return { kind: null, rest: text };
   }
 
-  const label = normalizeForMatch(text.slice(0, colonIndex));
-  const rest = text.slice(colonIndex + 1).trim();
-
-  if (BENEFIT_HEADINGS.includes(label)) {
-    return { kind: 'BENEFIT', rest };
+  const kind = headingKindOf(normalizeForMatch(text.slice(0, colonIndex)));
+  if (!kind) {
+    return { kind: null, rest: text };
   }
-  if (CONTENT_HEADINGS.includes(label)) {
-    return { kind: 'CONTENT', rest };
-  }
-
-  return { kind: null, rest: text };
+  return { kind, rest: text.slice(colonIndex + 1).trim() };
 }
 
-// Dòng tiêu đề thuần: chỉ có nhãn section, không mang nội dung yêu cầu
+// Dòng tiêu đề thuần: chỉ có nhãn section, không mang nội dung yêu cầu. Trả 'EMPTY', loại tiêu đề hoặc null
 function classifyHeadingLine(line) {
   const withoutBullet = stripBulletPrefix(line);
   const body = withoutBullet.replace(/[:：.]+$/, '').trim();
@@ -171,16 +187,7 @@ function classifyHeadingLine(line) {
     return null;
   }
 
-  const key = normalizeForMatch(body);
-
-  if (BENEFIT_HEADINGS.includes(key)) {
-    return 'BENEFIT';
-  }
-  if (CONTENT_HEADINGS.includes(key)) {
-    return 'CONTENT';
-  }
-
-  return null;
+  return headingKindOf(normalizeForMatch(body));
 }
 
 // ===== Nhận diện số năm kinh nghiệm =====
@@ -512,54 +519,62 @@ function isUsableName(name) {
 
 // ===== Hàm chính =====
 
-// extractRequirements(description, { skillIndex }) -> [{ rawText, candidateName, minYears }]
+// extractRequirements(description, { skillIndex }) -> [{ rawText, candidateName, minYears, section }]
 // rawText giữ NGUYÊN câu gốc; một câu gộp nhiều kỹ năng sinh nhiều phần tử
-// có cùng rawText và cùng minYears.
+// có cùng rawText và cùng minYears. section: 'REQUIREMENT' | 'PREFERRED' (dòng dưới tiêu đề đó) | null (JD không có
+// tiêu đề Yêu cầu / Ưu tiên nào, lấy theo cách cũ).
 // skillIndex (tùy chọn, loadSkillIndex): để giữ nguyên cụm "A/B" là tên một Skill (F5, xem protectSkillSlashes)
 function extractRequirements(description, { skillIndex } = {}) {
   if (typeof description !== 'string' || !description.trim()) {
     return [];
   }
 
+  const lines = description.split(/\r?\n/);
+
+  // Loại tiêu đề của từng dòng: tiêu đề thuần, hoặc nhãn dính liền nội dung ("Yêu cầu: ...")
+  const headings = lines.map((line) => {
+    const pure = classifyHeadingLine(line);
+    if (pure) {
+      return { kind: pure, rest: '' };
+    }
+    const labeled = splitHeadingLabel(stripBulletPrefix(line));
+    return labeled.kind ? labeled : null;
+  });
+
+  // T36b: có tiêu đề Yêu cầu / Ưu tiên thì chỉ lấy hai phần đó; không có thì lấy như cũ
+  const strict = headings.some((h) => h && (h.kind === 'REQUIREMENT' || h.kind === 'PREFERRED'));
+  const isTaken = (current) => {
+    if (strict) {
+      return current === 'REQUIREMENT' || current === 'PREFERRED';
+    }
+    return current !== 'BENEFIT' && current !== 'OTHER';
+  };
+
   const results = [];
   const seen = new Set();
-  let inBenefitSection = false;
+  // Cách cũ: dòng trước tiêu đề đầu tiên vẫn được lấy. Cách mới: bỏ cho tới khi gặp tiêu đề Yêu cầu / Ưu tiên
+  let section = strict ? null : 'UNTITLED';
 
-  description.split(/\r?\n/).forEach((line) => {
-    const headingKind = classifyHeadingLine(line);
+  lines.forEach((line, index) => {
+    const heading = headings[index];
+    let content;
 
-    if (headingKind === 'BENEFIT') {
-      inBenefitSection = true;
+    if (heading && heading.kind === 'EMPTY') {
+      // Dòng trống: bỏ, giữ nguyên phần đang đọc
       return;
     }
-    if (headingKind === 'CONTENT') {
-      inBenefitSection = false;
-      return;
-    }
-    // Dòng trống: bỏ, giữ nguyên trạng thái section
-    if (headingKind === 'EMPTY') {
-      return;
-    }
-
-    // Nhãn tiêu đề dính liền nội dung, ví dụ "Phúc lợi: du lịch hằng năm"
-    const withoutBullet = stripBulletPrefix(line);
-    const labeled = splitHeadingLabel(withoutBullet);
-    if (labeled.kind === 'BENEFIT') {
-      inBenefitSection = true;
-      return;
-    }
-    if (labeled.kind === 'CONTENT') {
-      inBenefitSection = false;
+    if (heading) {
+      section = heading.kind;
+      // Tiêu đề thuần không mang nội dung; nhãn dính liền thì phần sau dấu ":" thuộc phần mới
+      content = heading.rest;
+    } else {
+      content = stripBulletPrefix(line);
     }
 
-    if (inBenefitSection) {
+    if (!content || !isTaken(section)) {
       return;
     }
-
-    const content = labeled.rest;
-    if (!content) {
-      return;
-    }
+    const sectionTag = section === 'REQUIREMENT' || section === 'PREFERRED' ? section : null;
 
     // Trong một dòng vẫn có thể có nhiều yêu cầu cách nhau bởi dấu chấm phẩy
     content.split(/;/).forEach((chunk) => {
@@ -592,7 +607,7 @@ function extractRequirements(description, { skillIndex } = {}) {
           return;
         }
         seen.add(key);
-        results.push({ rawText, candidateName, minYears });
+        results.push({ rawText, candidateName, minYears, section: sectionTag });
       });
     });
   });

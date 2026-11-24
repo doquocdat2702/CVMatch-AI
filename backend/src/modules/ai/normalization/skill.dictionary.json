@@ -53,7 +53,7 @@
 
   { "canonical": "PLC", "aliases": ["lap trinh plc", "plc siemens", "plc mitsubishi"] },
   { "canonical": "Bảo trì máy móc", "aliases": ["maintenance", "bao tri thiet bi", "sua chua may moc"] },
-  { "canonical": "Quản lý chất lượng", "aliases": ["qa", "qc", "quality control", "iso 9001", "kiem soat chat luong"] },
+  { "canonical": "Quản lý chất lượng", "aliases": ["qc", "quality control", "iso 9001", "kiem soat chat luong"] },
   { "canonical": "An toàn lao động", "aliases": ["hse", "safety", "an toan ve sinh lao dong"] },
 
   { "canonical": "Chăm sóc khách hàng", "aliases": ["customer service", "cskh", "customer support", "ho tro khach hang"] },

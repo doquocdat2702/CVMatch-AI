@@ -286,7 +286,7 @@ function nlpUnavailableError() {
 // classifyBatch(requirements) -> { types: ['REQUIRED', 'OPTIONAL', ...], unresolvedCount }
 // types cùng thứ tự đầu vào; unresolvedCount = số mục rule không phân loại được
 // (chế độ rule: gán PREFERRED; chế độ hybrid: đã hỏi LLM).
-// requirements nhận mảng string hoặc mảng { rawText } do extractRequirements trả về.
+// requirements nhận mảng string hoặc mảng { rawText, section } do extractRequirements trả về.
 // Toàn bộ mục rule không quyết được gộp vào MỘT lần gọi LLM.
 // Rule quyết được hết thì không gọi LLM. Chế độ hybrid còn mục phải hỏi LLM mà thiếu
 // GEMINI_API_KEY hoặc gọi LLM lỗi thì throw lỗi 503 (statusCode = 503).
@@ -305,7 +305,15 @@ async function classifyBatch(requirements) {
     return '';
   });
 
-  const results = texts.map((text) => (text ? classifyByRule(text) : DEFAULT_TYPE));
+  // T36b: dòng nằm dưới tiêu đề "Ưu tiên" (extractRequirements gắn section = 'PREFERRED') luôn là PREFERRED, không xét
+  // từ khóa trong câu, không hỏi LLM: tiêu đề phần là thông tin rõ ràng nhất HR đã ghi
+  const results = texts.map((text, index) => {
+    const item = requirements[index];
+    if (item && typeof item === 'object' && item.section === 'PREFERRED') {
+      return 'PREFERRED';
+    }
+    return text ? classifyByRule(text) : DEFAULT_TYPE;
+  });
   const pendingIndexes = results
     .map((type, index) => (type ? -1 : index))
     .filter((index) => index !== -1);

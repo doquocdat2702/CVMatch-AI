@@ -69,7 +69,8 @@ async function createCv(userId, file, candidateProfileId) {
   }
 
   const profileId = candidateProfileId || (await getCandidateProfile(userId)).id;
-  const fileType = path.extname(file.originalname).toLowerCase() === '.pdf' ? 'PDF' : 'DOCX';
+  // U1: loại file theo nội dung (upload.middleware.js: detectCvFileType), không theo đuôi tên file người dùng đặt
+  const fileType = file.detectedType || (path.extname(file.originalname).toLowerCase() === '.pdf' ? 'PDF' : 'DOCX');
   const relativePath = path.relative(process.cwd(), file.path).split(path.sep).join('/');
 
   try {
