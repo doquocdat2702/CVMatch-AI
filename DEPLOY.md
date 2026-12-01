@@ -59,6 +59,39 @@ journalctl -u mysql --since "1 hour ago"
 | Chứng chỉ HTTPS sắp hết hạn | Timer gia hạn lỗi | `certbot renew --dry-run`, `systemctl list-timers | grep certbot` |
 | Sau khi reboot web không chạy | PM2 chưa được đăng ký khởi động cùng hệ thống | `pm2 startup systemd -u root --hp /root && pm2 save` |
 
+## 3b. Phương án dự phòng khi Gemini lỗi lúc demo
+
+Chế độ `hybrid` gặp lỗi Gemini thì phân tích CV / mô tả công việc trả 503 "Phân tích bằng AI đang tạm gián đoạn..." và
+giữ nguyên dữ liệu cũ (quy tắc 4.4, không tự lùi về rule). Nhận biết trong log:
+
+```bash
+ssh root@163.61.182.49 'pm2 logs cv-api --lines 100 --nostream | grep -E "\[NLP\]|HTTP (429|503)"'
+```
+
+- `HTTP 503 ... high demand`: Google quá tải model, thường tự hết sau vài phút đến vài giờ.
+- `HTTP 429 ... exceeded your current quota`: key hết hạn mức (miễn phí hoặc giới hạn ngân sách), chờ hạn mức đặt lại
+  hoặc dùng key của project có bật billing.
+- `HTTP 401 / 403`: key sai hoặc bị thu hồi.
+
+**Chuyển sang rule** (không gọi Gemini; vẫn bóc kỹ năng bằng từ điển, KHÔNG bóc kinh nghiệm / học vấn; yêu cầu JD rule
+không phân loại được thì để Ưu tiên):
+
+```bash
+ssh root@163.61.182.49 "sed -i 's/^NLP_MODE=.*/NLP_MODE=rule/' /var/www/cvmatching/backend/.env && pm2 restart cv-api --update-env && sleep 3 && pm2 logs cv-api --lines 5 --nostream | grep NLP_MODE"
+```
+
+Dòng log phải là `NLP_MODE=rule: phân tích CV / JD bằng chỉ rule, không gọi Gemini`. CV nào đã bị "Phân tích lỗi" thì
+ứng viên bấm phân tích lại.
+
+**Đổi lại hybrid** khi Gemini ổn định:
+
+```bash
+ssh root@163.61.182.49 "sed -i 's/^NLP_MODE=.*/NLP_MODE=hybrid/' /var/www/cvmatching/backend/.env && pm2 restart cv-api --update-env && sleep 3 && pm2 logs cv-api --lines 5 --nostream | grep NLP_MODE"
+```
+
+Dòng log phải là `NLP_MODE=hybrid: phân tích CV / JD bằng rule + Gemini`. Nên chuẩn bị sẵn CV / tin đã phân tích bằng
+hybrid trước buổi demo để có dữ liệu đẹp dù Gemini lỗi.
+
 ## 4. Sao lưu
 
 ```bash
