@@ -177,6 +177,11 @@
   --duration-base: 150ms;
   --duration-spin: 800ms; /* một vòng quay của Loading */
   --duration-pulse: 1200ms; /* một nhịp mờ - rõ của khung xương khi đang tải (T35f) */
+  --duration-slide: 320ms; /* con trượt của menu viên nang SiteLayout */
+  --ease-slide: cubic-bezier(0.22, 1, 0.36, 1); /* chậm dần về cuối, không nảy */
+  --nav-capsule-height: 40px; /* menu viên nang giữa header SiteLayout */
+  /* Vạch nhấn dưới con trượt menu: Xanh mực -> Accent (ngoại lệ "không gradient" đã duyệt, như Logo) */
+  --nav-accent-gradient: linear-gradient(90deg, var(--color-primary), var(--color-accent));
   --spinner-stroke: 2px;
 
   /* ===== Lớp chồng ===== */

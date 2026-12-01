@@ -289,6 +289,8 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
 - Font tự host trong `public/fonts/` (Be Vietnam Pro cho giao diện, Source Serif 4 cho tiêu đề), có giấy phép OFL.
   Không gọi Google Fonts. Font dự phòng: Arial, Times New Roman (không dùng Georgia vì vỡ dấu).
 - Không emoji, không gradient, không card đổ bóng tràn lan, không icon trang trí. index.html `lang="vi"`.
+  **Ngoại lệ gradient đã duyệt (01/12/2026)**: ngoài Logo / favicon, chỉ vạch nhấn 2px ở đáy con trượt của menu viên
+  nang SiteLayout (`--nav-accent-gradient`, Xanh mực -> Accent). Chi tiết: design.md mục "SiteLayout".
   Icon chức năng chỉ có chuông thông báo (T35b), 3 icon footer vị trí / điện thoại / phong bì (T35e, ngoại lệ đã duyệt) và
   2 icon dòng GitHub / LinkedIn của mẫu CV Chuyên nghiệp (T35m: dấu `</>`, thẻ hồ sơ; không logo thương hiệu), đều là SVG
   viết tay. Tên công ty và thanh dưới của footer viết hoa (ngoại lệ đã duyệt).

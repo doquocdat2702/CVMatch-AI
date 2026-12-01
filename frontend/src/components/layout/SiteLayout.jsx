@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { ROLES } from '../../utils/roles'
@@ -27,6 +28,47 @@ function SiteLayout() {
   const { user, role, isAuthenticated } = useAuth()
   const location = useLocation()
   const isCandidate = isAuthenticated && role === ROLES.CANDIDATE
+  const navListRef = useRef(null)
+  // Con trượt trắng của menu viên nang: vị trí + độ rộng theo mục đang sáng; null = không mục nào sáng (vd trang Hồ sơ)
+  const [thumb, setThumb] = useState(null)
+  // Lần đo đầu đặt thẳng vào chỗ, không trượt từ mép trái vào
+  const [thumbReady, setThumbReady] = useState(false)
+
+  // Đo lại khi đổi trang và khi đổi cỡ cửa sổ / font tải xong (chữ đổi độ rộng)
+  useLayoutEffect(() => {
+    const list = navListRef.current
+    if (!list) return undefined
+    function measure() {
+      const active = list.querySelector(`.${styles.navActive}`)
+      if (!active) {
+        setThumb(null)
+        return
+      }
+      // Tọa độ thật (lấy cả phần lẻ px), tính từ mép trong viền của viên nang: con trượt định vị theo mép đó
+      const listBox = list.getBoundingClientRect()
+      const linkBox = active.getBoundingClientRect()
+      setThumb({ left: linkBox.left - listBox.left - list.clientLeft, width: linkBox.width })
+    }
+    measure()
+    // Theo dõi cả viên nang lẫn từng mục: font tự host tải xong làm chữ đổi độ rộng
+    const observer = new ResizeObserver(measure)
+    observer.observe(list)
+    list.querySelectorAll('a').forEach((link) => observer.observe(link))
+    let alive = true
+    if (document.fonts) document.fonts.ready.then(() => alive && measure())
+    return () => {
+      alive = false
+      observer.disconnect()
+    }
+  }, [location.pathname])
+
+  useLayoutEffect(() => {
+    if (thumb && !thumbReady) {
+      const frame = requestAnimationFrame(() => setThumbReady(true))
+      return () => cancelAnimationFrame(frame)
+    }
+    return undefined
+  }, [thumb, thumbReady])
 
   function navLinkClass(isActive) {
     return isActive ? `${styles.navLink} ${styles.navActive}` : styles.navLink
@@ -44,21 +86,31 @@ function SiteLayout() {
             <Logo />
           </div>
 
+          {/* Menu viên nang (nền Subtle) + con trượt trắng nổi khối có vạch nhấn, trượt tới mục đang mở.
+              Con trượt chỉ để nhìn (aria-hidden); mục đang mở vẫn nhận ra bằng chữ đậm + aria-current */}
           <nav className={styles.nav} aria-label="Menu chính">
-            <ul className={styles.navList}>
-              {NAV_ITEMS.map((item) => (
-                <li key={item.to}>
-                  {/* NavLink tự gắn aria-current="page" ở trang đang mở */}
-                  <NavLink
-                    to={item.to}
-                    className={({ isActive }) =>
-                      navLinkClass(isActive || (item.to === '/' && isJobsSection(location.pathname)))
-                    }
-                  >
-                    {item.label}
-                  </NavLink>
-                </li>
-              ))}
+            <ul className={styles.navList} ref={navListRef}>
+              <li
+                role="presentation"
+                aria-hidden="true"
+                className={`${styles.navThumb} ${thumbReady ? styles.navThumbAnimated : ''}`}
+                style={
+                  thumb
+                    ? { width: `${thumb.width}px`, transform: `translateX(${thumb.left}px)` }
+                    : { opacity: 0 }
+                }
+              />
+              {NAV_ITEMS.map((item) => {
+                const sectionActive = item.to === '/' && isJobsSection(location.pathname)
+                return (
+                  <li key={item.to} className={styles.navItem}>
+                    {/* NavLink tự gắn aria-current="page" ở trang đang mở */}
+                    <NavLink to={item.to} end className={({ isActive }) => navLinkClass(isActive || sectionActive)}>
+                      {item.label}
+                    </NavLink>
+                  </li>
+                )
+              })}
             </ul>
           </nav>
 

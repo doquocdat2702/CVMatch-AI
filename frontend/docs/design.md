@@ -231,7 +231,18 @@ Theo thang cổ điển 12 – 14 – 16 – 18 – 21 – 24 – 36.
   link chân trang cao tối thiểu `--touch-target` 44px. Chuông và nút tài khoản dùng chung với Header của HR nên
   chỉ phóng to trong SiteLayout. Modal gắn vào body (ngoài SiteLayout) nên hộp ứng tuyển tự đặt 44px cho nút của nó.
 - Lưới 3 cột `1fr auto 1fr`: Logo | menu chính đúng giữa | bên phải.
-- Menu chính: chữ 14px đậm 500, mục khác màu Chì, mục đang ở chữ Mực đen + gạch chân 2px Xanh mực
+- **Menu viên nang (thay gạch chân bên dưới, chủ dự án duyệt 01/12/2026)**: `.navList` là viên nang nền Subtle
+  (`--color-bg-subtle`, #F3F1EC ở bảng màu ấm), viền mảnh, cao `--nav-capsule-height` 40px. Mục đang mở nằm trên
+  một con trượt trắng (`.navThumb`, `--shadow-1` + viền 1px) có vạch nhấn 2px ở đáy tô
+  `--nav-accent-gradient` (Xanh mực #1E3A8A -> Accent #0F766E). **Đây là ngoại lệ thứ hai của quy tắc "không
+  gradient" (sau Logo / favicon), chỉ dùng cho vạch nhấn này**, không dùng biến cho phần tử khác. Đổi trang thì con
+  trượt trượt sang mục mới (transform + width, `--duration-slide` 320ms, `--ease-slide`); lần đo đầu đặt thẳng
+  vào chỗ; `prefers-reduced-motion` thì không trượt; trang không thuộc menu chính thì con trượt ẩn. Con trượt
+  `aria-hidden`; mục đang mở nhận ra không cần màu (chữ Mực đen đậm 600 trên nền trắng nổi). Dưới 900px viên nang
+  ở hàng 2, mục cao `--touch-target`. Cụm bên phải cùng kiểu: chuông tròn 40px viền mảnh, nút tài khoản viên nang
+  (ô chữ cái nền Xanh mực chữ trắng, ▾ xoay khi mở); dropdown bo `--radius-lg`, `--shadow-2`, mở bằng một nhịp
+  mờ + trượt ngắn. Chuông dùng chung với Header HR nên kiểu mới viết dưới `:global([data-layout='site'])`.
+- (Trước 01/12/2026) Menu chính: chữ 14px đậm 500, mục khác màu Chì, mục đang ở chữ Mực đen + gạch chân 2px Xanh mực
   (`calc(var(--border-width) * 2)`, không thêm biến) đè lên viền dưới của header. Dùng `NavLink` (tự gắn `aria-current="page"`).
   "Việc làm" vẫn gạch chân ở `/jobs/:id` và `/candidate/recommended-jobs/:jobId` (thuộc mục này), nhưng
   `aria-current` chỉ gắn ở đúng `/`.
@@ -577,7 +588,7 @@ bóng, không icon.**
 - Phạm vi: chỉ trong `SiteLayout` (khách, ứng viên). Phần tử gốc của SiteLayout có `data-layout="site"`; mọi quy
   tắc dưới đây viết dạng `:global([data-layout='site']) .x` nên Panel, thẻ tin, ô tìm dùng chung ở MainLayout (khu
   Tài khoản HR / Admin, HR / Admin xem "/") không đổi.
-- Vẫn giữ: không gradient nhiều màu, không emoji, không mascot, không băng chuyền ảnh, mọi màu lấy từ variables.css,
+- Vẫn giữ: không gradient nhiều màu (ngoại lệ đã duyệt: Logo / favicon, vạch nhấn con trượt menu viên nang), không emoji, không mascot, không băng chuyền ảnh, mọi màu lấy từ variables.css,
   mọi cặp màu đạt WCAG AA.
 - Bo góc: thẻ tin và `Panel` 12px (`--radius-lg`).
 - Đổ bóng, 2 biến duy nhất (không đặt bóng rời trong từng file): `--shadow-1` (bóng nghỉ, `0 1px 2px` + `0 1px 3px`
@@ -853,6 +864,6 @@ nền Nền + quầng xanh rất nhạt (--color-hero-glow-*, như khối mở �
   CandidateMatrixModal, trang Ứng viên gợi ý), /privacy và /terms; KHÔNG hiện ở các màn hình ứng viên, kể cả khối
   Quy trình ứng tuyển trên trang chủ. Một màn hình ứng viên tối đa một câu phụ.
 - AI chỉ hỗ trợ: kết quả phân tích luôn đi kèm bằng chứng, không trình bày như quyết định.
-- Không dùng: gradient, emoji, icon (trừ chuông thông báo, 3 icon footer, 2 icon liên kết của mẫu CV Chuyên
+- Không dùng: gradient (trừ Logo / favicon và vạch nhấn con trượt menu viên nang của SiteLayout), emoji, icon (trừ chuông thông báo, 3 icon footer, 2 icon liên kết của mẫu CV Chuyên
   nghiệp, 4 icon trang công khai của W6 và 3 icon cột trái trang đăng nhập / đăng ký), mũi tên "→" trong nút,
   nhãn viết hoa phía trên tiêu đề, card đổ bóng cho từng phần.

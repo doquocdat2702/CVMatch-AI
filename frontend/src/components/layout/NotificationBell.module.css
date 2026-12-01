@@ -219,3 +219,73 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* ===== SiteLayout (khách / ứng viên): cụm tiện ích bên phải =====
+   Chuông là nút tròn viền mảnh nền trắng, cùng cỡ nút tài khoản; dropdown bo 16px, đổ bóng cấp 2 (W6 cho phép trong
+   SiteLayout), mở ra bằng một nhịp mờ + trượt xuống ngắn. Header của HR / Admin giữ nguyên kiểu cũ */
+:global([data-layout='site']) .trigger {
+  width: var(--nav-capsule-height);
+  height: var(--nav-capsule-height);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 50%;
+  transition:
+    background-color var(--duration-base) ease,
+    border-color var(--duration-base) ease,
+    color var(--duration-base) ease;
+}
+
+:global([data-layout='site']) .trigger:hover,
+:global([data-layout='site']) .trigger[aria-expanded='true'] {
+  color: var(--color-primary);
+  background-color: var(--color-bg-subtle);
+  border-color: var(--color-primary-line);
+}
+
+/* Số chưa đọc: viên thuốc có viền trắng tách khỏi viền nút */
+:global([data-layout='site']) .count {
+  top: calc(var(--space-1) * -1);
+  right: calc(var(--space-1) * -1);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 0 calc(var(--border-width) * 2) var(--color-surface);
+}
+
+:global([data-layout='site']) .panel {
+  border-color: var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
+  transform-origin: top right;
+  animation: site-pop-in var(--duration-slide) var(--ease-slide);
+}
+
+:global([data-layout='site']) .panelHeader {
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  background-color: var(--color-bg-subtle);
+}
+
+:global([data-layout='site']) .title {
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+}
+
+/* Chưa đọc: vạch 3px Xanh mực ở mép trái + nền Xanh nhạt + chữ đậm (không chỉ dựa vào màu) */
+:global([data-layout='site']) .unread {
+  box-shadow: inset calc(var(--border-width) * 3) 0 0 var(--color-primary);
+}
+
+@keyframes site-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--space-1) * -1)) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global([data-layout='site']) .panel {
+    animation: none;
+  }
+}
