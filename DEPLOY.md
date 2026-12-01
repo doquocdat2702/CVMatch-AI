@@ -94,6 +94,16 @@ ssh -N -L 3307:127.0.0.1:3306 root@163.61.182.49
 2. Tạo `backend/.env` theo `backend/.env.example` (giá trị production bên dưới), `chmod 600`.
 3. Tạo `frontend/.env.production` theo `frontend/.env.production.example`.
 4. `ssh root@<ip> 'bash /var/www/cvmatching/deploy/deploy.sh'`.
+   **Lần đầu sẽ dừng ở migration `20261126071846_add_job_salary` (lỗi P3018, "Table 'cv_matching.job' doesn't exist")**:
+   migration này sinh trên Windows nên ghi tên bảng chữ thường `job`, MySQL trên Linux phân biệt hoa thường (bảng là
+   `Job`). Không sửa file migration (lệch checksum với DB local đã chạy nó). Xử lý trên VPS một lần:
+   ```bash
+   cd /var/www/cvmatching/backend
+   mysql cv_matching -e 'ALTER TABLE `Job` ADD COLUMN `salary` VARCHAR(100) NULL;'
+   npx prisma migrate resolve --applied 20261126071846_add_job_salary
+   bash /var/www/cvmatching/deploy/deploy.sh
+   ```
+   Migration tạo sau này: kiểm tên bảng trong file `migration.sql` đúng hoa thường như `schema.prisma` trước khi push.
 5. `certbot --nginx -d <domain> --non-interactive --agree-tos -m <email> --redirect`.
 
 Giá trị production cần có trong `backend/.env`:
