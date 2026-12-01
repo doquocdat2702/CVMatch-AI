@@ -125,8 +125,9 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
   chính ứng viên (`GET /candidates/me`, `/auth/me`); KHÔNG trả cho HR / Admin, như ảnh đại diện: `GET /candidates/:id`
   và `GET /admin/users/:id` bỏ cùng `avatarPath` (`candidate.service.js: HIDDEN_FROM_STAFF`). Giao diện chỉ đặt vào href
   giá trị qua được `isWebLink`. `Company.website` giữ kiểm riêng của QA2 (QA-11), không đổi.
-- **Không bật `trust proxy` (QA-27)**: limiter theo IP tính theo IP kết nối thật. Bật khi chạy trực tiếp thì client tự gửi
-  `X-Forwarded-For` để vượt giới hạn; chỉ bật (đúng số tầng proxy) khi triển khai sau Nginx / proxy (mục 9, README).
+- **`trust proxy` chỉ bật qua biến `TRUST_PROXY` (QA-27, deploy)**: local không đặt nên limiter theo IP tính theo IP kết
+  nối thật (bật khi chạy trực tiếp thì client tự gửi `X-Forwarded-For` để vượt giới hạn). VPS sau Nginx đặt
+  `TRUST_PROXY=1`, `HOST=127.0.0.1` (chi tiết `DEPLOY.md`).
 - Quên mật khẩu qua email CHỈ cho ứng viên: token JWT ký bằng JWT_SECRET + mật khẩu đã băm, hạn 15 phút,
   dùng một lần, luôn trả câu chung (không lộ email nào tồn tại). Giới hạn 5 lần / 15 phút.
 - HR/Admin quên mật khẩu: admin đặt lại (PATCH /admin/users/:id/password).
@@ -646,7 +647,7 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
 
 Chuyển job giữa HR, refresh token / tokenVersion, token trong cookie httpOnly, audit log,
 xuất file thống kê, xác minh email khi đăng ký, LLM chạy cục bộ (Ollama), cache kết quả LLM.
-Triển khai sau Nginx / proxy: bật `app.set('trust proxy', <số tầng proxy>)` trong `app.js` (QA-27, hiện không bật).
+Triển khai sau Nginx / proxy: đặt `TRUST_PROXY=<số tầng proxy>` trong `.env` (QA-27; VPS đặt 1, local không đặt).
 
 ## 10. Chuẩn bị ngày bảo vệ
 

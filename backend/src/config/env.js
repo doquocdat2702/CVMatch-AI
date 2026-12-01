@@ -65,6 +65,12 @@ const env = {
   NODE_ENV: nodeEnv,
   CLIENT_URL: clientUrl || null,
   PORT: Number(process.env.PORT) || 5000,
+  // Địa chỉ nghe; không đặt thì nghe mọi địa chỉ như cũ. Production sau Nginx đặt 127.0.0.1
+  HOST: (process.env.HOST || '').trim() || null,
+  // Số tầng proxy tin cậy (QA-27): chỉ đặt khi chạy sau Nginx / proxy (deploy đặt 1). Không đặt / 0 thì không bật
+  TRUST_PROXY: Number.isInteger(Number(process.env.TRUST_PROXY)) && Number(process.env.TRUST_PROXY) > 0
+    ? Number(process.env.TRUST_PROXY)
+    : 0,
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_SECRET: process.env.JWT_SECRET,
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '1d',

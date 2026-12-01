@@ -9,6 +9,12 @@ const { error } = require('./utils/response');
 
 const app = express();
 
+// Chạy sau Nginx: tin đúng số tầng proxy trong TRUST_PROXY để req.ip là IP thật của người dùng (QA-27).
+// Local không đặt biến này nên không bật (client không giả được X-Forwarded-For)
+if (env.TRUST_PROXY > 0) {
+  app.set('trust proxy', env.TRUST_PROXY);
+}
+
 // Header bảo mật mặc định của helmet
 app.use(helmet());
 // Trình duyệt chỉ được gọi API từ các origin trong CORS_ORIGIN

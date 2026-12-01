@@ -1,11 +1,11 @@
 const { rateLimit } = require('express-rate-limit');
 const { error } = require('../utils/response');
 
-// IP của request (QA-27): app.js KHÔNG bật `trust proxy`, nên mọi limiter theo IP dưới đây tính theo IP kết nối thật
-// (req.ip = địa chỉ socket). Chạy trực tiếp (không qua proxy) thì KHÔNG được bật: bật lên, express tin header
-// X-Forwarded-For do client tự gửi, kẻ tấn công đổi header mỗi lần là vượt mọi giới hạn theo IP.
-// Khi triển khai sau Nginx hoặc proxy khác thì PHẢI bật đúng số tầng proxy, vd app.set('trust proxy', 1) cho một
-// tầng Nginx; không bật thì mọi người dùng chung IP của proxy và chạm giới hạn của nhau. Không đặt `true`
+// IP của request (QA-27): app.js chỉ bật `trust proxy` khi .env đặt TRUST_PROXY (số tầng proxy), nên mặc định mọi
+// limiter theo IP dưới đây tính theo IP kết nối thật (req.ip = địa chỉ socket). Chạy trực tiếp (không qua proxy) thì
+// KHÔNG được đặt: bật lên, express tin header X-Forwarded-For do client tự gửi, kẻ tấn công đổi header mỗi lần là
+// vượt mọi giới hạn theo IP. Khi triển khai sau Nginx thì PHẢI đặt đúng số tầng proxy (TRUST_PROXY=1 cho một tầng
+// Nginx); không đặt thì mọi người dùng chung IP của proxy và chạm giới hạn của nhau. Không dùng `true`
 // (tin mọi tầng, lại giả được header).
 
 // Đăng nhập: tối đa 10 lần SAI mỗi 15 phút cho mỗi IP.

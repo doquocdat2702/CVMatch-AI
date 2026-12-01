@@ -1,5 +1,4 @@
 const express = require('express');
-const { success } = require('../utils/response');
 const authRoute = require('../modules/auth/auth.route');
 const candidateRoute = require('../modules/candidate/candidate.route');
 const cvRoute = require('../modules/cv/cv.route');
@@ -14,8 +13,9 @@ const adminRoute = require('../modules/admin/admin.route');
 
 const router = express.Router();
 
+// Kiểm tra sống (deploy, giám sát): thêm status "ok", giữ các trường cũ của success()
 router.get('/health', (req, res) => {
-  return success(res, null, 'API is running');
+  return res.json({ status: 'ok', success: true, message: 'API is running', data: null });
 });
 
 router.use('/auth', authRoute);
