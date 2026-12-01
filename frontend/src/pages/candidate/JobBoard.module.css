@@ -5,7 +5,8 @@
    SiteLayout cắt phần tràn ngang (overflow-x: clip) nên thanh cuộn không làm trang cuộn ngang */
 .hero {
   margin: calc(var(--space-6) * -1) calc(50% - 50vw) var(--space-6);
-  padding: var(--space-7) calc(50vw - 50%);
+  /* W4: đệm trên dưới 36px (trước 48px, giảm 25%) */
+  padding: calc(var(--space-6) + var(--space-1)) calc(50vw - 50%);
   color: var(--color-on-primary);
   background-color: var(--color-primary);
 }
@@ -49,12 +50,134 @@
   overflow-wrap: anywhere;
 }
 
-/* "N vị trí đang tuyển": 21px (T35j, trước là 16px), Xanh nhạt trên Xanh mực (4.99:1, chữ lớn đậm) */
-.heroCount {
-  margin: var(--space-3) 0 0;
-  font-size: var(--text-xl);
-  line-height: var(--leading-xl);
+/* "N vị trí đang tuyển" dạng viên thuốc phía trên tên công ty (W6, thay dòng 21px dưới tên công ty của T35j):
+   nền trắng 10%, viền trắng 35% (trang trí), chữ trắng 14px đậm 600. Chữ trắng trên nền huy hiệu 4.72:1 (đạt AA);
+   nền trắng 15% như đề xuất ban đầu chỉ 4.29:1 nên hạ xuống 10% */
+.heroBadge {
+  align-self: flex-start;
+  min-height: calc(var(--leading-sm) + var(--space-1) * 2 + var(--border-width) * 2);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
   font-weight: var(--weight-semibold);
+  color: var(--color-on-primary);
+  background-color: var(--color-on-primary-fill);
+  border: var(--border-width) solid var(--color-on-primary-line);
+  border-radius: var(--radius-pill);
+}
+
+/* Chưa có số: giữ chỗ (chữ bên dưới không nhảy) nhưng không hiện viên thuốc rỗng */
+.heroBadgePending {
+  visibility: hidden;
+}
+
+/* ===== Khối mở đầu của SiteLayout: chỉnh màu theo yêu cầu chủ dự án (W8 nền sáng nhìn nhạt) =====
+   Nền Xanh mực đậm (--color-primary-hover #084C9E) đặc, thêm 2 vệt sáng trắng rất mờ ở hai góc trên cho có chiều sâu.
+   Chữ: tên công ty trắng (8.3:1), câu dẫn / dòng giá trị / nhãn Xanh nhạt (7.5:1). Ô tìm trắng nổi giữa nền đậm.
+   Khối HR / Admin (.heroContained) giữ nguyên Xanh mực đặc */
+.hero:not(.heroContained) {
+  color: var(--color-on-primary);
+  background-color: var(--color-primary-hover);
+  background-image:
+    radial-gradient(ellipse 45% 80% at 0% 0%, var(--color-on-primary-fill), transparent 70%),
+    radial-gradient(ellipse 40% 70% at 100% 0%, var(--color-on-primary-fill), transparent 70%);
+  border-bottom: none;
+}
+
+.hero:not(.heroContained) .heroLead,
+.hero:not(.heroContained) .heroValue,
+.hero:not(.heroContained) .quickLabel {
+  color: var(--color-primary-soft);
+}
+
+.hero:not(.heroContained) .heroCompany {
+  color: var(--color-on-primary);
+}
+
+/* Huy hiệu số vị trí: nền trắng mờ, viền trắng mờ, chữ trắng */
+.hero:not(.heroContained) .heroBadge {
+  color: var(--color-on-primary);
+  background-color: var(--color-on-primary-fill);
+  border-color: var(--color-on-primary-line);
+}
+
+/* Dải tìm kiếm trắng trên nền đậm: không cần viền, bóng đậm một bậc để nổi lên */
+.hero:not(.heroContained) .search {
+  border: none;
+  box-shadow: var(--shadow-2);
+}
+
+/* Nút Chi nhánh / Tìm nhanh trên nền đậm: chữ trắng (8.3:1), viền Xanh nhạt (7.3:1, đủ 3:1 cho ranh giới nút);
+   rê chuột nền trắng mờ; đang chọn nền trắng chữ Xanh mực (5.69:1) */
+.hero:not(.heroContained) .quickButton {
+  color: var(--color-on-primary);
+  background-color: transparent;
+  border-color: var(--color-primary-soft);
+}
+
+.hero:not(.heroContained) .quickButton:hover {
+  background-color: var(--color-on-primary-fill);
+}
+
+.hero:not(.heroContained) .quickButton:focus-visible {
+  outline-color: var(--color-on-primary);
+}
+
+.hero:not(.heroContained) .quickSelected,
+.hero:not(.heroContained) .quickSelected:hover {
+  color: var(--color-primary);
+  background-color: var(--color-surface);
+  border-color: var(--color-surface);
+}
+
+/* ===== W7: khối mở đầu của SiteLayout căn giữa ===== */
+
+/* Mọi thứ căn giữa theo chiều ngang: huy hiệu, câu dẫn, tên công ty, dòng giá trị, ô tìm, hàng "Tìm nhanh" */
+.hero:not(.heroContained) .heroInner {
+  align-items: center;
+  text-align: center;
+}
+
+.hero:not(.heroContained) .heroBadge {
+  align-self: center;
+}
+
+/* Cụm chữ (tiêu đề + dòng giá trị) tối đa 760px */
+.hero:not(.heroContained) .heroTitle,
+.hero:not(.heroContained) .heroValue {
+  max-width: var(--hero-text-max);
+}
+
+/* Tên công ty giảm một bậc trên thang: 48px -> 36px (dưới 900px: 36px -> 24px, ở media query cuối file) */
+.hero:not(.heroContained) .heroCompany {
+  font-size: var(--text-3xl);
+  line-height: var(--leading-3xl);
+}
+
+/* Ô tìm tối đa 720px (trước rộng hết dải, gần 1700px ở màn 1920) */
+.hero:not(.heroContained) .search {
+  width: 100%;
+  max-width: var(--hero-search-max);
+}
+
+/* Hàng "Tìm nhanh" căn giữa, xuống dòng khi chật, tối đa 760px */
+.hero:not(.heroContained) .quick,
+.hero:not(.heroContained) .quickList {
+  justify-content: center;
+}
+
+.hero:not(.heroContained) .quick {
+  max-width: var(--hero-text-max);
+}
+
+/* Dòng giá trị dưới số vị trí (W4): chữ thường 16px, Xanh nhạt trên Xanh mực (4.99:1, đạt AA chữ thường),
+   rộng tối đa một dòng đọc thoải mái */
+.heroValue {
+  max-width: var(--text-measure);
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
   color: var(--color-primary-soft);
 }
 
@@ -70,9 +193,31 @@
 }
 
 .field {
+  position: relative;
   display: flex;
   flex: 1 1 0;
   min-width: 0;
+}
+
+/* Kính lúp trong ô tìm (W6): 16px màu Chì, chỉ hiện trong SiteLayout; chữ trong ô dịch sang phải nhường chỗ */
+.searchIcon {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: var(--space-4);
+  width: var(--space-4);
+  height: var(--space-4);
+  color: var(--color-text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+:global([data-layout='site']) .searchIcon {
+  display: block;
+}
+
+:global([data-layout='site']) .input {
+  padding-left: calc(var(--space-4) * 2 + var(--space-2));
 }
 
 .input {
@@ -187,8 +332,58 @@
   scroll-margin-top: var(--space-4);
 }
 
+/* Tiêu đề mục của trang chủ (W4): tăng một bậc trên thang, 18px -> 21px, để đứng trên chữ của thẻ tin */
+.sectionTitle {
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+}
+
 .resultsTitle {
   margin: 0 0 var(--space-4);
+}
+
+/* "(17)" cạnh tiêu đề "Vị trí đang tuyển" (W6): chữ nhạt màu Chì, không đậm (5.99:1 trên Nền) */
+.titleCount {
+  font-weight: var(--weight-regular);
+  color: var(--color-text-muted);
+}
+
+/* ===== Về <tên công ty> (W4) ===== */
+
+/* Dải Giấy tràn bề ngang (cùng cách với khối mở đầu), viền Viền trên dưới: xen giữa danh sách và Quy trình
+   (cùng nền Nền) để trang có nhịp trắng / Nền thay vì một mảng phẳng */
+.company {
+  margin: var(--space-7) calc(50% - 50vw) 0;
+  padding: var(--space-7) calc(50vw - 50%);
+  background-color: var(--color-surface);
+  border-block: var(--border-width) solid var(--color-border);
+}
+
+.company .sectionTitle {
+  margin: 0 0 var(--space-3);
+}
+
+/* Giữ xuống dòng như HR nhập, tối đa 4 dòng (phần thừa thành "..."), rộng một dòng đọc thoải mái */
+.companyText {
+  display: -webkit-box;
+  max-width: var(--text-measure);
+  margin: 0 0 var(--space-4);
+  overflow: hidden;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+.companyLink {
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary);
+}
+
+.companyLink:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
 }
 
 /* ===== Tab Tất cả / Gợi ý theo CV (chỉ ứng viên, T35d) ===== */
@@ -417,8 +612,15 @@
 
 /* Điện thoại: tên công ty 36px, ô tìm và nút xếp dọc trong dải Giấy */
 @media (max-width: 900px) {
+  /* W4: đệm trên dưới 24px (trước 32px, giảm 25%) */
   .hero {
     margin-top: calc(var(--space-4) * -1);
+    padding-top: var(--space-5);
+    padding-bottom: var(--space-5);
+  }
+
+  .company {
+    margin-top: var(--space-6);
     padding-top: var(--space-6);
     padding-bottom: var(--space-6);
   }
@@ -433,6 +635,12 @@
     line-height: var(--leading-3xl);
   }
 
+  /* W7: giảm một bậc như máy tính (36px -> 24px) */
+  .hero:not(.heroContained) .heroCompany {
+    font-size: var(--text-2xl);
+    line-height: var(--leading-2xl);
+  }
+
   .search {
     flex-direction: column;
     align-items: stretch;
@@ -441,11 +649,6 @@
 
   .searchButton {
     margin-top: var(--space-1);
-  }
-
-  .heroCount {
-    font-size: var(--text-lg);
-    line-height: var(--leading-lg);
   }
 
   .quickButton,
@@ -467,5 +670,62 @@
   .step {
     flex-direction: row;
     align-items: center;
+  }
+}
+
+/* ===== Vì sao làm việc tại <tên công ty> (W8) ===== */
+
+/* Sau danh sách tin, trước Quy trình ứng tuyển. Lưới 1 cột dưới 900px, 2 cột 901-1399px, 4 cột từ 1400px.
+   Mỗi ô một Panel (cùng chiều cao trong một hàng), không icon trang trí */
+.why {
+  margin-top: var(--space-7);
+}
+
+.whyTitle {
+  margin: 0 0 var(--space-4);
+}
+
+.whyGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.whyGrid > li > * {
+  height: 100%;
+}
+
+@media (min-width: 901px) {
+  .whyGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1400px) {
+  .whyGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.whyItemTitle {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+  font-weight: var(--weight-semibold);
+}
+
+.whyItemText {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 900px) {
+  .why {
+    margin-top: var(--space-6);
   }
 }

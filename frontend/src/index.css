@@ -50,3 +50,14 @@ textarea {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* W9A: nhãn nhỏ dùng chung (nhãn ô nhập, tiêu đề cột bảng, nhãn thẻ số liệu): 12px in hoa, giãn chữ 0.04em,
+   màu Chì (6.44:1 trên Giấy, 5.99:1 trên Nền), đậm 600. Component dùng cùng giá trị trong CSS module của mình */
+.label {
+  font-size: var(--label-size);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}

@@ -274,7 +274,7 @@ function AccountList() {
       render: (user) =>
         user.isActive ? <Badge status="ACTIVE">Đang hoạt động</Badge> : <Badge status="LOCKED">Đã khóa</Badge>,
     },
-    { key: 'createdAt', title: 'Ngày tạo', render: (user) => formatDate(user.createdAt) },
+    { key: 'createdAt', title: 'Ngày tạo', align: 'right', render: (user) => formatDate(user.createdAt) },
     {
       key: 'actions',
       title: 'Thao tác',
@@ -314,6 +314,38 @@ function AccountList() {
     },
   ]
 
+  // Bộ lọc có sẵn (vai trò, email); W9B đặt vào thanh công cụ ngay trên bảng khi danh sách đã tải
+  // key theo email trên URL: bấm Back / Forward thì ô tìm kiếm hiện lại đúng email đang lọc
+  const filtersForm = (
+    <form key={emailFilter} className={styles.filters} onSubmit={handleSearch} role="search">
+      <Select
+        label="Vai trò"
+        name="role"
+        options={ROLE_FILTER_OPTIONS}
+        value={roleFilter}
+        onChange={(event) => updateParams({ role: event.target.value, page: '' })}
+      />
+      <Input
+        label="Tìm theo email"
+        name="email"
+        type="search"
+        defaultValue={emailFilter}
+        placeholder="Nhập một phần email"
+        maxLength={191}
+      />
+      <div className={styles.filterActions}>
+        <Button type="submit" variant="secondary">
+          Tìm
+        </Button>
+        {emailFilter && (
+          <Button variant="ghost" onClick={() => updateParams({ email: '', page: '' })}>
+            Bỏ tìm kiếm
+          </Button>
+        )}
+      </div>
+    </form>
+  )
+  let listReady = false
   let list
   if (result.key !== requestKey) {
     list = <Loading text="Đang tải danh sách tài khoản..." />
@@ -340,18 +372,37 @@ function AccountList() {
     )
   } else {
     const filtered = roleFilter || emailFilter
+    listReady = true
+    const total = result.data.pagination.total
     list = (
       <>
-        {/* Không có kết quả thì bảng đã báo, không cần dòng đếm */}
-        {result.data.pagination.total > 0 && (
-          <p className={styles.summary}>
-            {filtered ? 'Tìm thấy' : 'Tổng cộng'} {result.data.pagination.total} tài khoản.
-          </p>
-        )}
         <Table
+          panel
           columns={columns}
           data={result.data.items}
-          emptyText={filtered ? 'Không có tài khoản nào khớp bộ lọc.' : 'Chưa có tài khoản nào.'}
+          toolbar={filtersForm}
+          summary={total > 0 ? `Hiển thị ${result.data.items.length} trong ${total}` : null}
+          empty={
+            filtered
+              ? {
+                  title: 'Không có tài khoản nào khớp bộ lọc.',
+                  text: 'Thử bỏ lọc vai trò hoặc tìm bằng một phần khác của email.',
+                  action: (
+                    <Button variant="secondary" size="sm" onClick={() => updateParams({ role: '', email: '', page: '' })}>
+                      Bỏ lọc
+                    </Button>
+                  ),
+                }
+              : {
+                  title: 'Chưa có tài khoản nào.',
+                  text: 'Tạo tài khoản nhà tuyển dụng đầu tiên để bắt đầu đăng tin.',
+                  action: (
+                    <Link className={styles.primaryLink} to="/admin/recruiters/new">
+                      Tạo tài khoản nhà tuyển dụng
+                    </Link>
+                  ),
+                }
+          }
         />
         <p className={styles.note}>
           Không xóa được tài khoản nhà tuyển dụng đã đăng tin hoặc ứng viên đã ứng tuyển, chỉ khóa được.
@@ -379,34 +430,8 @@ function AccountList() {
         nào.
       </p>
 
-      {/* key theo email trên URL: bấm Back / Forward thì ô tìm kiếm hiện lại đúng email đang lọc */}
-      <form key={emailFilter} className={styles.filters} onSubmit={handleSearch} role="search">
-        <Select
-          label="Vai trò"
-          name="role"
-          options={ROLE_FILTER_OPTIONS}
-          value={roleFilter}
-          onChange={(event) => updateParams({ role: event.target.value, page: '' })}
-        />
-        <Input
-          label="Tìm theo email"
-          name="email"
-          type="search"
-          defaultValue={emailFilter}
-          placeholder="Nhập một phần email"
-          maxLength={191}
-        />
-        <div className={styles.filterActions}>
-          <Button type="submit" variant="secondary">
-            Tìm
-          </Button>
-          {emailFilter && (
-            <Button variant="ghost" onClick={() => updateParams({ email: '', page: '' })}>
-              Bỏ tìm kiếm
-            </Button>
-          )}
-        </div>
-      </form>
+      {/* W9B: danh sách tải xong thì bộ lọc nằm trong thanh công cụ của bảng; đang tải / lỗi thì đứng riêng ở đây */}
+      {!listReady && filtersForm}
 
       {notice && (
         <p

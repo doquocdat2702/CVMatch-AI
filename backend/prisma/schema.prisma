@@ -195,6 +195,7 @@ model Job {
   title              String   @db.VarChar(255)
   description        String   @db.LongText // JD gốc
   location           String?  @db.VarChar(255)
+  salary             String?  @db.VarChar(100) // W5: mức lương dạng chữ tự do, chỉ hiển thị (không dùng cho AI)
   isOpen             Boolean  @default(true)
   companyId          Int
   recruiterProfileId Int

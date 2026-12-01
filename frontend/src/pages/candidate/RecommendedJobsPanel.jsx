@@ -1,18 +1,20 @@
 import { Link } from 'react-router-dom'
-import Badge from '../../components/common/Badge'
 import Button from '../../components/common/Button'
 import Pagination from '../../components/common/Pagination'
+import JobCard from '../../components/job/JobCard'
+import JobCardList from '../../components/job/JobCardList'
 import JobCardSkeleton from '../../components/job/JobCardSkeleton'
-import CoverageBar from '../../components/matching/CoverageBar'
 import { CARD_PAGE_SIZE, paginate } from '../../utils/pagination'
 import styles from './RecommendedJobsPanel.module.css'
 
 // Nội dung tab "Gợi ý theo CV của bạn" trong trang Việc làm (T35d, trước là trang /candidate/recommended-jobs).
 // JobBoard gọi API GET /matching/recommended-jobs (để tab hiện được số tin) rồi truyền kết quả xuống:
-//   data: { items, note, message? } | null, loading, error, onRetry (note không hiện cho ứng viên, T35j)
+//   data: { items, note, message?, details } | null, loading, error, onRetry (note không hiện cho ứng viên, T35j)
+//   details: Map mã tin -> tin của GET /jobs (W11, JobBoard ghép) để thẻ có mức lương, kỹ năng, mô tả, ngày đăng
 //   page, onPageChange: phân trang phía client (D1), API trả cả danh sách đã xếp theo coverage
 //   appliedJobIds: Set mã tin đã nộp đơn (JobBoard lấy một lần) để gắn nhãn "Đã ứng tuyển" (T35f)
-// Thẻ cùng kiểu với thẻ tin của tab Tất cả (T35f): tiêu đề serif, cả thẻ bấm được, rê chuột viền Xanh mực
+// W11: dùng đúng JobCard của tab Tất cả, thêm dòng "x/y yêu cầu có bằng chứng" + CoverageBar nhỏ (không điểm, không
+// tô màu xếp hạng). Bấm thẻ vẫn mở trang chi tiết đối chiếu như trước
 function RecommendedJobsPanel({ data, loading, error, onRetry, page = 1, onPageChange, appliedJobIds }) {
   if (loading || (!error && !data)) {
     return <JobCardSkeleton count={4} text="Đang đối chiếu hồ sơ với các tin tuyển dụng..." />
@@ -61,27 +63,17 @@ function RecommendedJobsPanel({ data, loading, error, onRetry, page = 1, onPageC
   const isLastPage = currentPage === totalPages
 
   function renderCard(item, headingLevel) {
-    const Heading = headingLevel === 3 ? 'h3' : 'h2'
+    // Không có chi tiết (GET /jobs lỗi): thẻ chỉ có tên, địa điểm và dòng đối chiếu
+    const job = (data.details && data.details.get(item.job.id)) || item.job
     return (
-      <li key={item.job.id} className={styles.card}>
-        <Heading className={styles.jobTitle}>{item.job.title}</Heading>
-        {item.job.location && <p className={styles.meta}>{item.job.location}</p>}
-        <div className={styles.coverage}>
-          {item.total > 0 ? (
-            <CoverageBar supported={item.supported} total={item.total} coverage={item.coverage} />
-          ) : (
-            <p className={styles.noRequirement}>Tin chưa có yêu cầu để đối chiếu.</p>
-          )}
-        </div>
-        <div className={styles.footer}>
-          {/* Link phủ cả thẻ: bấm chỗ nào trong thẻ cũng mở chi tiết đối chiếu.
-              Tên tin nằm trong link (ẩn) để trình đọc màn hình phân biệt các link với nhau */}
-          <Link className={styles.button} to={`/candidate/recommended-jobs/${item.job.id}`}>
-            Xem chi tiết đối chiếu<span className={styles.srOnly}>: {item.job.title}</span>
-          </Link>
-          {appliedJobIds && appliedJobIds.has(item.job.id) && <Badge status="APPLIED">Đã ứng tuyển</Badge>}
-        </div>
-      </li>
+      <JobCard
+        key={item.job.id}
+        job={job}
+        headingLevel={headingLevel}
+        to={`/candidate/recommended-jobs/${item.job.id}`}
+        coverage={{ supported: item.supported, total: item.total, coverage: item.coverage }}
+        applied={Boolean(appliedJobIds && appliedJobIds.has(item.job.id))}
+      />
     )
   }
 
@@ -90,7 +82,7 @@ function RecommendedJobsPanel({ data, loading, error, onRetry, page = 1, onPageC
       {withEvidence.length > 0 ? (
         <>
           <p className={styles.intro}>Tin đang tuyển, xếp theo tỉ lệ yêu cầu có bằng chứng trong hồ sơ của bạn.</p>
-          <ul className={styles.list}>{pageItems.map((item) => renderCard(item, 2))}</ul>
+          <JobCardList>{pageItems.map((item) => renderCard(item, 2))}</JobCardList>
           <div className={styles.pagination}>
             <Pagination page={currentPage} totalPages={totalPages} onChange={onPageChange} />
           </div>
@@ -107,7 +99,9 @@ function RecommendedJobsPanel({ data, loading, error, onRetry, page = 1, onPageC
       {withoutEvidence.length > 0 && isLastPage && (
         <details className={styles.restGroup}>
           <summary className={styles.restToggle}>Chưa có bằng chứng trong hồ sơ ({withoutEvidence.length})</summary>
-          <ul className={`${styles.list} ${styles.restList}`}>{withoutEvidence.map((item) => renderCard(item, 3))}</ul>
+          <div className={styles.restList}>
+            <JobCardList>{withoutEvidence.map((item) => renderCard(item, 3))}</JobCardList>
+          </div>
         </details>
       )}
     </>

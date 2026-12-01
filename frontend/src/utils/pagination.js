@@ -4,8 +4,9 @@
 // Số dòng mỗi trang của các bảng (D1)
 export const PAGE_SIZE = 9
 
-// Số thẻ mỗi trang của bảng tin việc làm và tab Gợi ý (T35f): lưới 2 cột, 5 hàng không lẻ thẻ
-export const CARD_PAGE_SIZE = 10
+// Số thẻ mỗi trang của bảng tin việc làm và tab Gợi ý (T35f; W4 đổi 10 -> 12): chia hết cho lưới 2 cột (6 hàng)
+// và lưới 3 cột từ 1400px (4 hàng), hàng cuối không lẻ thẻ
+export const CARD_PAGE_SIZE = 12
 
 // ?page= trên URL -> số trang (từ 1); thiếu hoặc sai thì trang 1
 export function readPage(searchParams) {

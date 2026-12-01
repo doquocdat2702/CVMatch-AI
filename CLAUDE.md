@@ -40,8 +40,13 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
 - **Ngoại lệ trường DB đã duyệt (T35k): `CandidateProfile.avatarPath String?` và `CandidateProfile.objective String?
   @db.Text`**, migration `20261117090000_add_candidate_avatar_objective`.
 - **Ngoại lệ trường DB đã duyệt (T35m): `CandidateProfile.githubUrl String? @db.VarChar(255)` và `linkedinUrl String?
-  @db.VarChar(255)`**, migration `20261121090000_add_candidate_links` (đã chạy trên DB test; DB thật `cvmatch` CHƯA chạy,
-  chủ dự án tự chạy `npx prisma migrate deploy` trong `backend` sau khi sao lưu). Ngoài các trường này không thêm trường nào.
+  @db.VarChar(255)`**, migration `20261121090000_add_candidate_links` (đã chạy trên cả DB test và `cvmatch`; W5 kiểm
+  `migrate status` ngày 26/11/2026: trên `cvmatch` chỉ còn chờ `add_job_salary`).
+- **Ngoại lệ trường DB đã duyệt (W5): `Job.salary String? @db.VarChar(100)`**, migration `20261126071846_add_job_salary`
+  (chỉ `ADD COLUMN`), đã chạy trên DB test (`migrate dev`) và `cvmatch` (`migrate deploy` sau khi chủ dự án sao lưu ra
+  `D:\CVMatch-backup\truoc-W5-salary.sql`). Chữ tự do, chỉ hiển thị (thẻ tin, chi tiết tin; trống thì "Thỏa thuận"),
+  KHÔNG dùng trong phân tích / đối chiếu. `POST /jobs`, `PUT /jobs/:id` nhận `salary` (cắt khoảng trắng, rỗng -> null,
+  quá 100 ký tự / không phải chuỗi -> 400). Ngoài các trường này không thêm trường nào.
   KHÔNG có Sở thích, Ngày sinh, Giới tính; KHÔNG lưu / hiển thị mức độ thành thạo kỹ năng.
 - 4 enum: CvStatus (UPLOADED, PROCESSING, COMPLETED, FAILED) | RequirementType (REQUIRED, PREFERRED, OPTIONAL) |
   MatchStatus (SUPPORTED, UNCERTAIN, NOT_FOUND) | ApplicationStatus (APPLIED, REVIEWING, ACCEPTED, REJECTED).
@@ -127,6 +132,8 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
 - HR/Admin quên mật khẩu: admin đặt lại (PATCH /admin/users/:id/password).
   Admin duy nhất quên: `node scripts/reset-admin-password.js` (ghi ở README.md mục Vận hành; trang Hồ sơ admin chỉ ghi
   "Nếu quên mật khẩu, liên hệ bộ phận kỹ thuật để đặt lại.", không hiện lệnh).
+  Đổi email admin: `node scripts/change-admin-email.js <email hiện tại> <email mới>` (hỏi y/N, chỉ đổi cột email) rồi sửa
+  ADMIN_EMAIL trong .env cho khớp (README mục Vận hành). Email admin mặc định trong file mẫu: `admin@cvmatch.com`.
 - Upload: tên file UUID, kiểm magic bytes, tối đa 5MB, `defParamCharset: 'utf8'` cho tên tiếng Việt.
   Thư mục upload KHÔNG phục vụ dạng file tĩnh.
   **Từ U1**: định dạng CV xác định THEO NỘI DUNG (`upload.middleware.js: detectCvFileType`), không tin đuôi tên file /
@@ -234,8 +241,9 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
   **T36b (đã duyệt)**: 135 Skill. **Express** thành Skill riêng (alias express, expressjs, express.js; bỏ "express" khỏi
   Node.js; framework tách khỏi nền tảng như Spring Boot / Java, quy tắc T14). Thêm **Kiểm thử phần mềm** (nhóm Kiểm thử,
   alias qa, kiem thu phan mem, software testing, tester, qa phan mem; "tester" là ngoại lệ duyệt của quy tắc "không alias
-  từ đơn"). Bỏ "qa" khỏi Quản lý chất lượng (QA/QC sản xuất) ở cả seed và `skill.dictionary.json`. Seed DB thật CHƯA
-  chạy (chủ dự án tự chạy `npm run seed` trong `backend` sau khi sao lưu DB).
+  từ đơn"). Bỏ "qa" khỏi Quản lý chất lượng (QA/QC sản xuất) ở cả seed và `skill.dictionary.json`. Seed T36b ĐÃ
+  chạy trên DB thật. Căn cứ: lần so bảng Skill (chỉ đọc) ở D2, ngày 25/11/2026: `cvmatch` có đúng 135 Skill, giống hệt
+  `cv_matching_test` cả tên lẫn alias.
 - **Chuẩn hóa tên kỹ năng (Task F1)**, `normalizer.js: expandSkillName`, dùng chung cho kỹ năng CV (rule, Gemini, trước
   bước gộp theo skillId) và tên yêu cầu khi phân tích JD: bỏ phần trong ngoặc ("JavaScript (ES6+)" -> JavaScript);
   trong ngoặc là Skill đã biết thì tách riêng ("Cơ sở dữ liệu (MySQL, PostgreSQL)" -> MySQL, PostgreSQL); trong ngoặc
@@ -282,6 +290,13 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
   Icon chức năng chỉ có chuông thông báo (T35b), 3 icon footer vị trí / điện thoại / phong bì (T35e, ngoại lệ đã duyệt) và
   2 icon dòng GitHub / LinkedIn của mẫu CV Chuyên nghiệp (T35m: dấu `</>`, thẻ hồ sơ; không logo thương hiệu), đều là SVG
   viết tay. Tên công ty và thanh dưới của footer viết hoa (ngoại lệ đã duyệt).
+  **3 icon cột trái trang Đăng nhập / Đăng ký (đã duyệt)**: hồ sơ, danh sách có dấu tích, cặp tài liệu, SVG viết tay
+  trong ô nền Xanh nhạt, đi kèm 3 dòng chữ. Bố cục trang auth (hai cột, tab Đăng nhập | Đăng ký ứng viên, nút Hiện / Ẩn
+  trong ô mật khẩu): design.md "Trang đăng nhập, đăng ký".
+- **Nới quy tắc trang trí (W6)**: trang công khai và trang ứng viên (SiteLayout, `data-layout="site"`) được dùng bo góc
+  12px (`--radius-lg`), 2 cấp đổ bóng (`--shadow-1` nghỉ, `--shadow-2` rê chuột) và đúng 4 icon chức năng (địa điểm,
+  mức lương, thời gian đăng trên thẻ tin; kính lúp trong ô tìm); khu HR/Admin (MainLayout) giữ nguyên quy tắc T27 không
+  bóng, không icon. Chi tiết: design.md mục "Trang công khai và trang ứng viên: nới quy tắc trang trí (W6)".
 - Coverage luôn hiển thị dạng **"x/y yêu cầu có bằng chứng (z%)"** + thanh màu trung tính, không thang đỏ-xanh,
   không nhãn "phù hợp/không phù hợp".
 - **Note của API và câu nhắc 'không phải điểm năng lực' / 'quyết định tuyển dụng thuộc về nhà tuyển dụng' chỉ hiện
@@ -301,8 +316,11 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
   của trang auth; tiêu đề thẻ tin, Panel, nhóm dùng Be Vietnam Pro đậm. Badge "Không tìm thấy" màu xám xanh (mọi bảng
   đối chiếu, kể cả HR).
 - Tên hệ thống lấy từ `VITE_APP_NAME`, khai báo trong **`frontend/.env`** (Vite chỉ đọc .env của thư mục frontend;
-  đặt ở backend/.env không có tác dụng). Thiếu biến thì dùng tên mặc định "Tuyển dụng DMatch". Đổi tên thì sửa tay
-  chữ cái trong `frontend/public/favicon.svg` (hiện là "D" cho "DMatch").
+  đặt ở backend/.env không có tác dụng). Thiếu biến thì dùng tên mặc định "Tuyển dụng DMatch".
+  **Logo (theo mẫu của chủ dự án)**: hình chữ "D" khối có dấu ">" khoét bên trong, chuyển màu Xanh mực -> xanh ngọc
+  `--color-logo-accent` #0F8F7F (chỉ dùng cho Logo / favicon; ngoại lệ có chủ đích của quy tắc "không gradient"), chữ tên
+  Be Vietnam Pro đậm. SVG viết tay trong `Logo.jsx` và `public/favicon.svg` (favicon ghi mã màu trực tiếp; đổi màu thì sửa
+  cả hai). Hình không còn là chữ cái của tên nên đổi `VITE_APP_NAME` không cần sửa favicon.
 
 ### Route
 - Công khai: `/` (bảng tin việc làm), `/jobs/:id`, `/about` (Giới thiệu), `/contact` (Liên hệ),
@@ -317,7 +335,11 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
   Đổi mật khẩu (`/candidate/change-password`, T35e). Không còn mục menu "Việc làm gợi ý". Đăng nhập xong vào `/`.
   4 trang Hồ sơ / CV của tôi / Đơn ứng tuyển / Đổi mật khẩu nằm trong khu **"Tài khoản của tôi"** (`AccountLayout`, T35g:
   cột tóm tắt + menu bên trái); `/candidate/cvs/parsed` và `/candidate/recommended-jobs/:jobId` giữ bố cục riêng.
-  Trang chủ chỉ tìm theo tên vị trí (`?keyword=`), **đã bỏ ô / lọc địa điểm** (T35g; địa điểm vẫn hiện trên thẻ tin).
+  Trang chủ tìm theo tên vị trí / kỹ năng (`?keyword=`). T35g bỏ ô địa điểm; **sau đó chủ dự án yêu cầu lọc theo chi nhánh**:
+  hàng nút "Chi nhánh: Tất cả / Hà Nội / Đà Nẵng / TP. Hồ Chí Minh" (`?location=`, chỉ nhận 3 giá trị trong
+  `utils/branches.js`), dùng tham số `location` có sẵn của GET /jobs (khớp một phần địa điểm của tin), không thêm endpoint.
+  Trang Giới thiệu / Liên hệ có khối 3 chi nhánh (`components/company/BranchList`: số vị trí đang tuyển thật + link lọc).
+  Địa chỉ từng chi nhánh: `utils/branches.js` trường `address` (TODO chủ dự án điền, trống thì ẩn dòng).
 - HR: `/recruiter/dashboard`, `/recruiter/profile`, `/recruiter/change-password` (T35e), `/recruiter/company`,
   `/recruiter/jobs` (+ `/new`, `/:id/edit`, `/:id/requirements`), `/recruiter/recommended-candidates`, `/recruiter/applications`.
   Đăng nhập xong vào `/recruiter/dashboard` (từ T35c). Từ T35i Sidebar HR: Tổng quan, Tin tuyển dụng, Ứng viên gợi ý,
@@ -392,7 +414,7 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
 | 1–8 Backend | T01–T25, T22b | Xong |
 | 8b Gia cố & thống kê | G1–G6, G7 (công ty cố định theo COMPANY_NAME, seed an toàn) | Xong |
 | Kiểm thử backend | smoke / timeout / nlp-fail / real-mail | Xong |
-| 9 Frontend | T26, T27, T28, T29, T29b, T30, T31, T32, T33, T34, T35, T35b, T35c, T35d, T35e, T35f, T35g, T35h, T35i, T35j, T35k, T35l, T35m | Xong (T35m chưa commit) |
+| 9 Frontend | T26, T27, T28, T29, T29b, T30, T31, T32, T33, T34, T35, T35b, T35c, T35d, T35e, T35f, T35g, T35h, T35i, T35j, T35k, T35l, T35m, W2 | Xong (T35m, W2 chưa commit) |
 | 9b Dữ liệu & chuẩn hóa | Task F: F1, F2, F4, F5 (giữ cụm "A/B" là tên Skill), tin mẫu theo phòng ban (F3 làm trước đó) | Xong (đã seed DB thật) |
 | 9c Rà soát | QA1 (báo lỗi, `docs/qa-report.md`), QA2 (sửa theo QA1), QA3 (màn hình quản lý tin cho admin) | Xong |
 | 10 Đánh giá | T36 (bộ đo + chạy rule), T36b (sửa tách JD, seed, nhãn; chạy lại rule), T37 (hybrid + so sánh), T37b (nhãn CV 02, kiểm đầu ra LLM), T37c (chế độ nlp, chỉ số theo trường, phân loại lỗi), **T38** | T36–T37b đã commit; T37c xong (chưa commit); **tiếp theo: T38** |
@@ -543,6 +565,18 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
   bình có đủ 2 dòng vẫn 1 trang ở cả 3 mẫu (PDF thật). Kiểm: `scripts/test-t35m.js` (file local, B1–B3). /privacy đã
   thêm "liên kết GitHub, LinkedIn" vào câu liệt kê dữ liệu thu thập (cùng câu với mục tiêu nghề nghiệp, ảnh đại diện).
   Liên kết dài tự xuống dòng ở cột trái mẫu Chuyên nghiệp: chủ dự án chốt giữ nguyên.
+- **W2 (chưa commit)**: viết lại nội dung `/about` và `/contact` (PageHeader + Panel rộng form, dùng cho cả khách / ứng
+  viên lẫn HR / Admin). Giới thiệu: "Về <tên công ty>" + đoạn dẫn, Về công ty (`description`, trống thì "Thông tin giới
+  thiệu công ty đang được cập nhật."), Ứng tuyển tại <tên> (3 đoạn tĩnh, không số liệu công ty, không chữ "phù hợp"),
+  Liên hệ (địa chỉ, website + link "/" và "/contact"). Liên hệ (không form): Thông tin liên hệ (Địa chỉ, Email, Điện
+  thoại, Website, Giờ làm việc), Kênh thông tin khác (chỉ khi Facebook / YouTube qua `isWebLink`), Giải đáp nhanh 4 mục,
+  dòng dẫn sang /privacy. **Hai chỗ chủ dự án tự điền** ở đầu `Contact.jsx`: `WORKING_HOURS`, `RESPONSE_TIME_ANSWER`
+  (đang là chuỗi `{{...}}` kèm TODO, hiện nguyên văn trên trang; chuỗi rỗng thì ẩn dòng / mục). Rà câu lộ quy tắc nội bộ
+  (đã duyệt): bỏ câu "Dành cho ..." ở Đăng nhập, câu "Tài khoản nhà tuyển dụng do quản trị viên cấp ..." ở Đăng ký, vế
+  "Khi bật AI ..." ở khung hướng dẫn Kết quả phân tích CV; Quên mật khẩu thay câu nhắc nhà tuyển dụng bằng "Không nhận
+  được email sau vài phút? Vui lòng liên hệ bộ phận tuyển dụng qua <VITE_CONTACT_EMAIL>." (biến rỗng thì ẩn dòng); dòng
+  chế độ ở Kết quả phân tích CV nói KẾT QUẢ (đọc được gì từ CV), không nói chế độ. Giữ: nhãn nguồn Từ điển / AI / Tự
+  nhập, "Tên công ty được thiết lập sẵn ...", mọi thông báo lỗi và câu hướng dẫn phía HR / Admin.
 - **T36 / T36b (chưa commit)**: bộ đo `evaluation/run-eval.js` (được commit; gọi thẳng parser / matcher, chỉ đọc bảng Skill
   của DB test, không ghi DB, chế độ rule chặn mọi lệnh gọi mạng; hybrid cần `--allow-gemini`), nhãn máy đọc
   `evaluation/ground-truth.json` (81 kỹ năng, 18 kinh nghiệm, 10 học vấn, 9 mục tiêu, 10 cặp, 60 yêu cầu; mục `changes`

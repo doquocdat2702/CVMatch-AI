@@ -17,6 +17,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { getErrorMessage } from '../../utils/apiError'
 import { formatDate, formatRelative } from '../../utils/format'
+import { salaryText } from '../../utils/jobText'
 import { ROLES } from '../../utils/roles'
 import styles from './JobDetail.module.css'
 
@@ -211,34 +212,36 @@ function JobDetail() {
     </div>
   )
 
-  // Thông tin chung (T35j): chỉ trường có thật của Job + kỹ năng chính do API trả (job.skills)
-  const infoBlock = (
+  // Thông tin chung (T35j): chỉ trường có thật của Job. Làm lại giao diện: mức lương, địa điểm, ngày đăng lên ngay dưới
+  // tên tin (hàng 3 ô, chỗ nhìn đầu tiên); khung bên phải chỉ còn kỹ năng chính do API trả (job.skills)
+  const facts = (
+    <dl className={styles.facts}>
+      {/* W5: mức lương đứng đầu, trống thì "Thỏa thuận" */}
+      <div className={styles.fact}>
+        <dt className={styles.infoTerm}>Mức lương</dt>
+        <dd className={`${styles.infoValue} ${styles.salary}`}>{salaryText(job.salary)}</dd>
+      </div>
+      <div className={styles.fact}>
+        <dt className={styles.infoTerm}>Địa điểm</dt>
+        <dd className={styles.infoValue}>{job.location || 'Chưa cập nhật'}</dd>
+      </div>
+      <div className={styles.fact}>
+        <dt className={styles.infoTerm}>Ngày đăng</dt>
+        <dd className={styles.infoValue}>
+          {formatDate(job.createdAt)}
+          {/* "hôm nay", "3 ngày trước"...; quá 30 ngày formatRelative trả ngày cụ thể thì không lặp lại */}
+          {!formatRelative(job.createdAt).includes('/') && ` (${formatRelative(job.createdAt)})`}
+        </dd>
+      </div>
+    </dl>
+  )
+
+  const infoBlock = job.skills && job.skills.length > 0 && (
     <section className={`${styles.box} ${styles.infoBox}`} aria-labelledby="job-info-title">
       <h2 id="job-info-title" className={styles.boxTitle}>
-        Thông tin chung
+        Kỹ năng chính
       </h2>
-      <dl className={styles.infoList}>
-        <div className={styles.infoRow}>
-          <dt className={styles.infoTerm}>Địa điểm</dt>
-          <dd className={styles.infoValue}>{job.location || 'Chưa cập nhật'}</dd>
-        </div>
-        <div className={styles.infoRow}>
-          <dt className={styles.infoTerm}>Ngày đăng</dt>
-          <dd className={styles.infoValue}>
-            {formatDate(job.createdAt)}
-            {/* "hôm nay", "3 ngày trước"...; quá 30 ngày formatRelative trả ngày cụ thể thì không lặp lại */}
-            {!formatRelative(job.createdAt).includes('/') && ` (${formatRelative(job.createdAt)})`}
-          </dd>
-        </div>
-        {job.skills && job.skills.length > 0 && (
-          <div className={styles.infoRow}>
-            <dt className={styles.infoTerm}>Kỹ năng chính</dt>
-            <dd className={styles.infoValue}>
-              <SkillTags skills={job.skills} />
-            </dd>
-          </div>
-        )}
-      </dl>
+      <SkillTags skills={job.skills} />
     </section>
   )
 
@@ -255,6 +258,7 @@ function JobDetail() {
               <Badge status="CLOSED">Đã đóng</Badge>
             </span>
           )}
+          {facts}
         </header>
 
         {/* Máy tính: một cột dính bên phải. Điện thoại: display: contents, các khung con xếp vào dòng chảy của trang */}

@@ -23,3 +23,17 @@
   height: 100%;
   background-color: var(--color-text-muted);
 }
+
+/* W11: bản nhỏ trên thẻ tin (tab Gợi ý theo CV): chữ 12px Mực đen, thanh 4px, cùng màu trung tính */
+.sm {
+  gap: var(--space-1);
+}
+
+.sm .text {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+}
+
+.sm .track {
+  height: var(--space-1);
+}

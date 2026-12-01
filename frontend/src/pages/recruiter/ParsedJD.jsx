@@ -19,6 +19,9 @@ import Textarea from '../../components/common/Textarea'
 import { useAuth } from '../../hooks/useAuth'
 import { getErrorMessage } from '../../utils/apiError'
 import { REQUIREMENT_TYPE_LABEL } from '../../utils/labels'
+
+// W9B: thứ tự nhóm như bảng đối chiếu (RequirementEvidenceMatrix)
+const REQUIREMENT_GROUP_ORDER = ['REQUIRED', 'PREFERRED', 'OPTIONAL']
 import { ROLES } from '../../utils/roles'
 import styles from './ParsedJD.module.css'
 
@@ -327,12 +330,34 @@ function ParsedJD({ jobId }) {
 
       {parsing ? (
         <Loading text="Đang phân tích yêu cầu..." />
-      ) : (
+      ) : requirements.length === 0 ? (
+        // W9B: trạng thái rỗng canh giữa trong khung; Phân tích / Thêm yêu cầu đã có nút ở đầu trang
         <Table
+          panel
           columns={columns}
-          data={requirements}
-          emptyText="Chưa có yêu cầu nào. Phân tích mô tả công việc hoặc thêm yêu cầu thủ công."
+          data={[]}
+          empty={{
+            title: 'Chưa có yêu cầu nào.',
+            text: 'Phân tích mô tả công việc hoặc thêm yêu cầu thủ công bằng các nút phía trên.',
+          }}
         />
+      ) : (
+        // W9B: chia nhóm Bắt buộc / Ưu tiên / Không bắt buộc như bảng đối chiếu (RequirementEvidenceMatrix),
+        // mỗi nhóm một bảng trong khung, tiêu đề nhóm kèm số yêu cầu; nhóm không có yêu cầu thì ẩn
+        <div className={styles.groups}>
+          {REQUIREMENT_GROUP_ORDER.map((type) => {
+            const rows = requirements.filter((item) => item.type === type)
+            if (rows.length === 0) return null
+            return (
+              <section key={type} className={styles.group} aria-label={REQUIREMENT_TYPE_LABEL[type]}>
+                <h2 className={styles.groupTitle}>
+                  {REQUIREMENT_TYPE_LABEL[type]} ({rows.length})
+                </h2>
+                <Table panel columns={columns} data={rows} />
+              </section>
+            )
+          })}
+        </div>
       )}
 
       {/* Phân tích lại: cảnh báo ghi đè chỉnh sửa tay */}

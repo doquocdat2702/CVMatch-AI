@@ -7,15 +7,17 @@ import Button from '../../components/common/Button'
 import Input from '../../components/common/Input'
 import Loading from '../../components/common/Loading'
 import Modal from '../../components/common/Modal'
-import Table from '../../components/common/Table'
 import Textarea from '../../components/common/Textarea'
+import RequirementPanel from '../../components/job/RequirementPanel'
 import { useAuth } from '../../hooks/useAuth'
 import { getErrorMessage } from '../../utils/apiError'
-import { REQUIREMENT_TYPE_LABEL } from '../../utils/labels'
 import { ROLES } from '../../utils/roles'
 import styles from './JobForm.module.css'
 
-const EMPTY_FORM = { title: '', location: '', description: '' }
+const EMPTY_FORM = { title: '', location: '', salary: '', description: '' }
+
+// Mức lương (W5): chữ tự do, tối đa 100 ký tự như cột Job.salary; để trống được (thẻ tin hiện "Thỏa thuận")
+const SALARY_MAX_LENGTH = 100
 
 // JD mẫu theo đúng cách bộ phân tích đọc JD (requirement.extractor.js, requirement.classifier.js)
 const JD_EXAMPLE = [
@@ -29,37 +31,14 @@ const JD_EXAMPLE = [
   '- Thưởng tháng 13, bảo hiểm đầy đủ',
 ].join('\n')
 
-const REQUIREMENT_COLUMNS = [
-  {
-    key: 'normalizedName',
-    title: 'Yêu cầu',
-    render: (requirement) => (
-      <div className={styles.requirementCell}>
-        <span className={styles.requirementName}>{requirement.normalizedName}</span>
-        <span className={styles.muted}>Câu gốc: {requirement.rawText}</span>
-      </div>
-    ),
-  },
-  {
-    key: 'type',
-    title: 'Loại',
-    render: (requirement) => (
-      <Badge status={requirement.type}>{REQUIREMENT_TYPE_LABEL[requirement.type] || requirement.type}</Badge>
-    ),
-  },
-  {
-    key: 'minYears',
-    title: 'Số năm tối thiểu',
-    align: 'right',
-    render: (requirement) =>
-      requirement.minYears ? `${requirement.minYears} năm` : <span className={styles.muted}>Không yêu cầu</span>,
-  },
-]
+const PARSE_LABEL = 'Phân tích mô tả thành yêu cầu'
 
 // Form tạo / sửa tin. jobId: không có = tạo mới; có = sửa (AppRouter gắn key theo jobId
 // để mỗi tin là một lần mount mới, không lẫn state của tin trước)
-// Dùng lại cho admin ở /admin/jobs/:id/edit (QA3): admin sửa được mọi tin nên bỏ bước kiểm người đăng,
-// link quay lại / yêu cầu theo khu /admin/jobs. Admin không có route tạo tin
+// Dùng lại cho admin ở /admin/jobs/:id/edit (QA3): admin sửa được mọi tin nên bỏ bước kiểm người đăng.
+// Admin không có route tạo tin.
+// W10: hai cột từ 1280px: trái là form tin + nút phân tích, phải là danh sách yêu cầu đã bóc tách
+// (RequirementPanel: đổi loại / sửa / xóa / thêm ngay tại đây). Trang /requirements (ParsedJD) vẫn giữ.
 function JobForm({ jobId }) {
   const isEdit = Boolean(jobId)
   const { role } = useAuth()
@@ -67,8 +46,10 @@ function JobForm({ jobId }) {
   const basePath = isAdmin ? '/admin/jobs' : '/recruiter/jobs'
   const navigate = useNavigate()
   const location = useLocation()
-  // Vừa tạo tin xong (trang tạo chuyển sang đây kèm state.created): báo đã tạo và hỏi phân tích JD
+  // Vừa tạo tin xong (trang tạo chuyển sang đây kèm state.created): báo đã tạo.
+  // state.autoParse (W10): tạo tin bằng nút Phân tích thì phân tích luôn, không hỏi lại
   const justCreated = Boolean(location.state && location.state.created)
+  const [autoParse, setAutoParse] = useState(Boolean(location.state && location.state.autoParse))
 
   // Chế độ sửa: tải tin, kiểm tra quyền sửa
   const [loading, setLoading] = useState(isEdit)
@@ -83,13 +64,14 @@ function JobForm({ jobId }) {
   const [saveError, setSaveError] = useState('')
   const [notice, setNotice] = useState(justCreated ? 'Đã tạo tin tuyển dụng.' : '')
 
-  // Hộp thoại "Phân tích JD ngay?": 'created' (vừa tạo) | 'changed' (vừa sửa JD) | null
-  const [askParse, setAskParse] = useState(justCreated ? 'created' : null)
+  // Hộp thoại: 'created' (vừa tạo, hỏi phân tích) | 'changed' (vừa sửa JD) | 'overwrite' (phân tích đè yêu cầu đang có)
+  const [askParse, setAskParse] = useState(justCreated && !autoParse ? 'created' : null)
   // JD đã đổi sau lần phân tích gần nhất: nhắc cho tới khi phân tích lại
   const [needsReparse, setNeedsReparse] = useState(false)
   const [parsing, setParsing] = useState(false)
-  const [parseError, setParseError] = useState('')
-  const [parseResult, setParseResult] = useState(null) // { count, mode, unresolvedCount }
+  const [unresolvedCount, setUnresolvedCount] = useState(0)
+  // Thông báo ở cột phải (kết quả phân tích, đổi loại, sửa, xóa, thêm): { type, text }
+  const [panelNotices, setPanelNotices] = useState([])
 
   // Xóa state.created khỏi lịch sử để tải lại trang không hỏi lại
   useEffect(() => {
@@ -111,7 +93,7 @@ function JobForm({ jobId }) {
           return
         }
         setSavedJob(job)
-        setForm({ title: job.title, location: job.location || '', description: job.description })
+        setForm({ title: job.title, location: job.location || '', salary: job.salary || '', description: job.description })
         setRequirements(job.requirements || [])
       })
       .catch((err) => {
@@ -131,37 +113,57 @@ function JobForm({ jobId }) {
     setFieldErrors((prev) => ({ ...prev, [name]: '' }))
   }
 
-  async function handleSubmit(event) {
-    event.preventDefault()
-    setSaveError('')
-    setNotice('')
-
+  // Kiểm form và trả payload; sai thì hiện lỗi dưới ô và trả null
+  function readPayload() {
     const payload = {
       title: form.title.trim(),
       location: form.location.trim(),
+      salary: form.salary.trim(),
       description: form.description.trim(),
     }
     const errors = {}
     if (!payload.title) errors.title = 'Vui lòng nhập tiêu đề tin tuyển dụng.'
     if (!payload.description) errors.description = 'Vui lòng nhập mô tả công việc.'
     setFieldErrors(errors)
-    if (Object.keys(errors).length > 0) return
+    return Object.keys(errors).length > 0 ? null : payload
+  }
 
+  // Tạo tin rồi sang trang sửa của tin vừa tạo (bấm Lưu lần nữa là cập nhật, không tạo tin trùng).
+  // thenParse: bấm "Phân tích mô tả thành yêu cầu" khi chưa có tin thì tạo tin trước, trang sửa phân tích luôn
+  async function create(payload, thenParse) {
     setSaving(true)
     try {
-      if (!isEdit) {
-        const result = await createJob(payload)
-        // Sang trang sửa của tin vừa tạo: bấm Lưu lần nữa là cập nhật, không tạo tin trùng
-        navigate(`/recruiter/jobs/${result.data.id}/edit`, { replace: true, state: { created: true } })
-        return
-      }
+      const result = await createJob(payload)
+      navigate(`/recruiter/jobs/${result.data.id}/edit`, {
+        replace: true,
+        state: { created: true, autoParse: thenParse },
+      })
+    } catch (err) {
+      setSaveError(getErrorMessage(err, 'Chưa lưu được tin tuyển dụng. Vui lòng thử lại.'))
+      setSaving(false)
+    }
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    setSaveError('')
+    setNotice('')
+    const payload = readPayload()
+    if (!payload) return
+
+    if (!isEdit) {
+      await create(payload, false)
+      return
+    }
+    setSaving(true)
+    try {
       const result = await updateJob(jobId, payload)
       setSavedJob((prev) => ({ ...prev, ...result.data }))
       setNotice('Đã lưu thay đổi.')
-      // JD đổi thì yêu cầu cũ không còn khớp: bỏ kết quả phân tích cũ và hỏi phân tích lại
+      // JD đổi thì yêu cầu cũ không còn khớp: hỏi phân tích lại
       if (result.data.requireReparse) {
         setNeedsReparse(true)
-        setParseResult(null)
+        setUnresolvedCount(0)
         setAskParse('changed')
       }
     } catch (err) {
@@ -173,28 +175,56 @@ function JobForm({ jobId }) {
 
   async function handleParse() {
     setAskParse(null)
-    setParseError('')
-    setParseResult(null)
+    setPanelNotices([])
+    setUnresolvedCount(0)
     setParsing(true)
     try {
       // Phân tích JD đã lưu, ghi đè toàn bộ yêu cầu cũ
       const result = await parseJD(jobId)
-      const { requirements: list, mode, unresolvedCount } = result.data
+      const { requirements: list, mode, unresolvedCount: unresolved } = result.data
       setRequirements(list)
       setNeedsReparse(false)
-      setParseResult({ count: list.length, mode, unresolvedCount })
+      // Chế độ rule: yêu cầu không có từ khóa bắt buộc / ưu tiên thì tạm để Ưu tiên (cảnh báo vàng ở cột phải)
+      setUnresolvedCount(mode === 'rule' ? unresolved : 0)
+      if (list.length === 0) {
+        setPanelNotices([
+          {
+            type: 'warning',
+            text: 'Chưa tách được yêu cầu nào. Kiểm tra mô tả công việc có mục "Yêu cầu công việc" và mỗi yêu cầu một dòng.',
+          },
+        ])
+      }
     } catch (err) {
-      setParseError(getErrorMessage(err, 'Chưa phân tích được yêu cầu. Vui lòng thử lại.'))
+      setPanelNotices([{ type: 'error', text: getErrorMessage(err, 'Chưa phân tích được yêu cầu. Vui lòng thử lại.') }])
     } finally {
       setParsing(false)
     }
   }
 
-  const backLink = (
-    <Link className={styles.backLink} to={basePath}>
-      Quay lại danh sách tin
-    </Link>
-  )
+  // Tin vừa tạo bằng nút Phân tích: tải xong thì phân tích một lần
+  useEffect(() => {
+    if (!autoParse || loading || !savedJob) return
+    setAutoParse(false)
+    handleParse()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoParse, loading, savedJob])
+
+  function handleParseClick() {
+    setNotice('')
+    if (!isEdit) {
+      setSaveError('')
+      const payload = readPayload()
+      if (payload) create(payload, true)
+      return
+    }
+    // Đã có yêu cầu (có thể đã sửa tay): hỏi trước khi thay toàn bộ
+    if (requirements.length > 0) {
+      setAskParse('overwrite')
+      return
+    }
+    handleParse()
+  }
+
   const pageTitle = isEdit ? 'Sửa tin tuyển dụng' : 'Tạo tin tuyển dụng'
 
   if (loading) {
@@ -204,7 +234,6 @@ function JobForm({ jobId }) {
   if (loadError || forbidden) {
     return (
       <>
-        {backLink}
         <h1>{pageTitle}</h1>
         <p className={styles.alertError} role="alert">
           {forbidden ? 'Chỉ người đăng tin mới sửa được tin tuyển dụng này.' : loadError}
@@ -216,9 +245,30 @@ function JobForm({ jobId }) {
   // Ô JD đang khác JD đã lưu: phải lưu trước rồi mới phân tích (backend phân tích JD đã lưu)
   const jdDirty = isEdit && savedJob && form.description.trim() !== savedJob.description
 
+  let parseHint = null
+  if (!isEdit) parseHint = 'Tin được tạo trước, sau đó hệ thống tách yêu cầu từ mô tả.'
+  else if (jdDirty) parseHint = 'Lưu thay đổi mô tả công việc trước khi phân tích.'
+
+  const modalCopy = {
+    created: {
+      title: 'Phân tích yêu cầu ngay?',
+      text: 'Đã tạo tin tuyển dụng. Phân tích yêu cầu để đối chiếu với hồ sơ ứng viên.',
+      confirm: 'Phân tích ngay',
+    },
+    changed: {
+      title: 'Phân tích lại yêu cầu?',
+      text: 'Mô tả công việc vừa thay đổi nên yêu cầu cũ không còn khớp. Phân tích lại sẽ thay toàn bộ yêu cầu cũ.',
+      confirm: 'Phân tích ngay',
+    },
+    overwrite: {
+      title: 'Phân tích lại yêu cầu?',
+      text: `Phân tích lại sẽ thay toàn bộ ${requirements.length} yêu cầu hiện tại, kể cả các yêu cầu đã sửa tay. Thao tác này không hoàn tác được.`,
+      confirm: 'Phân tích lại',
+    },
+  }[askParse || 'created']
+
   return (
     <>
-      {backLink}
       <div className={styles.titleRow}>
         <h1 className={styles.pageTitle}>{pageTitle}</h1>
         {savedJob && !savedJob.isOpen && <Badge status="CLOSED">Đã đóng</Badge>}
@@ -230,7 +280,7 @@ function JobForm({ jobId }) {
         </p>
       )}
 
-      <div className={styles.layout}>
+      <div className={styles.split}>
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
           {saveError && (
             <p className={styles.alertError} role="alert">
@@ -248,6 +298,17 @@ function JobForm({ jobId }) {
             disabled={saving}
           />
           <Input
+            label="Mức lương"
+            name="salary"
+            maxLength={SALARY_MAX_LENGTH}
+            placeholder="Ví dụ: 15 - 25 triệu, hoặc Thỏa thuận"
+            hint="Để trống thì tin hiện “Thỏa thuận”."
+            value={form.salary}
+            onChange={handleChange}
+            error={fieldErrors.salary}
+            disabled={saving}
+          />
+          <Input
             label="Địa điểm làm việc"
             name="location"
             maxLength={255}
@@ -261,12 +322,45 @@ function JobForm({ jobId }) {
             name="description"
             required
             rows={18}
-            hint="Viết theo gợi ý bên cạnh để tách yêu cầu chính xác hơn."
+            hint="Viết theo gợi ý bên dưới để tách yêu cầu chính xác hơn."
             value={form.description}
             onChange={handleChange}
             error={fieldErrors.description}
             disabled={saving}
           />
+
+          <div className={styles.parseBlock}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={handleParseClick}
+              loading={parsing}
+              disabled={saving || jdDirty}
+            >
+              {parsing ? 'Đang phân tích...' : PARSE_LABEL}
+            </Button>
+            {parseHint && <p className={styles.muted}>{parseHint}</p>}
+          </div>
+          {needsReparse && (
+            <p className={styles.alertWarning} role="status">
+              Mô tả công việc đã thay đổi sau lần phân tích gần nhất. Vui lòng phân tích lại yêu cầu.
+            </p>
+          )}
+
+          {/* Gợi ý viết JD (trước W10 là cột bên phải), thu gọn để cột trái không quá dài */}
+          <details className={styles.tips}>
+            <summary className={styles.tipsTitle}>Gợi ý cách viết mô tả công việc</summary>
+            <ul className={styles.tipsList}>
+              <li>Có mục "Yêu cầu công việc" hoặc "Yêu cầu:". Mục "Quyền lợi", "Phúc lợi" không được phân tích.</li>
+              <li>Mỗi yêu cầu một dòng, bắt đầu bằng dấu "-" hoặc "•".</li>
+              <li>Yêu cầu bắt buộc: dùng "Tối thiểu", "Bắt buộc", "Thành thạo", "Phải có".</li>
+              <li>Yêu cầu ưu tiên: dùng "Ưu tiên", "là lợi thế", "Biết thêm".</li>
+              <li>Ghi rõ số năm: "Tối thiểu 2 năm kinh nghiệm kế toán tổng hợp".</li>
+            </ul>
+            <p className={styles.tipsLabel}>Ví dụ</p>
+            <pre className={styles.example}>{JD_EXAMPLE}</pre>
+          </details>
+
           <div className={styles.actions}>
             <Button type="submit" loading={saving}>
               {saving ? 'Đang lưu...' : isEdit ? 'Lưu thay đổi' : 'Tạo tin'}
@@ -277,92 +371,33 @@ function JobForm({ jobId }) {
           </div>
         </form>
 
-        <aside className={styles.tips} aria-labelledby="jd-tips-title">
-          <h2 id="jd-tips-title" className={styles.tipsTitle}>
-            Gợi ý cách viết mô tả công việc
-          </h2>
-          <ul className={styles.tipsList}>
-            <li>Có mục "Yêu cầu công việc" hoặc "Yêu cầu:". Mục "Quyền lợi", "Phúc lợi" không được phân tích.</li>
-            <li>Mỗi yêu cầu một dòng, bắt đầu bằng dấu "-" hoặc "•".</li>
-            <li>Yêu cầu bắt buộc: dùng "Tối thiểu", "Bắt buộc", "Thành thạo", "Phải có".</li>
-            <li>Yêu cầu ưu tiên: dùng "Ưu tiên", "là lợi thế", "Biết thêm".</li>
-            <li>Ghi rõ số năm: "Tối thiểu 2 năm kinh nghiệm kế toán tổng hợp".</li>
-          </ul>
-          <p className={styles.tipsLabel}>Ví dụ</p>
-          <pre className={styles.example}>{JD_EXAMPLE}</pre>
-        </aside>
+        <RequirementPanel
+          jobId={isEdit ? jobId : null}
+          requirements={requirements}
+          onChange={setRequirements}
+          busy={parsing}
+          unresolvedCount={unresolvedCount}
+          notices={panelNotices}
+          onNotices={setPanelNotices}
+        />
       </div>
-
-      {isEdit && (
-        <section className={styles.section} aria-labelledby="requirements-title">
-          <div className={styles.sectionHeader}>
-            <h2 id="requirements-title">Yêu cầu tách từ mô tả công việc</h2>
-            <div className={styles.sectionActions}>
-              {/* Bảng dưới chỉ đọc; đổi loại, thêm, xóa yêu cầu ở trang riêng (T34) */}
-              <Link className={styles.secondaryLink} to={`${basePath}/${jobId}/requirements`}>
-                Chỉnh sửa yêu cầu
-              </Link>
-              <Button variant="secondary" onClick={handleParse} loading={parsing} disabled={jdDirty}>
-                {parsing ? 'Đang phân tích...' : requirements.length > 0 ? 'Phân tích lại yêu cầu' : 'Phân tích yêu cầu'}
-              </Button>
-            </div>
-          </div>
-
-          {jdDirty && <p className={styles.muted}>Lưu thay đổi mô tả công việc trước khi phân tích.</p>}
-          {needsReparse && (
-            <p className={styles.alertWarning} role="status">
-              Mô tả công việc đã thay đổi sau lần phân tích gần nhất. Vui lòng phân tích lại yêu cầu.
-            </p>
-          )}
-          {parseError && (
-            <p className={styles.alertError} role="alert">
-              {parseError}
-            </p>
-          )}
-          {parseResult && (
-            <p className={styles.alertSuccess} role="status">
-              {parseResult.count > 0
-                ? `Đã phân tích, tìm được ${parseResult.count} yêu cầu.`
-                : 'Chưa tách được yêu cầu nào. Kiểm tra mô tả công việc có mục "Yêu cầu công việc" và mỗi yêu cầu một dòng.'}
-            </p>
-          )}
-          {/* Chế độ rule: yêu cầu không có từ khóa bắt buộc / ưu tiên thì tạm để Ưu tiên */}
-          {parseResult && parseResult.mode === 'rule' && parseResult.unresolvedCount > 0 && (
-            <p className={styles.alertWarning} role="status">
-              {parseResult.unresolvedCount} yêu cầu chưa phân loại chắc chắn, đang để Ưu tiên. Vui lòng kiểm tra lại.
-            </p>
-          )}
-
-          {parsing ? (
-            <Loading text="Đang phân tích yêu cầu..." />
-          ) : (
-            <Table
-              columns={REQUIREMENT_COLUMNS}
-              data={requirements}
-              emptyText="Chưa có yêu cầu. Ứng viên chỉ được đối chiếu sau khi phân tích yêu cầu."
-            />
-          )}
-        </section>
-      )}
 
       <Modal
         open={askParse !== null}
         onClose={() => setAskParse(null)}
-        title={askParse === 'changed' ? 'Phân tích lại yêu cầu?' : 'Phân tích yêu cầu ngay?'}
+        title={modalCopy.title}
         footer={
           <>
             <Button variant="secondary" onClick={() => setAskParse(null)}>
-              Để sau
+              {askParse === 'overwrite' ? 'Hủy' : 'Để sau'}
             </Button>
-            <Button onClick={handleParse}>Phân tích ngay</Button>
+            <Button variant={askParse === 'overwrite' ? 'danger' : 'primary'} onClick={handleParse}>
+              {modalCopy.confirm}
+            </Button>
           </>
         }
       >
-        <p className={styles.modalText}>
-          {askParse === 'changed'
-            ? 'Mô tả công việc vừa thay đổi nên yêu cầu cũ không còn khớp. Phân tích lại sẽ thay toàn bộ yêu cầu cũ.'
-            : 'Đã tạo tin tuyển dụng. Phân tích yêu cầu để đối chiếu với hồ sơ ứng viên.'}
-        </p>
+        <p className={styles.modalText}>{modalCopy.text}</p>
       </Modal>
     </>
   )

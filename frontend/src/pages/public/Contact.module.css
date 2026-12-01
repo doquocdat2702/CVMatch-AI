@@ -1,20 +1,95 @@
-.intro {
-  margin: 0 0 var(--space-6);
-  color: var(--color-text-muted);
+/* Trang Liên hệ (làm lại theo yêu cầu chủ dự án): rộng hết vùng nội dung, các phần cách nhau 48px */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
 }
 
-/* Nhãn nhỏ màu Chì, giá trị bên dưới (giống trang Giới thiệu) */
+/* Từ 901px: khung liên hệ (dính khi cuộn) bên trái, câu hỏi thường gặp bên phải */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (min-width: 901px) {
+  .columns {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .contactCard {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-5));
+  }
+}
+
+/* ===== Khung liên hệ: tờ Giấy, vạch trên Xanh mực 3px như khung chi nhánh ===== */
+.contactCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-top: var(--border-accent-width) solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+
+.cardTitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-2xl);
+  font-weight: var(--weight-semibold);
+}
+
+/* Email, điện thoại: chữ lớn để bấm / chép nhanh */
+.primary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.primaryRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.bigLink {
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.bigLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Giờ làm việc, trụ sở, website: nhãn trên, giá trị dưới, ngăn với kênh chính bằng vạch Viền */
 .details {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  max-width: var(--form-max);
   margin: 0;
+  padding-top: var(--space-5);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.primary + .details {
+  margin-top: 0;
 }
 
 .term {
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
   font-weight: var(--weight-semibold);
   color: var(--color-text-muted);
 }
@@ -24,11 +99,25 @@
   overflow-wrap: anywhere;
 }
 
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
 .link {
   color: var(--color-primary);
 }
 
-.link:focus-visible {
+.link:hover {
+  color: var(--color-primary-hover);
+}
+
+.bigLink:focus-visible,
+.link:focus-visible,
+.question:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-primary);
   outline-offset: var(--focus-ring-offset);
 }
@@ -36,4 +125,124 @@
 .empty {
   margin: 0;
   color: var(--color-text-muted);
+}
+
+/* ===== Câu hỏi thường gặp: danh sách mở / đóng, ngăn nhau bằng vạch Viền (không chia thẻ) ===== */
+.faqSection,
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.sectionTitle {
+  margin: 0;
+}
+
+.faq {
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+
+.faqItem + .faqItem {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+/* Dòng câu hỏi: chữ đậm, dấu +/- vẽ bằng CSS ở bên phải (thay tam giác mặc định) */
+.question {
+  position: relative;
+  display: block;
+  padding: var(--space-4) calc(var(--space-7) + var(--space-2)) var(--space-4) var(--space-5);
+  font-weight: var(--weight-semibold);
+  list-style: none;
+  cursor: pointer;
+  border-radius: var(--radius-lg);
+}
+
+.question::-webkit-details-marker {
+  display: none;
+}
+
+.question:hover {
+  color: var(--color-primary);
+}
+
+.question::before,
+.question::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: var(--space-5);
+  width: var(--space-3);
+  height: calc(var(--border-width) * 2);
+  background-color: currentColor;
+  transform: translateY(-50%);
+}
+
+.question::after {
+  transform: translateY(-50%) rotate(90deg);
+  transition: transform var(--duration-fast) ease;
+}
+
+.faqItem[open] > .question::after {
+  transform: translateY(-50%) rotate(0deg);
+}
+
+.answer {
+  max-width: var(--text-measure);
+  margin: 0;
+  padding: 0 var(--space-5) var(--space-5);
+  color: var(--color-text-muted);
+}
+
+.privacy {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-muted);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .question::after {
+    transition: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .page {
+    gap: var(--space-6);
+  }
+
+  .contactCard {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .question {
+    min-height: var(--touch-target);
+    padding-left: var(--space-4);
+  }
+
+  .answer {
+    padding: 0 var(--space-4) var(--space-4);
+  }
+
+  .bigLink {
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+  }
 }

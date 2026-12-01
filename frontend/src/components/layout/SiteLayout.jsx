@@ -36,7 +36,8 @@ function SiteLayout() {
   const returnState = { from: `${location.pathname}${location.search}` }
 
   return (
-    <div className={styles.layout}>
+    // data-layout="site" (W6): bo góc 12px, đổ bóng, icon chức năng chỉ áp trong bố cục này, khu HR / Admin không đổi
+    <div className={styles.layout} data-layout="site">
       <header className={styles.header}>
         <div className={styles.bar}>
           <div className={styles.brand}>

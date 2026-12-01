@@ -7,22 +7,27 @@
   background-color: var(--color-surface);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
+  box-shadow: var(--shadow-1); /* W9A */
 }
 
+/* W9A: nhãn kiểu .label dùng chung (12px in hoa, Chì 6.44:1) */
 .label {
   margin: 0;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  font-weight: var(--weight-medium);
+  font-size: var(--label-size);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
   color: var(--color-text-muted);
 }
 
 /* Cỡ 21px dành cho số liệu trang Tổng quan (design.md mục 4); chữ số đều để các ô so được với nhau */
+/* W9A: con số 30px đậm 700 Mực đen */
 .value {
   margin: 0;
-  font-size: var(--text-xl);
-  line-height: var(--leading-xl);
-  font-weight: var(--weight-semibold);
+  font-size: var(--stat-size);
+  line-height: var(--stat-leading);
+  font-weight: var(--weight-bold);
   font-variant-numeric: tabular-nums;
   color: var(--color-text);
 }
@@ -31,7 +36,7 @@
 .empty {
   margin: 0;
   font-size: var(--text-sm);
-  line-height: var(--leading-xl);
+  line-height: var(--stat-leading);
   color: var(--color-text-muted);
 }
 

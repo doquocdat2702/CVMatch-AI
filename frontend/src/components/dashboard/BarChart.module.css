@@ -74,13 +74,14 @@
   z-index: 1;
 }
 
-/* Thanh tối đa 24px, bo 4px ở đầu trên, vuông ở đáy */
+/* W9B: thanh tối đa 48px (gấp đôi 24px trước đây), bo 4px ở đầu trên, vuông ở đáy; khoảng cách giữa các cột
+   đều vì mỗi cột chiếm đều bề ngang và thanh căn giữa cột */
 .bar {
   display: block;
   width: 100%;
-  max-width: var(--space-5);
+  max-width: var(--space-7);
   background-color: var(--color-primary);
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  border-radius: calc(var(--radius-sm) / 2) calc(var(--radius-sm) / 2) 0 0;
   transition: background-color var(--duration-fast) ease;
 }
 
@@ -180,15 +181,14 @@
   color: var(--color-text-muted);
 }
 
+/* W9B: không có dữ liệu thì một dòng Chì canh giữa trong khung của biểu đồ (khung đã có viền nên không viền thêm) */
 .empty {
   margin: 0;
-  padding: var(--space-6) var(--space-4);
+  padding: var(--space-7) var(--space-4);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
   text-align: center;
   color: var(--color-text-muted);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-md);
 }
 
 /* Bảng số liệu chỉ dành cho trình đọc màn hình */

@@ -3,6 +3,7 @@
   background-color: var(--color-surface);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
+  box-shadow: var(--shadow-1); /* W9A: toàn hệ thống */
 }
 
 /* Hai khối liền nhau cách bằng khoảng giữa các mục */
@@ -15,12 +16,22 @@
   max-width: calc(var(--form-max) + var(--space-5) * 2);
 }
 
+/* W9A: tiêu đề Panel 16px đậm */
 .title {
   margin: 0 0 var(--space-4);
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+  font-weight: var(--weight-semibold);
 }
 
 @media (max-width: 900px) {
   .panel {
     padding: var(--space-4);
   }
+}
+
+/* W9B: khu HR / Admin (MainLayout): Panel dạng form tối đa 720px, căn giữa trong vùng nội dung */
+:global([data-layout='main']) .form {
+  max-width: var(--main-form-max);
+  margin-inline: auto;
 }

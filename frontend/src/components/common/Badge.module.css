@@ -1,13 +1,14 @@
 /* Nhãn chữ nhật có viền, giống nhãn đóng trên hồ sơ (không bo tròn kiểu viên thuốc) */
 .badge {
   display: inline-block;
-  padding: 0 var(--space-2);
+  /* W9A: viên thuốc, đệm 3px 10px; giữ 4 màu và nhãn chữ đã chốt */
+  padding: calc(var(--space-1) - var(--border-width)) calc(var(--space-2) + var(--space-1) / 2);
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
   font-weight: var(--weight-semibold);
   white-space: nowrap;
   border: var(--border-width) solid;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
 }
 
 .success {

@@ -19,9 +19,9 @@
 }
 
 /* Ô lọc trạng thái (chỉ trang admin, QA3): cùng độ rộng với một ô lọc ở trang Đơn ứng tuyển */
+/* W9B: bộ lọc nằm trong thanh công cụ của bảng */
 .filters {
-  max-width: calc(var(--form-max) / 2);
-  margin-bottom: var(--space-4);
+  width: min(100%, calc(var(--form-max) / 2));
 }
 
 /* Link dạng nút chính */
@@ -63,7 +63,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--space-1);
+  gap: var(--space-3); /* W9B: thao tác canh phải, cách nhau 12px */
 }
 
 /* Link cùng kiểu với nút ghost cỡ nhỏ trong bảng */

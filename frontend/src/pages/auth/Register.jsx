@@ -7,6 +7,7 @@ import { getRoleHome } from '../../utils/roles'
 import { MIN_PASSWORD_LENGTH, isValidEmail } from '../../utils/validation'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import AuthLayout from './AuthLayout'
+import PasswordInput from './PasswordInput'
 import styles from './Auth.module.css'
 
 const EMPTY_FORM = { fullName: '', email: '', password: '', confirmPassword: '' }
@@ -107,8 +108,9 @@ function Register() {
   }
 
   return (
-    <AuthLayout>
-      <h1 className={styles.title}>Đăng ký tài khoản ứng viên</h1>
+    <AuthLayout tab="register" from={from}>
+      {/* Tab "Đăng ký ứng viên" đã nói tên trang: h1 chỉ cho trình đọc màn hình */}
+      <h1 className={styles.srOnly}>Đăng ký tài khoản ứng viên</h1>
 
       {error && (
         <p className={styles.alertError} role="alert">
@@ -121,7 +123,13 @@ function Register() {
           <label className={styles.label} htmlFor="register-fullName">
             Họ và tên
           </label>
-          <input type="text" autoComplete="name" maxLength={255} {...inputProps('fullName')} />
+          <input
+            type="text"
+            autoComplete="name"
+            maxLength={255}
+            placeholder="Nhập họ và tên của bạn"
+            {...inputProps('fullName')}
+          />
           {renderFieldError('fullName')}
         </div>
 
@@ -129,7 +137,13 @@ function Register() {
           <label className={styles.label} htmlFor="register-email">
             Email
           </label>
-          <input type="email" autoComplete="email" maxLength={191} {...inputProps('email')} />
+          <input
+            type="email"
+            autoComplete="email"
+            maxLength={191}
+            placeholder="Nhập email của bạn"
+            {...inputProps('email')}
+          />
           {renderFieldError('email')}
         </div>
 
@@ -137,30 +151,34 @@ function Register() {
           <label className={styles.label} htmlFor="register-password">
             Mật khẩu
           </label>
-          <input type="password" autoComplete="new-password" {...inputProps('password')} />
+          <PasswordInput
+            label="Mật khẩu"
+            autoComplete="new-password"
+            placeholder={`Ít nhất ${MIN_PASSWORD_LENGTH} ký tự`}
+            {...inputProps('password')}
+          />
           {renderFieldError('password')}
         </div>
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="register-confirmPassword">
-            Xác nhận mật khẩu
+            Nhập lại mật khẩu
           </label>
-          <input type="password" autoComplete="new-password" {...inputProps('confirmPassword')} />
+          <PasswordInput label="Nhập lại mật khẩu" autoComplete="new-password" {...inputProps('confirmPassword')} />
           {renderFieldError('confirmPassword')}
         </div>
 
         <button className={styles.button} type="submit" disabled={submitting}>
-          {submitting ? 'Đang đăng ký...' : 'Đăng ký'}
+          {submitting ? 'Đang tạo tài khoản...' : 'Tạo tài khoản ứng viên'}
         </button>
       </form>
 
-      <p className={styles.note}>
+      <p className={styles.switchNote}>
         Đã có tài khoản?{' '}
         <Link className={styles.link} to="/login" state={from ? { from } : undefined}>
           Đăng nhập
         </Link>
       </p>
-      <p className={styles.note}>Tài khoản nhà tuyển dụng do quản trị viên cấp, không đăng ký tại đây.</p>
     </AuthLayout>
   )
 }

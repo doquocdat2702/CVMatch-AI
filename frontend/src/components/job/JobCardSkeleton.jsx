@@ -9,12 +9,15 @@ function JobCardSkeleton({ count = 4, columns = 2, text = 'Đang tải tin tuy�
       <span className={styles.srOnly}>{text}</span>
       <ul className={columns === 3 ? `${styles.grid} ${styles.grid3}` : styles.grid} aria-hidden="true">
         {Array.from({ length: count }, (_, index) => (
+          // W11: cùng bố cục với thẻ thật (không còn ô logo)
           <li key={index} className={`${styles.card} ${styles.skeletonCard}`}>
-            <span className={`${styles.bone} ${styles.boneTitle}`} />
-            <span className={`${styles.bone} ${styles.boneMeta}`} />
-            <span className={`${styles.bone} ${styles.boneLine}`} />
-            <span className={`${styles.bone} ${styles.boneLineShort}`} />
-            <span className={`${styles.bone} ${styles.boneFooter}`} />
+            <div className={styles.body}>
+              <span className={`${styles.bone} ${styles.boneTitle}`} />
+              <span className={`${styles.bone} ${styles.boneMeta}`} />
+              <span className={`${styles.bone} ${styles.boneLine}`} />
+              <span className={`${styles.bone} ${styles.boneLineShort}`} />
+              <span className={`${styles.bone} ${styles.boneFooter}`} />
+            </div>
           </li>
         ))}
       </ul>

@@ -4,9 +4,13 @@
 }
 
 /* Ô chọn tin rộng bằng form, không kéo hết trang */
+/* W9B: ô chọn tin nằm trong thanh công cụ của bảng (lúc đang tải / lỗi thì đứng riêng phía trên) */
 .filter {
-  max-width: var(--form-max);
-  margin-bottom: var(--space-4);
+  width: min(100%, var(--form-max));
+}
+
+.filter + * {
+  margin-top: var(--space-4);
 }
 
 .name {
@@ -67,4 +71,29 @@
   border: var(--border-width) solid var(--color-danger-border);
   border-radius: var(--radius-sm);
   overflow-wrap: anywhere;
+}
+
+/* W9B: link dạng nút chính (hành động của trạng thái rỗng) */
+.primaryLink {
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-height);
+  padding: 0 var(--space-4);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-on-primary);
+  text-decoration: none;
+  background-color: var(--color-primary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-1);
+}
+
+.primaryLink:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.primaryLink:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
 }

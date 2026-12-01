@@ -138,21 +138,48 @@ function RecommendedCandidates() {
       </>
     )
   } else if (jobs.length === 0) {
+    // W9B: trạng thái rỗng canh giữa trong khung, có hành động
     content = (
-      <div className={styles.empty}>
-        <p className={styles.emptyText}>Chưa có tin tuyển dụng nào.</p>
-        <Link className={styles.link} to="/recruiter/jobs/new">
-          Đăng tin tuyển dụng
-        </Link>
-      </div>
+      <Table
+        panel
+        columns={columns}
+        data={[]}
+        empty={{
+          title: 'Chưa có tin tuyển dụng nào.',
+          text: 'Tạo tin và phân tích yêu cầu để xem ứng viên gợi ý.',
+          action: (
+            <Link className={styles.primaryLink} to="/recruiter/jobs/new">
+              Tạo tin mới
+            </Link>
+          ),
+        }}
+      />
     )
   } else {
-    let candidates
+    // W9B: ô chọn tin có sẵn nằm trong thanh công cụ ngay trên bảng
+    const filter = (
+      <div className={styles.filter}>
+        <Select
+          label="Tin tuyển dụng"
+          name="jobId"
+          options={jobs.map((job) => ({ value: String(job.id), label: jobOptionLabel(job) }))}
+          value={jobId}
+          onChange={handleJobChange}
+        />
+      </div>
+    )
+
     if (result.key !== requestKey) {
-      candidates = <Loading text="Đang đối chiếu ứng viên..." />
-    } else if (result.error) {
-      candidates = (
+      content = (
         <>
+          {filter}
+          <Loading text="Đang đối chiếu ứng viên..." />
+        </>
+      )
+    } else if (result.error) {
+      content = (
+        <>
+          {filter}
           <p className={styles.alertError} role="alert">
             {result.error}
           </p>
@@ -163,24 +190,39 @@ function RecommendedCandidates() {
       )
     } else if (result.data.message) {
       // Tin chưa có yêu cầu nào: chưa có gì để đối chiếu
-      candidates = (
-        <div className={styles.empty}>
-          <p className={styles.emptyText}>{result.data.message}.</p>
-          <Link className={styles.link} to={`/recruiter/jobs/${jobId}/requirements`}>
-            Phân tích hoặc thêm yêu cầu
-          </Link>
-        </div>
+      content = (
+        <Table
+          panel
+          columns={columns}
+          data={[]}
+          toolbar={filter}
+          empty={{
+            title: `${result.data.message}.`,
+            text: 'Phân tích mô tả công việc hoặc thêm yêu cầu để đối chiếu với hồ sơ ứng viên.',
+            action: (
+              <Link className={styles.primaryLink} to={`/recruiter/jobs/${jobId}/requirements`}>
+                Phân tích hoặc thêm yêu cầu
+              </Link>
+            ),
+          }}
+        />
       )
     } else {
       // Mỗi ứng viên một hàng: dùng mã hồ sơ ứng viên làm key của hàng
       const rows = result.data.items.map((item) => ({ ...item, id: item.candidate.id }))
       const { pageItems, page: currentPage, totalPages } = paginate(rows, page)
-      candidates = (
+      content = (
         <>
           <Table
+            panel
             columns={columns}
             data={pageItems}
-            emptyText="Chưa có ứng viên nào có CV đã phân tích."
+            toolbar={filter}
+            summary={rows.length > 0 ? `Hiển thị ${pageItems.length} trong ${rows.length}` : null}
+            empty={{
+              title: 'Chưa có ứng viên nào có CV đã phân tích.',
+              text: 'Ứng viên sẽ hiện ở đây sau khi tải CV lên và phân tích CV.',
+            }}
           />
           <div className={styles.pagination}>
             <Pagination page={currentPage} totalPages={totalPages} onChange={handlePageChange} />
@@ -190,21 +232,6 @@ function RecommendedCandidates() {
         </>
       )
     }
-
-    content = (
-      <>
-        <div className={styles.filter}>
-          <Select
-            label="Tin tuyển dụng"
-            name="jobId"
-            options={jobs.map((job) => ({ value: String(job.id), label: jobOptionLabel(job) }))}
-            value={jobId}
-            onChange={handleJobChange}
-          />
-        </div>
-        {candidates}
-      </>
-    )
   }
 
   return (

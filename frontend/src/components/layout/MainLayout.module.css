@@ -17,8 +17,10 @@
   padding: var(--space-6);
 }
 
+/* W4: căn giữa vùng nội dung trong phần bên phải Sidebar (trước để trống một khoảng lớn bên phải ở màn rộng) */
 .inner {
   max-width: var(--content-max);
+  margin-inline: auto;
 }
 
 @media (max-width: 900px) {

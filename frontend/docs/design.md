@@ -89,6 +89,8 @@ Chữ thường cần ≥ 4.5:1. Viền ô nhập và viền focus (thành phầ
 | Tên CV trên dòng CV đang chọn của hộp ứng tuyển (Mực đen trên Xanh nhạt, T35g) | 14.44:1 | Đạt |
 | Ngày tải trên dòng CV đang chọn (Chì trên Xanh nhạt, T35g) | 5.65:1 | Đạt |
 | Ô chữ viết tắt khu Tài khoản (`#0A4FA0` trên Xanh nhạt, T35g) | 6.98:1 | Đạt |
+| Thẻ tin khi rê chuột (W4): tiêu đề Mực đen / tóm tắt, địa điểm, ngày đăng Chì trên Xanh nhạt; viền Xanh mực | 14.44 / 5.65 / viền 5.30:1 với Nền | Đạt |
+| Dòng giá trị ở khối mở đầu (Xanh nhạt trên Xanh mực, chữ thường 16px, W4) | 4.99:1 | Đạt |
 | Chữ disabled trên nền disabled | 3.13:1 | WCAG miễn cho thành phần bị vô hiệu |
 
 ## 3. Font
@@ -123,7 +125,7 @@ Theo thang cổ điển 12 – 14 – 16 – 18 – 21 – 24 – 36.
 | `--text-sm` / `--leading-sm` | 14 / 21 | Bảng, nhãn form, menu, nút |
 | `--text-md` / `--leading-md` | 16 / 26 | Đoạn văn, ô nhập (16px để điện thoại không tự zoom) |
 | `--text-lg` / `--leading-lg` | 18 / 27 | Tiêu đề mục (h2), tiêu đề modal |
-| `--text-xl` / `--leading-xl` | 21 / 30 | Số liệu ở trang Tổng quan |
+| `--text-xl` / `--leading-xl` | 21 / 30 | Số liệu ở trang Tổng quan; W4: tiêu đề mục của trang chủ ("Vị trí đang tuyển", "Về <tên công ty>", "Quy trình ứng tuyển") và tiêu đề thẻ tin |
 | `--text-2xl` / `--leading-2xl` | 24 / 32 | Tiêu đề trang h1 (serif) |
 | `--text-3xl` / `--leading-3xl` | 36 / 44 | Chỉ khối điểm nhấn: trang đăng nhập, việc làm công khai; tên tin ở trang chi tiết tin (T35f) |
 | `--text-4xl` / `--leading-4xl` | 48 / 64 | Chỉ tên công ty ở khối mở đầu trang chủ trên máy tính (T35f); dưới 900px dùng 36 / 44 |
@@ -183,13 +185,15 @@ Theo thang cổ điển 12 – 14 – 16 – 18 – 21 – 24 – 36.
 
 - `MainLayout` = `Header` + `Sidebar` + vùng nội dung, **chỉ cho nhà tuyển dụng và quản trị viên** (từ T35d).
   Header bắt đầu bằng Logo (T35e) thay cho tên hệ thống dạng chữ; nút Đăng xuất về `/` (bố cục khách).
-  Nội dung căn trái, rộng tối đa `--content-max` 1200px; form rộng tối đa `--form-max` 640px.
+  Nội dung rộng tối đa `--content-max` 1200px, căn giữa trong phần bên phải Sidebar (W4, `margin-inline: auto`;
+  trước căn trái, để trống hơn 400px bên phải ở 1920px); form rộng tối đa `--form-max` 640px.
 - Phân tách các phần bằng tiêu đề và khoảng trắng, không bằng card.
 - Menu đang chọn: nền Xanh nhạt, chữ `#0A4FA0` đậm 600, vạch trái 3px Xanh mực
   (vạch giúp nhận ra mục đang chọn mà không cần phân biệt màu).
 - Dưới 900px: sidebar thành hàng menu nằm dưới header, tự xuống dòng; không cuộn ngang trang.
 - Media query không dùng được biến CSS, nên 2 mốc cố định là **900px** (bố cục) và **768px** (form 2 cột).
-  Lưới thẻ tin (trang chủ, tab Gợi ý; T35f thay cho lưới 3 cột của T31): 1 cột đến 900px, 2 cột từ 901px.
+  Lưới thẻ tin (`JobCardList`, trang chủ; T35f thay cho lưới 3 cột của T31): 1 cột đến 900px, 2 cột từ 901px,
+  **3 cột từ 1400px** (W4, mốc thứ ba chỉ dùng cho lưới này). Thẻ của tab Gợi ý là danh sách riêng, không theo mốc này.
   Mục "Vị trí khác đang tuyển" ở trang chi tiết tin: 3 cột từ 901px.
 - Tương tự, `@page` (bản in CV, T29b) ghi số trực tiếp: khổ A4, lề 15mm, khớp `--print-page-width` và
   `--print-page-margin` trong variables.css.
@@ -249,18 +253,24 @@ Theo thang cổ điển 12 – 14 – 16 – 18 – 21 – 24 – 36.
 │ Cơ hội nghề nghiệp tại                          (18px đậm 500, Xanh nhạt) │
 │ Công ty TNHH ABC                                  (serif 48px, chữ trắng) │
 │ 29 vị trí đang tuyển                                         (Xanh nhạt) │
+│ Các vị trí đang tuyển thuộc nhiều phòng ban...   (W4: 16px, Xanh nhạt)   │
 │ ┌ dải Giấy ─────────────────────────────────────────────────────────────┐ │
 │ │ Tên vị trí, ví dụ: Kế toán                                    [ Tìm ] │ │
 │ └───────────────────────────────────────────────────────────────────────┘ │
 │███████████████████████████████████████████████████████████████████████████│
 │ Tất cả (29)   Gợi ý theo CV của bạn (17)          (khách: h2 "Vị trí đang tuyển") │
 │ Tải CV để ứng tuyển nhanh và xem gợi ý việc làm theo hồ sơ. Tải CV lên   │ chỉ ứng viên chưa có CV phân tích
-│ ┌ thẻ Giấy ────────────────────┐ ┌──────────────────────────────┐         │
-│ │ Kế toán tổng hợp (serif 18)  │ │ ...                          │         │ 2 cột từ 901px
-│ │ Hà Nội                       │ │                              │         │
-│ │ Tóm tắt JD 2 dòng...         │ │                              │         │
-│ │ Đăng 3 ngày trước  [Đã ứng tuyển] │                          │         │
-│ └──────────────────────────────┘ └──────────────────────────────┘         │
+│ ┌ thẻ Giấy ──────────────┐ ┌────────────────────┐ ┌────────────────────┐  │
+│ │ Kế toán tổng hợp (21)  │ │ ...                │ │ ...                │  │ 2 cột từ 901px,
+│ │ [Excel] [MISA]         │ │                    │ │                    │  │ 3 cột từ 1400px (W4)
+│ │ Tóm tắt JD 2 dòng...   │ │                    │ │                    │  │
+│ │ Hà Nội  Đăng 3 ngày trước  [Đã ứng tuyển]   │ │                    │  │
+│ └────────────────────────┘ └────────────────────┘ └────────────────────┘  │
+│ ─── dải Giấy tràn bề ngang (W4) ──────────────────────────────────────── │
+│ Về Công ty TNHH ABC (h2 21px)                                            │
+│ Giới thiệu công ty, tối đa 4 dòng...                    Tìm hiểu thêm    │
+│ ──────────────────────────────────────────────────────────────────────── │
+│ ┌ Quy trình ứng tuyển (tờ Giấy trên nền Nền) ───────────────────────────┐ │
 ```
 
 - Khối mở đầu dùng chung cho khách và ứng viên, chữ căn trái thẳng mép nội dung. Tràn hết bề ngang bằng margin âm
@@ -269,6 +279,10 @@ Theo thang cổ điển 12 – 14 – 16 – 18 – 21 – 24 – 36.
 - h1 gồm câu dẫn + tên công ty (`GET /company/public`, lỗi thì tên hệ thống); đang tải thì giữ chỗ để chữ không nhảy.
   "N vị trí đang tuyển": tổng số tin đang mở, không theo bộ lọc.
 - "N vị trí đang tuyển" 21px đậm 600 (T35j, dưới 900px 18px), Xanh nhạt trên Xanh mực (4.99:1).
+- W4: dưới số vị trí có một dòng giá trị 16px chữ thường, Xanh nhạt (4.99:1, đạt AA chữ thường), rộng tối đa
+  `--text-measure`: "Các vị trí đang tuyển thuộc nhiều phòng ban khác nhau. Mỗi tin nêu rõ yêu cầu để bạn biết cần chuẩn
+  bị gì trước khi nộp hồ sơ." (không "chúng tôi", quy ước T35h).
+- W4: đệm trên dưới của khối mở đầu 36px (`--space-6` + `--space-1`, trước 48px); dưới 900px 24px (trước 32px).
 - Tìm kiếm (T35g bỏ ô địa điểm): một ô + nút Tìm trong một dải Giấy, dải là khung của ô (ô không viền riêng, viền
   focus vẽ vào trong). Placeholder (T35j) "Vị trí hoặc kỹ năng, ví dụ: React, Kiểm thử". Dùng tham số `keyword` của
   `GET /jobs` (T35j: khớp tiêu đề HOẶC tên / alias Skill trong yêu cầu của tin), nằm trên URL
@@ -279,16 +293,27 @@ Theo thang cổ điển 12 – 14 – 16 – 18 – 21 – 24 – 36.
   (`aria-pressed`, nền Giấy chữ Xanh mực) thì bấm lại để bỏ.
 - Đang lọc: dòng "3 vị trí khớp với “kế toán”" + nút ghost "Xóa bộ lọc". Không có kết quả: khối rỗng
   "Không có vị trí nào khớp với “...”." + "Thử tên vị trí hoặc kỹ năng khác." + nút "Xóa bộ lọc".
-- Thẻ tin (`JobCard`): tiêu đề font giao diện 18px đậm 600 (T35j, trước là serif), địa điểm 14px đậm 500, hàng nhãn
-  kỹ năng (`SkillTags`, T35j: tối đa 4 nhãn + "+n", nhãn 12px đậm 500 Mực đen trên Nền, viền Viền, bo 4px),
-  đoạn đầu JD 1 dòng (T35j, `line-clamp`, Chì),
-  "Đăng hôm nay / hôm qua / X ngày trước / ngày dd/mm/yyyy" 12px Chì, Badge "Đã ứng tuyển" ở chân thẻ.
+- Thẻ tin (`JobCard`, W4): tiêu đề font giao diện **21px** đậm 600 (`--text-xl`; T35j 18px, trước nữa là serif),
+  hàng nhãn kỹ năng (`SkillTags`, T35j: tối đa 4 nhãn + "+n", nhãn 12px đậm 500 Mực đen trên Nền, viền Viền, bo 4px),
+  đoạn đầu JD **2 dòng** (`line-clamp`, Chì; T35j 1 dòng), hàng cuối gồm địa điểm 14px đậm 500 + "Đăng hôm nay / hôm
+  qua / X ngày trước / ngày dd/mm/yyyy" 14px Chì cùng một hàng, Badge "Đã ứng tuyển" dồn sang phải.
   Một link duy nhất ở tiêu đề phủ kín thẻ bằng `::after`; viền focus vẽ trên lớp phủ (bao cả thẻ).
-  Rê chuột: viền Xanh mực, không bóng, chuyển 150ms (`--duration-base`). Công ty không lặp lại trên thẻ (một công ty).
+  Rê chuột (W4): viền Xanh mực (5.69:1) + nền Xanh nhạt (chữ Mực đen 14.44:1, Chì 5.65:1), không bóng, không nhấc
+  thẻ, chuyển 150ms (`--duration-base`). Công ty không lặp lại trên thẻ (một công ty). Model Job không có hình thức
+  làm việc nên thẻ không có dòng này.
 - Đang tải: khung xương (`JobCardSkeleton`) cùng lưới và cỡ với thẻ thật, thanh `--color-hover` mờ - rõ chậm;
   `prefers-reduced-motion` thì đứng yên. Trình đọc màn hình đọc câu ẩn "Đang tải việc làm...".
-- Mỗi trang 10 thẻ (`CARD_PAGE_SIZE`, 5 hàng của lưới 2 cột); bảng của HR giữ 9 dòng (`PAGE_SIZE`).
+- Mỗi trang 12 thẻ (`CARD_PAGE_SIZE`, W4 đổi từ 10: 6 hàng của lưới 2 cột, 4 hàng của lưới 3 cột, hàng cuối không
+  lẻ thẻ; tab Gợi ý chia trang phía client cùng số này); bảng của HR giữ 9 dòng (`PAGE_SIZE`).
   Đổi trang thì cuộn tới đầu danh sách, không cuộn lên tận khối mở đầu.
+- Tiêu đề mục của trang chủ (W4): "Vị trí đang tuyển", "Về <tên công ty>", "Quy trình ứng tuyển" 21px (`--text-xl`,
+  một bậc trên h2 chung 18px) để đứng trên chữ của thẻ tin.
+- Nhịp nền (W4), chỉ ở SiteLayout: khối mở đầu Xanh mực -> danh sách trên Nền -> dải Giấy "Về <tên công ty>" tràn
+  bề ngang (viền Viền trên dưới) -> Quy trình ứng tuyển (tờ Giấy) trên Nền -> footer Giấy. Không thêm màu mới.
+- Khối "Về <tên công ty>" (W4, khách và ứng viên): ngay sau danh sách, trước Quy trình ứng tuyển. `description` của
+  `GET /company/public`, giữ xuống dòng, tối đa 4 dòng (`line-clamp`), rộng tối đa `--text-measure`, link "Tìm hiểu
+  thêm" sang `/about`. `description` rỗng (hoặc không tải được) thì không render khối, không để khung trống.
+  Dải tràn bề ngang cùng cách với khối mở đầu (margin âm `calc(50% - 50vw)` + padding bù), đệm 48px (32px dưới 900px).
 - Khối "Quy trình ứng tuyển" (T35j, chỉ khách và ứng viên) dưới danh sách: tờ Giấy, h2, 4 bước đánh số, mỗi bước
   một câu 16px đậm 500. Số thứ tự chỉ do `<ol>` sinh ra (CSS counter vẽ ô vuông 40px nền Xanh nhạt chữ `#0A4FA0` ở
   `::before`), không in số bằng tay. 4 cột trên máy tính (ô số trên, câu dưới); dưới 900px xếp dọc, ô số bên trái.
@@ -544,6 +569,33 @@ Sidebar chính   ┌ tóm tắt (Giấy) ──────┐  Hồ sơ (serif 
   - Không sinh trang cuối chỉ có nền: `min-height` một trang A4 chỉ áp trên màn hình, khi in `min-height: 0`; đã kiểm
     bằng PDF khi bật dần 0 -> 8 mục kinh nghiệm ở cả 3 mẫu (mọi trang đều có chữ).
 
+### Trang công khai và trang ứng viên: nới quy tắc trang trí (W6)
+
+**Trang công khai được dùng bo góc 12px, 2 cấp đổ bóng và icon chức năng; khu HR/Admin giữ nguyên quy tắc T27 không
+bóng, không icon.**
+
+- Phạm vi: chỉ trong `SiteLayout` (khách, ứng viên). Phần tử gốc của SiteLayout có `data-layout="site"`; mọi quy
+  tắc dưới đây viết dạng `:global([data-layout='site']) .x` nên Panel, thẻ tin, ô tìm dùng chung ở MainLayout (khu
+  Tài khoản HR / Admin, HR / Admin xem "/") không đổi.
+- Vẫn giữ: không gradient nhiều màu, không emoji, không mascot, không băng chuyền ảnh, mọi màu lấy từ variables.css,
+  mọi cặp màu đạt WCAG AA.
+- Bo góc: thẻ tin và `Panel` 12px (`--radius-lg`).
+- Đổ bóng, 2 biến duy nhất (không đặt bóng rời trong từng file): `--shadow-1` (bóng nghỉ, `0 1px 2px` + `0 1px 3px`
+  Mực đen 6% / 4%) cho thẻ tin và Panel; `--shadow-2` (rê chuột) cho thẻ tin, kèm viền Xanh mực và nền Xanh nhạt
+  (W4). Không dịch chuyển thẻ.
+- Icon chức năng: SVG viết tay ngay trong component, 16px, `stroke="currentColor"`, `aria-hidden`. Chỉ 4 chỗ: địa
+  điểm, mức lương, thời gian đăng ở hàng cuối thẻ tin, kính lúp trong ô tìm của khối mở đầu. Không thêm icon ở chỗ
+  nào khác. Ngoài SiteLayout các icon này ẩn (`display: none`).
+- Khối mở đầu trang chủ: "N vị trí đang tuyển" thành huy hiệu dạng viên thuốc phía trên tên công ty (`--radius-pill`,
+  nền `--color-on-primary-fill` trắng 10%, viền `--color-on-primary-line` trắng 35%, chữ trắng 14px đậm 600:
+  **4.72:1**; nền trắng 15% chỉ 4.29:1 nên không dùng); bỏ dòng 21px dưới tên công ty. Họa tiết nền: 3 hình tròn
+  `--color-hero-pattern` (Xanh mực đậm 7%) dồn bên phải, không chồng nhau, chỉ ở khối tràn bề ngang của SiteLayout.
+  Họa tiết chỉ làm nền tối hơn: chữ trắng 5.69:1 (5.84:1 trên hình tròn), chữ Xanh nhạt 4.99:1 (5.12:1).
+- Tiêu đề "Vị trí đang tuyển (N)": số trong ngoặc chữ Chì, không đậm, là tổng tin đang mở.
+- Dải số liệu dưới khối mở đầu (số vị trí, số địa điểm, tin trong 7 ngày): KHÔNG làm. `GET /jobs` chỉ trả tổng số
+  tin và danh sách phân trang (tối đa 50 tin / lần), không có số địa điểm hay số tin 7 ngày; tính phía client phải
+  tải toàn bộ tin bằng thêm truy vấn, trái điều kiện của task.
+
 ### Trang của ứng viên: quy tắc chung (T35f)
 
 - Đầu trang `PageHeader`: h1 serif + một câu mô tả màu Chì, nút phụ (nếu có) bên phải.
@@ -567,7 +619,8 @@ Sidebar chính   ┌ tóm tắt (Giấy) ──────┐  Hồ sơ (serif 
   Dưới 900px bảng thành thẻ xếp dọc: tên + bằng chứng, dòng "Nguồn [Badge]  Trạng thái [Badge]" có nhãn nhỏ, thao tác cuối.
 - Mỗi mục có Badge nguồn bằng chữ tiếng Việt (`PROFILE_SOURCE_LABEL`: Từ điển / AI / Tự nhập, xám xanh) và Badge
   trạng thái "Đã xác nhận" (xanh lá) / "Chưa xác nhận" (vàng).
-- Chi tiết đối chiếu (T35j): đầu trang là khối "Kết quả đối chiếu" (tờ Giấy rộng `--form-max`): `CoverageBar` + đếm
+- Chi tiết đối chiếu (T35j): đầu trang là khối "Kết quả đối chiếu" (tờ Giấy; W4: rộng bằng hai bảng đối chiếu bên
+  dưới để mép thẳng hàng, trước giới hạn `--form-max`): `CoverageBar` + đếm
   theo trạng thái "n có bằng chứng · n chưa chắc chắn · n không tìm thấy" (ô vuông 8px cùng tông chữ của Badge).
   Không có khối chú thích riêng: Badge trạng thái trong bảng là `MatchStatusBadge` (một câu chú thích mỗi trạng thái;
   quy tắc đầy đủ ở `docs/cach-phan-tich-va-doi-chieu.md` mục 8.4). Rê chuột: thuộc tính `title`. Bấm (cảm ứng / bàn
@@ -639,22 +692,47 @@ Sidebar chính   ┌ tóm tắt (Giấy) ──────┐  Hồ sơ (serif 
   cột "Tin tuyển dụng" sau cột Ứng viên: tên tin là link tới trang sửa tin, tin đã đóng có dòng 12px Chì "Đã đóng".
   Chọn một tin thì ẩn cột này, như trước (coverage giảm dần, phân trang phía client).
 
-### Trang đăng nhập (khối điểm nhấn)
+### Trang đăng nhập, đăng ký (làm lại theo bản mẫu của chủ dự án)
+
+Dùng chung `pages/auth/AuthLayout.jsx` cho Đăng nhập, Đăng ký, Quên mật khẩu, Đặt lại mật khẩu. Trang 403 / 404 vẫn là
+thẻ ở giữa.
 
 ```
-┌────────────────────────┬──────────────────────────┐
-│ nền Xanh mực           │  [T] Tuyển dụng DMatch   │  Logo (T35e)
-│                        │  Đăng nhập               │
-│ Tuyển dụng DMatch      │  [Email             ]    │
-│ serif 36, chữ trắng    │  [Mật khẩu          ]    │
-│ một câu giới thiệu     │  [    Đăng nhập     ]    │
-└────────────────────────┴──────────────────────────┘
+nền Nền + quầng xanh rất nhạt (--color-hero-glow-*, như khối mở đầu trang chủ)
+┌──────────────────────────────────────┬──────────────────────────────┐
+│ [D] DMatch  [DTSOFTWARE]             │ ┌──────────────────────────┐ │
+│                                      │ │ Đăng nhập │ Đăng ký ứng viên│
+│ Cổng tuyển dụng DTSOFTWARE           │ │ ───────── (gạch 2px)     │ │
+│ serif 48px, Mực đen                  │ │ Email                    │ │
+│ một đoạn giới thiệu 18px, Chì        │ │ [Nhập email của bạn    ] │ │
+│ [icon] Tải CV một lần, ...           │ │ Mật khẩu   Quên mật khẩu?│ │
+│ [icon] Xem yêu cầu nào ...           │ │ [                  Hiện] │ │
+│ [icon] Theo dõi trạng thái đơn ...   │ │ [      Đăng nhập       ] │ │
+│                                      │ │   Chưa có tài khoản? ... │ │
+│                                      │ └──────────────────────────┘ │
+└──────────────────────────────────────┴──────────────────────────────┘
 ```
 
-Trên điện thoại, khối Xanh mực thành dải phía trên form; Logo ở đầu cột form chỉ còn ô chữ dưới 768px. Tên hệ thống lấy từ `VITE_APP_NAME`
-(mặc định "Tuyển dụng DMatch").
-T35j: Đăng ký, Quên mật khẩu, Đặt lại mật khẩu dùng chung bố cục này qua `pages/auth/AuthLayout.jsx` (trước là thẻ ở
-giữa trang). Trang không có câu phụ thì form cách tiêu đề 24px. Trang 403 / 404 vẫn là thẻ ở giữa.
+- Cột trái: Logo + ô tên công ty (`companyDisplayName` của `GET /company/public`, viền Viền đậm), dòng chữ lớn
+  "Cổng tuyển dụng <tên công ty>" (Source Serif 48px, là `<p>`, không phải h1), một đoạn giới thiệu, 3 điều ứng viên
+  làm được, mỗi dòng một icon.
+- **3 icon ở cột trái (ngoại lệ đã duyệt)**: hồ sơ, danh sách có dấu tích, cặp tài liệu. SVG viết tay 20px, nét
+  `currentColor` Xanh mực trong ô 36px nền Xanh nhạt (4.99:1), `aria-hidden` vì chữ đi kèm đã đủ nghĩa. Không thư
+  viện icon, không thêm icon ở chỗ khác của trang.
+- Khung form bên phải: Giấy, viền Viền, bo `--radius-lg`, bóng `--shadow-2`, rộng tối đa `--auth-panel-max` (480px).
+- Tab "Đăng nhập | Đăng ký ứng viên" chỉ ở 2 trang này: là 2 link (2 trang riêng), `aria-current="page"` ở trang đang
+  mở; tab đang mở chữ Mực đen đậm + gạch dưới 2px Xanh mực, tab còn lại chữ Chì (6.44:1). Đổi tab chuyển tiếp trang
+  cần quay lại (`state.from`). h1 của 2 trang chỉ cho trình đọc màn hình vì tab đã nói tên trang; Quên / Đặt lại mật
+  khẩu không có tab, giữ h1 hiện.
+- Ô mật khẩu (`pages/auth/PasswordInput.jsx`) có nút chữ "Hiện" / "Ẩn" bên phải trong ô (Xanh mực, `aria-pressed`),
+  cùng cách với `ChangePasswordForm`, không dùng icon con mắt.
+- Nút chính rộng hết khung. Dòng "Đã có tài khoản? Đăng nhập" / "Chưa có tài khoản? Đăng ký ứng viên" canh phải.
+- Nội dung canh từ trên xuống (đệm trên `max(48px, 12vh)`), không canh giữa theo chiều dọc: khung Đăng ký cao hơn
+  Đăng nhập, canh giữa thì đổi tab cả trang nhảy lên xuống.
+- Dưới 1100px chữ lớn về 36px. Dưới 900px xếp dọc, cột trái chỉ giữ Logo + dòng chữ lớn (24px), ẩn đoạn giới thiệu và
+  3 dòng icon để form hiện ngay.
+- Câu chữ: không "nội bộ" (ứng viên là người ngoài công ty), không hứa "chính xác / bảo mật tuyệt đối", không câu "tài
+  khoản nhà tuyển dụng do quản trị viên cấp" (đã bỏ ở W2).
 
 ## 7. Bảng (`Table`)
 
@@ -775,6 +853,6 @@ giữa trang). Trang không có câu phụ thì form cách tiêu đề 24px. Tra
   CandidateMatrixModal, trang Ứng viên gợi ý), /privacy và /terms; KHÔNG hiện ở các màn hình ứng viên, kể cả khối
   Quy trình ứng tuyển trên trang chủ. Một màn hình ứng viên tối đa một câu phụ.
 - AI chỉ hỗ trợ: kết quả phân tích luôn đi kèm bằng chứng, không trình bày như quyết định.
-- Không dùng: gradient, emoji, icon (trừ chuông thông báo, 3 icon footer và 2 icon liên kết của mẫu CV Chuyên
-  nghiệp), mũi tên "→" trong nút,
+- Không dùng: gradient, emoji, icon (trừ chuông thông báo, 3 icon footer, 2 icon liên kết của mẫu CV Chuyên
+  nghiệp, 4 icon trang công khai của W6 và 3 icon cột trái trang đăng nhập / đăng ký), mũi tên "→" trong nút,
   nhãn viết hoa phía trên tiêu đề, card đổ bóng cho từng phần.

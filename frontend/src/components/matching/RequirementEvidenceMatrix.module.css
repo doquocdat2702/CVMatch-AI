@@ -78,3 +78,175 @@
   line-height: var(--leading-xs);
   color: var(--color-text-muted);
 }
+
+/* ===== Sổ đối chiếu (layout="ledger", chỉ trang Chi tiết đối chiếu của ứng viên) =====
+   Mỗi dòng: yêu cầu | đường nối | bằng chứng | Badge. Đường nối mang trạng thái bằng HÌNH, không chỉ bằng màu:
+   nét liền + chấm đặc = Có bằng chứng; nét đứt + vòng = Chưa chắc chắn; chỉ một vòng rỗng sát yêu cầu = Không tìm thấy.
+   Màu nét lấy đúng chữ của Badge tương ứng (xanh lá 6.5:1, vàng đậm 7.1:1, xám xanh 7.9:1 trên Giấy) */
+
+.ledgerHead,
+.ledgerRow {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr) calc(var(--space-8) + var(--space-5)) minmax(0, 1.15fr)
+    calc(var(--space-8) * 2 + var(--space-4));
+  column-gap: var(--space-4);
+}
+
+/* Tiêu đề hai cột: chữ nhỏ Chì, thẳng hàng với nội dung trong khung nhóm */
+.ledgerHead {
+  padding: 0 var(--space-5);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+}
+
+/* Mỗi nhóm là một tờ: Giấy, viền Viền, bo 16px, bóng nghỉ nhẹ (W6) */
+.ledger {
+  margin: 0;
+  padding: 0 var(--space-5);
+  list-style: none;
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+
+.ledgerRow {
+  align-items: start;
+  padding: var(--space-4) 0;
+}
+
+.ledgerRow + .ledgerRow {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+/* Đường nối: canh với dòng chữ đầu tiên của hai bên */
+.connector {
+  position: relative;
+  height: var(--leading-md);
+}
+
+.connectorLine {
+  position: absolute;
+  top: 50%;
+  right: var(--space-2);
+  left: var(--space-1);
+  border-top: calc(var(--border-width) * 2) solid transparent;
+  transform: translateY(-50%);
+}
+
+.connectorDot {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: var(--space-3);
+  height: var(--space-3);
+  border: calc(var(--border-width) * 2) solid currentColor;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  transform: translateY(-50%);
+}
+
+.ledgerSUPPORTED .connector {
+  color: var(--color-success-text);
+}
+
+.ledgerSUPPORTED .connectorLine {
+  border-top-color: currentColor;
+}
+
+.ledgerSUPPORTED .connectorDot {
+  background-color: currentColor;
+}
+
+.ledgerUNCERTAIN .connector {
+  color: var(--color-warning-text);
+}
+
+.ledgerUNCERTAIN .connectorLine {
+  border-top-style: dashed;
+  border-top-color: currentColor;
+}
+
+/* Không tìm thấy: không nét, chỉ một vòng rỗng ở đầu sát yêu cầu (chưa nối được tới hồ sơ) */
+.ledgerNOT_FOUND .connector {
+  color: var(--color-neutral-text);
+}
+
+.ledgerNOT_FOUND .connectorDot {
+  right: auto;
+  left: var(--space-1);
+}
+
+.evidence {
+  min-width: 0;
+}
+
+/* Badge canh phải cột cuối; câu chú thích (bấm Badge) xuống dòng trong cột */
+.ledgerStatus {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.ledgerEmpty {
+  margin: 0;
+  padding: var(--space-5);
+  color: var(--color-text-muted);
+  background-color: var(--color-surface);
+  border: var(--border-width) dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+}
+
+/* Trong sổ, cột Yêu cầu không cần bề rộng tối thiểu của bảng (không cuộn ngang) */
+.ledgerRow .requirementCell {
+  min-width: 0;
+}
+
+/* Máy tính bảng / điện thoại: mỗi dòng xếp dọc. Đường nối thành vạch dọc bên trái phần bằng chứng
+   (liền / đứt / mảnh màu Viền), Badge lên cùng hàng với yêu cầu */
+@media (max-width: 900px) {
+  .ledgerHead {
+    display: none;
+  }
+
+  .ledger {
+    padding: 0 var(--space-4);
+  }
+
+  .ledgerRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-2);
+  }
+
+  .ledgerRow .requirementCell {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .ledgerStatus {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .connector {
+    display: none;
+  }
+
+  .evidence {
+    grid-column: 1 / -1;
+    padding-left: var(--space-3);
+    border-left: calc(var(--border-width) * 2) solid var(--color-border);
+  }
+
+  .ledgerSUPPORTED .evidence {
+    border-left-color: var(--color-success-text);
+  }
+
+  .ledgerUNCERTAIN .evidence {
+    border-left-style: dashed;
+    border-left-color: var(--color-warning-text);
+  }
+}

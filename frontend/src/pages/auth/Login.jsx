@@ -5,6 +5,7 @@ import { getErrorMessage } from '../../utils/apiError'
 import { belongsToOtherRole, getRoleHome } from '../../utils/roles'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import AuthLayout from './AuthLayout'
+import PasswordInput from './PasswordInput'
 import styles from './Auth.module.css'
 
 // Chỉ nhận đường dẫn nội bộ ("/jobs/5"), không nhận "//site-khac.com", "/\site-khac.com" hay URL đầy đủ,
@@ -75,9 +76,9 @@ function Login() {
   }
 
   return (
-    <AuthLayout>
-      <h1 className={styles.title}>Đăng nhập</h1>
-      <p className={styles.subtitle}>Dành cho ứng viên, nhà tuyển dụng và quản trị viên.</p>
+    <AuthLayout tab="login" from={from}>
+      {/* Tab "Đăng nhập" đã nói tên trang: h1 chỉ cho trình đọc màn hình */}
+      <h1 className={styles.srOnly}>Đăng nhập</h1>
 
       {notice && !error && <p className={styles.alertSuccess}>{notice}</p>}
       {error && (
@@ -97,6 +98,7 @@ function Login() {
             type="email"
             name="email"
             autoComplete="email"
+            placeholder="Nhập email của bạn"
             value={form.email}
             onChange={handleChange}
             disabled={submitting}
@@ -112,10 +114,10 @@ function Login() {
               Quên mật khẩu?
             </Link>
           </div>
-          <input
+          <PasswordInput
+            label="Mật khẩu"
             id="login-password"
             className={styles.input}
-            type="password"
             name="password"
             autoComplete="current-password"
             value={form.password}
@@ -129,11 +131,11 @@ function Login() {
         </button>
       </form>
 
-      <p className={styles.note}>
-        Chưa có tài khoản ứng viên?{' '}
+      <p className={styles.switchNote}>
+        Chưa có tài khoản?{' '}
         {/* Chuyển tiếp trang cần quay lại để ứng viên mới đăng ký xong cũng về đúng job */}
         <Link className={styles.link} to="/register" state={from ? { from } : undefined}>
-          Đăng ký
+          Đăng ký ứng viên
         </Link>
       </p>
     </AuthLayout>

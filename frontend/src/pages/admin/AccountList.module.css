@@ -51,7 +51,13 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
   align-items: end;
   gap: var(--space-4);
+  width: 100%;
   margin-bottom: var(--space-4);
+}
+
+/* W9B: trong thanh công cụ của bảng thì không cần khoảng dưới */
+[class*="_toolbar_"] .filters {
+  margin-bottom: 0;
 }
 
 .filterActions {
@@ -96,7 +102,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--space-1);
+  gap: var(--space-3); /* W9B: thao tác canh phải, cách nhau 12px */
   white-space: nowrap;
 }
 

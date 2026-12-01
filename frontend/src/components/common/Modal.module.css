@@ -17,8 +17,9 @@
   max-width: var(--modal-max);
   max-height: calc(100vh - 2 * var(--space-4));
   background-color: var(--color-surface);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-modal);
+  /* W9A: bo --radius-lg, bóng --shadow-2, lớp phủ rgba(20,32,46,.5) (--color-overlay) */
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
 }
 
 /* Modal rộng cho nội dung dạng bảng */

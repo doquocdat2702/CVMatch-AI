@@ -7,19 +7,23 @@
   padding: 0 var(--space-4);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
-  font-weight: var(--weight-medium);
+  /* W9A: đậm 600, bo --radius-md */
+  font-weight: var(--weight-semibold);
   white-space: nowrap;
   border: var(--border-width) solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition:
     background-color var(--duration-fast) ease,
-    border-color var(--duration-fast) ease;
+    border-color var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease;
 }
 
+/* W9A: vòng mềm --ring, giữ viền focus 2px Xanh mực để đủ tương phản cho người dùng bàn phím */
 .button:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-primary);
   outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring);
 }
 
 .sm {
@@ -29,10 +33,12 @@
 
 /* Hover chỉ áp dụng khi nút còn bấm được */
 
+/* Chữ trắng trên Xanh mực 5.69:1, khi rê chuột trên #084C9E 8.27:1 */
 .primary {
   color: var(--color-on-primary);
   background-color: var(--color-primary);
   border-color: var(--color-primary);
+  box-shadow: var(--shadow-1);
 }
 
 .primary:hover:not(:disabled) {
@@ -40,14 +46,15 @@
   border-color: var(--color-primary-hover);
 }
 
+/* W9A: nút phụ nền Giấy, viền Viền, chữ Mực đen; rê chuột nền Nền */
 .secondary {
   color: var(--color-text);
   background-color: var(--color-surface);
-  border-color: var(--color-border-strong);
+  border-color: var(--color-border);
 }
 
 .secondary:hover:not(:disabled) {
-  background-color: var(--color-hover);
+  background-color: var(--color-bg);
 }
 
 .danger {

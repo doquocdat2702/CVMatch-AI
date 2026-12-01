@@ -70,7 +70,7 @@
   background-color: var(--color-surface);
   border: var(--border-width) solid var(--color-border);
   border-bottom: none;
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 
 /* Tên tin là điểm nhấn của trang: serif 36px */
@@ -79,6 +79,37 @@
   font-size: var(--text-3xl);
   line-height: var(--leading-3xl);
   overflow-wrap: anywhere;
+}
+
+/* Mức lương, địa điểm, ngày đăng ngay dưới tên tin: 3 ô ngang, ngăn bằng vạch Viền; nhãn 12px Chì trên, giá trị dưới */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) 0;
+  margin: var(--space-5) 0 0;
+  padding: var(--space-4) 0 0;
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: 0 var(--space-5);
+}
+
+.fact:first-child {
+  padding-left: 0;
+}
+
+.fact + .fact {
+  border-left: var(--border-width) solid var(--color-border);
+}
+
+.fact .salary {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
 }
 
 .meta {
@@ -98,7 +129,9 @@
   overflow-wrap: anywhere;
   background-color: var(--color-surface);
   border: var(--border-width) solid var(--color-border);
-  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  /* Bóng nghỉ (W6) dưới cả tờ tin: đặt ở nửa dưới để không vẽ bóng lên đường nối hai nửa */
+  box-shadow: var(--shadow-1);
 }
 
 /* ===== Khung bên phải ===== */
@@ -119,7 +152,8 @@
   padding: var(--space-5);
   background-color: var(--color-surface);
   border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
 }
 
 /* ApplyAction chưa hiện gì trong lúc kiểm tra đơn: ẩn khung trống */
@@ -144,20 +178,7 @@
   color: var(--color-primary);
 }
 
-/* Thông tin chung (T35j): nhãn 12px Chì bên trên, giá trị bên dưới */
-.infoList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin: 0;
-}
-
-.infoRow {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
+/* Nhãn 12px Chì bên trên, giá trị bên dưới (hàng 3 ô dưới tên tin) */
 .infoTerm {
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
@@ -170,6 +191,12 @@
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
   overflow-wrap: anywhere;
+}
+
+/* Mức lương (W5): đậm, Xanh mực (5.69:1 trên Giấy), cùng kiểu với hàng cuối của thẻ tin */
+.salary {
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary);
 }
 
 .fullButton {
@@ -226,7 +253,22 @@
     order: 1;
     padding: var(--space-5) var(--space-4);
     border-bottom: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-1);
+  }
+
+  /* Điện thoại: 3 ô xếp dọc, bỏ vạch ngăn dọc */
+  .facts {
+    flex-direction: column;
+  }
+
+  .fact,
+  .fact:first-child {
+    padding: 0;
+  }
+
+  .fact + .fact {
+    border-left: none;
   }
 
   .title {
@@ -252,7 +294,7 @@
   .body {
     order: 4;
     padding: var(--space-5) var(--space-4);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
   }
 
   /* Thanh dính đáy: tràn hết bề ngang (bù lề --space-4 của vùng nội dung), viền trên Viền đậm, không bóng.

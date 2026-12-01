@@ -41,7 +41,7 @@
 /* Trang hiện tại: nền Xanh nhạt, chữ đậm */
 .current {
   font-weight: var(--weight-semibold);
-  color: var(--color-primary-soft-text);
+  color: var(--color-primary); /* W9A: chữ Xanh mực trên Xanh nhạt 4.99:1 */
   background-color: var(--color-primary-soft);
   border-color: var(--color-primary-soft);
   cursor: default;

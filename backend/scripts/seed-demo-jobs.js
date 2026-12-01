@@ -646,11 +646,16 @@ async function main() {
   }
 }
 
-main()
-  .catch((err) => {
-    console.error(`Dừng: ${err.message}`);
-    process.exitCode = 1;
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+// Chỉ chạy khi gọi trực tiếp; scripts/seed-demo-candidates.js (D2) nạp file này để đọc danh sách tin mẫu
+if (require.main === module) {
+  main()
+    .catch((err) => {
+      console.error(`Dừng: ${err.message}`);
+      process.exitCode = 1;
+    })
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}
+
+module.exports = { DEMO_JOBS, LEGACY_DEMO_TITLES };

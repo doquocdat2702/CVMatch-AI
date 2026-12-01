@@ -1,20 +1,44 @@
+/* W9B: thanh trên cùng của MainLayout cao 56px, nền Giấy, viền dưới Viền */
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  height: var(--header-height);
+  height: var(--main-header-height);
   padding: 0 var(--space-5);
   background-color: var(--color-surface);
   border-bottom: var(--border-width) solid var(--color-border);
 }
 
-/* Khung của Logo: min-width: 0 để tên hệ thống cắt "..." được khi hẹp */
+/* Logo | vạch ngăn | tên công ty rút gọn. min-width: 0 để tên cắt "..." được khi hẹp */
 .brand {
   display: flex;
+  align-items: center;
+  gap: var(--space-3);
   min-width: 0;
 }
 
+/* Vạch ngăn dọc 1px màu Viền (trang trí) */
+.divider {
+  flex: none;
+  width: var(--border-width);
+  height: var(--space-5);
+  background-color: var(--color-border);
+}
+
+/* Tên công ty rút gọn: 13px Chì (6.44:1 trên Giấy) */
+.company {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--header-company-size);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+}
+
+/* Chuông, email, vạch ngăn, Đăng xuất: cách nhau 12px */
 .account {
   display: flex;
   align-items: center;
@@ -36,5 +60,10 @@
 @media (max-width: 900px) {
   .header {
     padding: 0 var(--space-4);
+  }
+
+  .brand .divider,
+  .company {
+    display: none;
   }
 }

@@ -29,9 +29,10 @@ import styles from './ParsedCV.module.css'
 const UNCONFIRMED_STATUS = 'UNCERTAIN'
 const CONFIRMED_STATUS = 'COMPLETED'
 
+// W2: mô tả KẾT QUẢ của lần phân tích (đọc được gì từ CV), không nói chế độ / cấu hình
 const MODE_TEXT = {
-  rule: 'chỉ dùng từ điển kỹ năng, chưa đọc kinh nghiệm và học vấn',
-  hybrid: 'dùng từ điển kỹ năng kết hợp AI',
+  rule: 'Lần phân tích vừa rồi chưa đọc được kinh nghiệm và học vấn từ CV của bạn. Bạn có thể tự thêm ở phần bên dưới.',
+  hybrid: 'Lần phân tích vừa rồi đã đọc kỹ năng, kinh nghiệm và học vấn từ CV của bạn.',
 }
 
 // Chế độ suy ra từ nguồn của các mục đang có (khi không vừa phân tích xong): có mục do AI đọc là đã dùng Hybrid
@@ -51,11 +52,11 @@ function AnalysisGuide({ mode, data }) {
   const inferred = mode ? null : inferMode(data)
   let modeLine
   if (mode && MODE_TEXT[mode]) {
-    modeLine = `Lần phân tích vừa rồi ${MODE_TEXT[mode]}.`
+    modeLine = MODE_TEXT[mode]
   } else if (inferred === 'hybrid') {
-    modeLine = 'Hồ sơ có mục do AI đọc từ CV.'
+    modeLine = 'Hồ sơ của bạn có kỹ năng, kinh nghiệm hoặc học vấn được đọc từ CV.'
   } else if (inferred === 'rule') {
-    modeLine = 'Hồ sơ hiện chỉ có mục đọc bằng từ điển kỹ năng.'
+    modeLine = 'Hồ sơ của bạn hiện chỉ có kỹ năng được đọc từ CV.'
   } else {
     modeLine = 'Hồ sơ chưa có mục nào do hệ thống đọc từ CV.'
   }
@@ -69,8 +70,7 @@ function AnalysisGuide({ mode, data }) {
             <span className={styles.stepTitle}>Lấy chữ từ file.</span> Đọc chữ trong file PDF hoặc Word bạn tải lên.
           </li>
           <li>
-            <span className={styles.stepTitle}>Nhận diện kỹ năng.</span> So chữ trong CV với từ điển kỹ năng. Khi bật
-            AI, hệ thống đọc thêm kinh nghiệm và học vấn.
+            <span className={styles.stepTitle}>Nhận diện kỹ năng.</span> So chữ trong CV với từ điển kỹ năng.
           </li>
           <li>
             <span className={styles.stepTitle}>Chuẩn hóa.</span> Đưa tên kỹ năng về tên chuẩn, ví dụ "MS Excel" thành
@@ -531,8 +531,9 @@ function ParsedCV() {
     return (
       <div className={styles.actions}>
         {!item.isConfirmed && (
+          // Xác nhận là việc chính của trang: nút viền (secondary), Sửa / Xóa giữ dạng chữ
           <Button
-            variant="ghost"
+            variant="secondary"
             size="sm"
             onClick={() => handleConfirm(group, item)}
             loading={confirmingKey === `${group}-${item.id}`}

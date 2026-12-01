@@ -1,31 +1,105 @@
+/* W9B: 3 bước ngang, chia đều bề ngang; đường nối giữa hai vòng tròn vẽ bằng ::before của bước sau */
 .progress {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: calc(var(--sidebar-width) * 0.6);
-}
-
-/* 3 đoạn bằng nhau, khe nhỏ giữa các đoạn */
-.bar {
+  --step-marker: calc(var(--space-6) + var(--space-1)); /* 28px */
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-1);
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* Đoạn chưa tới: Viền; đoạn đã qua: Xanh mực (thành phần giao diện, 5.69:1 trên Giấy) */
-.segment {
-  height: var(--space-1);
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-1);
+  text-align: center;
+}
+
+/* Đường nối từ tâm bước trước tới tâm bước này, nằm sau vòng tròn (chỉ trang trí) */
+.step + .step::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--step-marker) / 2 - var(--border-width));
+  right: 50%;
+  left: -50%;
+  height: calc(var(--border-width) * 2);
   background-color: var(--color-border);
-  border-radius: var(--radius-sm);
 }
 
-.done {
-  background-color: var(--color-primary);
+/* Đoạn nối tới bước đã qua hoặc bước hiện tại: xanh lá như vòng đã qua */
+.step.done + .step::before {
+  background-color: var(--color-success-text);
 }
 
-.caption {
+.marker {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--step-marker);
+  height: var(--step-marker);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  line-height: 1;
+  font-weight: var(--weight-semibold);
+}
+
+.tick {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text);
+}
+
+.state {
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
   color: var(--color-text-muted);
-  white-space: nowrap;
+}
+
+/* Đã qua: vòng xanh lá đặc, dấu tích trắng (6.6:1) */
+.done .marker {
+  color: var(--color-on-primary);
+  background-color: var(--color-success-text);
+  border-color: var(--color-success-text);
+}
+
+/* Hiện tại: vòng Xanh mực đặc, số trắng (5.69:1), tên bước đậm */
+.current .marker {
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.current .name {
+  font-weight: var(--weight-semibold);
+}
+
+/* Sắp tới: vòng nền Nền viền Viền, số Chì (5.99:1 trên Nền), tên bước Chì */
+.upcoming .marker {
+  color: var(--color-text-muted);
+  background-color: var(--color-bg);
+  border-color: var(--color-border);
+}
+
+.upcoming .name {
+  color: var(--color-text-muted);
 }

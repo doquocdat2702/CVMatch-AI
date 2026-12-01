@@ -76,11 +76,16 @@ function EvidenceCell({ row, notFoundLink }) {
 //                 màn hình ứng viên không hiện note (T35j, CLAUDE.md mục 5)
 //   emptyText:    câu hiện khi job chưa có yêu cầu nào
 //   notFoundLink: { to, label } link nhỏ ở dòng "Không tìm thấy" (trang ứng viên: "Cập nhật hồ sơ")
+//   layout:       'table' (mặc định, hộp đối chiếu của HR) | 'ledger' (trang Chi tiết đối chiếu của ứng viên): mỗi dòng
+//                 là yêu cầu bên trái, bằng chứng bên phải, giữa là đường nối mang trạng thái (nét liền = Có bằng chứng,
+//                 nét đứt = Chưa chắc chắn, chỉ vòng rỗng = Không tìm thấy). Đường nối chỉ để nhìn (aria-hidden), trạng
+//                 thái vẫn đọc bằng Badge có chú thích. Cùng dữ liệu, cùng thứ tự nhóm với bảng
 function RequirementEvidenceMatrix({
   matrix = [],
   note,
   emptyText = 'Tin tuyển dụng chưa có yêu cầu để đối chiếu',
   notFoundLink,
+  layout = 'table',
 }) {
   // Table dùng id làm key của hàng: lấy id của requirement
   const rows = matrix.map((row) => ({ ...row, id: row.requirement.id }))
@@ -107,6 +112,46 @@ function RequirementEvidenceMatrix({
     rows: rows.filter((row) => row.type === type),
   }))
   if (otherRows.length > 0) groups.push({ key: 'OTHER', label: 'Khác', rows: otherRows })
+
+  if (layout === 'ledger') {
+    if (groups.length === 0) return <p className={styles.ledgerEmpty}>{emptyText}</p>
+    return (
+      <div className={styles.matrix}>
+        {/* Tiêu đề hai cột, một lần cho cả sổ (ẩn trên điện thoại: mỗi dòng xếp dọc) */}
+        <div className={styles.ledgerHead} aria-hidden="true">
+          <span>Yêu cầu của vị trí</span>
+          <span />
+          <span>Bằng chứng trong hồ sơ của bạn</span>
+          <span />
+        </div>
+        {groups.map((group) => (
+          <section key={group.key} className={styles.group}>
+            <h3 className={styles.groupTitle}>
+              {group.label} ({group.rows.length})
+            </h3>
+            <ol className={styles.ledger}>
+              {group.rows.map((row) => (
+                <li key={row.id} className={`${styles.ledgerRow} ${styles[`ledger${row.status}`] || ''}`}>
+                  <RequirementCell row={row} />
+                  <span className={styles.connector} aria-hidden="true">
+                    <span className={styles.connectorLine} />
+                    <span className={styles.connectorDot} />
+                  </span>
+                  <div className={styles.evidence}>
+                    <EvidenceCell row={row} notFoundLink={notFoundLink} />
+                  </div>
+                  <div className={styles.ledgerStatus}>
+                    <MatchStatusBadge status={row.status} />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+        {note && <p className={styles.note}>{note}</p>}
+      </div>
+    )
+  }
 
   return (
     <div className={styles.matrix}>

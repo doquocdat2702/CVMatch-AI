@@ -5,4 +5,14 @@ backend/scripts/lib/
 backend/scripts/smoke-test.js
 backend/scripts/test-*.js
 backend/scripts/find-orphan-uploads.js
+# D3: công cụ quay video demo (playwright-core, video, ảnh lỗi), chỉ trên máy
+backend/scripts/demo/
 !backend/scripts/test-extract.js
+
+# File tạm của Word / Office
+~$*
+*.tmp
+
+# Không đưa thuyết minh và file nén ảnh lên repo public
+docs/thuyet-minh/
+docs/anh-chup/*.zip

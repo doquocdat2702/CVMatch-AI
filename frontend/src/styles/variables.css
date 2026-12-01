@@ -23,7 +23,7 @@
   --color-hover: #e9eff6;
   --color-disabled-bg: #eef2f7;
   --color-disabled-text: #7d8a9a;
-  --color-overlay: rgba(20, 32, 46, 0.45);
+  --color-overlay: rgba(20, 32, 46, 0.5); /* W9A: lớp phủ Modal */
   /* Chữ / đường kẻ đặt trên nền Mực đen (cột trái mẫu CV Chuyên nghiệp, T35k) */
   --color-on-ink: #ffffff; /* 16.46:1 trên Mực đen */
   --color-on-ink-muted: #c3cdd9; /* 10.23:1 trên Mực đen */
@@ -56,6 +56,7 @@
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
+  --weight-bold: 700; /* con số trên thẻ số liệu (W9A) */
 
   /* ===== Thang cỡ chữ: 12 - 14 - 16 - 18 - 21 - 24 - 36 ===== */
   --text-xs: 0.75rem; /* 12px */
@@ -90,9 +91,30 @@
   --space-8: 64px;
 
   /* ===== Bo góc, viền, bóng ===== */
-  --radius-sm: 4px;
-  --radius-md: 8px;
+  /* W9A: thang bo góc mới áp cho toàn hệ thống (trước: sm 4px, md 8px, lg 12px chỉ SiteLayout) */
+  --radius-sm: 8px;
+  --radius-md: 12px;
   --radius-full: 50%; /* ảnh đại diện tròn (T35k) */
+  /* W6: chỉ trang khách và ứng viên (SiteLayout, [data-layout='site']); khu HR / Admin giữ T27 (8px, không bóng) */
+  --radius-lg: 16px; /* Modal, thẻ tin trang công khai */
+  --radius-pill: 9999px; /* Badge, huy hiệu dạng viên thuốc */
+  --shadow-1: 0 1px 2px rgba(20, 32, 46, 0.06), 0 1px 3px rgba(20, 32, 46, 0.04); /* bóng nghỉ */
+  --shadow-2: 0 4px 12px rgba(20, 32, 46, 0.08), 0 2px 4px rgba(20, 32, 46, 0.04); /* Modal, thẻ khi rê chuột (W9A) */
+  /* Khối mở đầu (W6): nền huy hiệu trắng 10% (chữ trắng 4.72:1; 15% chỉ 4.29:1, không đạt AA), viền trắng 35%
+     (trang trí), họa tiết Xanh mực đậm 7% (chỉ làm nền tối hơn nên chữ trên dải không giảm tương phản) */
+  --color-on-primary-fill: rgba(255, 255, 255, 0.1);
+  --color-on-primary-line: rgba(255, 255, 255, 0.35);
+  --color-hero-pattern: rgba(8, 76, 158, 0.07);
+  /* W8: khối mở đầu trang chủ nền sáng (SiteLayout): 3 vệt Xanh mực mờ 9% / 7% / 6%, một màu duy nhất.
+     Nền đậm nhất (9%): chữ Mực đen 14.45:1, Chì 5.65:1, Xanh mực 4.99:1 */
+  --color-hero-glow-strong: rgba(11, 99, 206, 0.09);
+  --color-hero-glow: rgba(11, 99, 206, 0.07);
+  --color-hero-glow-soft: rgba(11, 99, 206, 0.06);
+  /* Viền Xanh mực nhạt (huy hiệu, nút "Tìm nhanh" ở khối mở đầu nền sáng; trang trí, chữ đi kèm mang nghĩa) */
+  --color-primary-line: rgba(11, 99, 206, 0.3);
+  /* Thanh điều hướng kính mờ của SiteLayout (W8): trắng 88% + làm mờ 14px; không hỗ trợ backdrop-filter thì Giấy đặc */
+  --color-glass: rgba(255, 255, 255, 0.88);
+  --glass-blur: 14px;
   --border-width: 1px;
   --border-accent-width: 3px; /* vạch trái của menu đang chọn */
   --shadow-modal: 0 12px 32px rgba(20, 32, 46, 0.18);
@@ -100,6 +122,15 @@
   /* ===== Focus (giống nhau cho mọi thành phần bấm được) ===== */
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
+  /* W9A: vòng focus mềm quanh nút / ô nhập; đi kèm viền Xanh mực (ô nhập) hoặc viền focus 2px (nút) để vẫn đủ
+     tương phản cho người dùng bàn phím (vòng 18% một mình quá nhạt) */
+  --ring: 0 0 0 3px rgba(11, 99, 206, 0.18);
+  /* W9A: nhãn nhỏ in hoa dùng chung (lớp .label): nhãn ô nhập, tiêu đề cột bảng, nhãn thẻ số liệu */
+  --label-size: 0.75rem; /* 12px */
+  --label-tracking: 0.04em;
+  --pill-size: 0.6875rem; /* 11px: nhãn loại yêu cầu dạng viên thuốc, in hoa đậm (W10) */
+  --stat-size: 1.875rem; /* 30px, con số trên thẻ số liệu */
+  --stat-leading: 2.375rem; /* 38px */
 
   /* ===== Kích thước ===== */
   --control-height: 40px;
@@ -115,10 +146,16 @@
   --modal-max: 520px;
   --modal-max-wide: 880px; /* modal chứa bảng, vd ma trận đối chiếu */
   --auth-card-max: 400px;
+  --auth-panel-max: 480px; /* khung form trang đăng nhập / đăng ký (bố cục hai cột) */
   --popover-width: 360px; /* dropdown thông báo trên Header (T35b) */
-  --logo-mark-size: 28px; /* ô chữ cái của Logo (T35e) */
+  --logo-mark-size: 28px; /* hình chữ D của Logo (T35e) */
+  /* Logo (theo mẫu của chủ dự án): chữ D chuyển màu Xanh mực -> xanh ngọc. Xanh ngọc chỉ dùng trong Logo và favicon
+     (4.00:1 trên Giấy, 3.72:1 trên Nền: đủ 3:1 cho hình đồ họa). Ngoại lệ có chủ đích của quy tắc "không gradient" */
+  --color-logo-accent: #0f8f7f;
   --aside-width: 320px; /* khung ứng tuyển dính bên phải trang chi tiết tin (T35f) */
   --account-mark-size: 56px; /* ô chữ viết tắt họ tên ở khung tóm tắt khu Tài khoản (T35g) */
+  --hero-text-max: 760px; /* cụm chữ và hàng "Tìm nhanh" của khối mở đầu trang chủ, căn giữa (W7) */
+  --hero-search-max: 720px; /* ô tìm của khối mở đầu trang chủ (W7) */
   --avatar-size: 96px; /* ảnh đại diện tròn ở trang Hồ sơ ứng viên (T35k) */
 
   /* ===== Chuyển động ===== */
@@ -129,6 +166,12 @@
   --spinner-stroke: 2px;
 
   /* ===== Lớp chồng ===== */
+  /* W9B: khu HR / Admin (MainLayout) */
+  --main-header-height: 56px; /* thanh trên cùng của MainLayout (SiteLayout giữ --header-height) */
+  --sidebar-icon-size: 18px; /* icon điều hướng ở Sidebar */
+  --main-form-max: 720px; /* form trong khu HR / Admin: Panel tối đa 720px, căn giữa */
+  --header-company-size: 0.8125rem; /* 13px: tên công ty rút gọn cạnh Logo ở thanh trên cùng */
+  --z-header: 40; /* thanh điều hướng dính của SiteLayout (W8): trên nội dung, dưới dropdown / modal */
   --z-dropdown: 50; /* dropdown thông báo (T35b): trên nội dung, dưới modal */
   --z-modal: 100;
 

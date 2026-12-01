@@ -65,7 +65,21 @@ async function assertCanManageJob(user, jobId) {
   return job;
 }
 
-async function createJob(userId, { title, description, location }) {
+// Mức lương (W5): chữ tự do, chỉ để hiển thị (không đưa vào phân tích hay đối chiếu). Cắt khoảng trắng hai đầu,
+// rỗng -> null, dài hơn cột Job.salary (100 ký tự) -> 400
+const SALARY_MAX_LENGTH = 100;
+
+function parseSalary(salary) {
+  if (salary === null) return null;
+  if (typeof salary !== 'string') throw createError('Mức lương không hợp lệ.', 400);
+  const value = salary.trim();
+  if (value.length > SALARY_MAX_LENGTH) {
+    throw createError(`Mức lương tối đa ${SALARY_MAX_LENGTH} ký tự.`, 400);
+  }
+  return value || null;
+}
+
+async function createJob(userId, { title, description, location, salary }) {
   const profile = await getRecruiterProfile(userId);
 
   const jobTitle = typeof title === 'string' ? title.trim() : '';
@@ -83,6 +97,7 @@ async function createJob(userId, { title, description, location }) {
       title: jobTitle,
       description: jd,
       location: typeof location === 'string' && location.trim() ? location.trim() : null,
+      salary: salary === undefined ? null : parseSalary(salary),
       companyId: profile.companyId,
       recruiterProfileId: profile.id,
     },
@@ -267,7 +282,7 @@ async function getJobById(jobId) {
   return { ...job, skills: skillsByJob.get(job.id) };
 }
 
-async function updateJob(user, jobId, { title, description, location }) {
+async function updateJob(user, jobId, { title, description, location, salary }) {
   const job = await assertCanManageJob(user, jobId);
   const data = {};
 
@@ -292,6 +307,9 @@ async function updateJob(user, jobId, { title, description, location }) {
 
   if (location !== undefined) {
     data.location = typeof location === 'string' && location.trim() ? location.trim() : null;
+  }
+  if (salary !== undefined) {
+    data.salary = parseSalary(salary);
   }
 
   if (Object.keys(data).length === 0) {

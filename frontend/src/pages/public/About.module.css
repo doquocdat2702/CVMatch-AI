@@ -1,75 +1,237 @@
-/* Đoạn giới thiệu và các dòng thông tin rộng tối đa bằng form để dòng chữ không quá dài */
-.company {
-  max-width: var(--form-max);
-  margin-bottom: var(--space-6);
+/* Trang Giới thiệu (làm lại theo yêu cầu chủ dự án): rộng hết vùng nội dung, các phần cách nhau 48px */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
 }
 
-.name {
-  margin: 0 0 var(--space-3);
+/* ===== Mở đầu: chữ bên trái, khung thông tin nhanh bên phải (từ 901px) ===== */
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (min-width: 901px) {
+  .intro {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: var(--space-8);
+  }
+}
+
+.introText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* Tên ngắn của công ty: Source Serif 48px, điểm nhấn duy nhất của trang */
+.title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-4xl);
+  line-height: var(--leading-4xl);
+  font-weight: var(--weight-semibold);
   overflow-wrap: anywhere;
 }
 
-/* Giữ nguyên xuống dòng như HR nhập ở trang Công ty */
-.description {
-  margin: 0 0 var(--space-5);
+.legalName {
+  margin: 0;
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+}
+
+.lead {
+  max-width: var(--text-measure);
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
-/* Nhãn nhỏ màu Chì, giá trị bên dưới (giống chế độ xem của trang Công ty) */
-.details {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+/* Khung thông tin nhanh: tờ Giấy, các dòng ngăn bằng vạch Viền; nhãn 12px Chì, giá trị đậm */
+.facts {
   margin: 0;
+  padding: var(--space-2) var(--space-5);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
 }
 
-.term {
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+}
+
+.fact + .fact {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.factTerm {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
   font-weight: var(--weight-semibold);
   color: var(--color-text-muted);
 }
 
-.value {
+.factValue {
   margin: 0;
+  font-weight: var(--weight-semibold);
   overflow-wrap: anywhere;
+}
+
+/* ===== Các phần ===== */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.sectionHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sectionTitle {
+  margin: 0;
+}
+
+.sectionText {
+  max-width: var(--text-measure);
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* 3 điều ứng viên có thể chờ đợi: 3 cột, ngăn nhau bằng vạch dọc Viền (không phải 3 thẻ giống hệt nhau) */
+.promises {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 901px) {
+  .promises {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .promise {
+    padding: 0 var(--space-5);
+  }
+
+  .promise:first-child {
+    padding-left: 0;
+  }
+
+  .promise + .promise {
+    border-left: var(--border-width) solid var(--color-border-strong);
+  }
+}
+
+/* Chỉ đệm trên / dưới: đệm trái / phải giữa các cột do quy tắc máy tính ở trên lo (không đè lên nhau) */
+.promise {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block: var(--space-4);
+}
+
+.promiseTitle {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.promiseText {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* ===== Khối kêu gọi cuối trang: nền Xanh nhạt, chữ Mực đen / Chì (đạt AA trên Xanh nhạt) ===== */
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+  padding: var(--space-6);
+  background-color: var(--color-primary-soft);
+  border-radius: var(--radius-lg);
+}
+
+.ctaTitle {
+  margin: 0 0 var(--space-1);
+}
+
+.ctaText {
+  margin: 0;
+  color: var(--color-primary-soft-text);
+}
+
+.ctaActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* Link dạng nút chính và nút phụ (điều hướng nên dùng thẻ a) */
+.primaryLink,
+.secondaryLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
+  padding: 0 var(--space-5);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-fast) ease;
+}
+
+.primaryLink {
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
+  border: var(--border-width) solid var(--color-primary);
+}
+
+.primaryLink:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.secondaryLink {
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-strong);
+}
+
+.secondaryLink:hover {
+  background-color: var(--color-hover);
+}
+
+.primaryLink:focus-visible,
+.secondaryLink:focus-visible,
+.link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
 }
 
 .link {
   color: var(--color-primary);
 }
 
-/* Link dạng nút chính (điều hướng nên dùng thẻ a, không dùng button) */
-.cta {
-  display: inline-flex;
-  align-items: center;
-  height: var(--control-height);
-  padding: 0 var(--space-4);
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  font-weight: var(--weight-medium);
-  color: var(--color-on-primary);
-  text-decoration: none;
-  background-color: var(--color-primary);
-  border: var(--border-width) solid var(--color-primary);
-  border-radius: var(--radius-sm);
-  transition: background-color var(--duration-fast) ease;
-}
-
-.cta:hover {
-  background-color: var(--color-primary-hover);
-  border-color: var(--color-primary-hover);
-}
-
-.link:focus-visible,
-.cta:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-primary);
-  outline-offset: var(--focus-ring-offset);
-}
-
 .alertError {
-  max-width: var(--form-max);
   margin: 0 0 var(--space-4);
   padding: var(--space-3);
   font-size: var(--text-sm);
@@ -78,4 +240,41 @@
   background-color: var(--color-danger-bg);
   border: var(--border-width) solid var(--color-danger-border);
   border-radius: var(--radius-sm);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 900px) {
+  .page {
+    gap: var(--space-6);
+  }
+
+  .title {
+    font-size: var(--text-3xl);
+    line-height: var(--leading-3xl);
+  }
+
+  .lead {
+    font-size: var(--text-md);
+    line-height: var(--leading-md);
+  }
+
+  .cta {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .primaryLink,
+  .secondaryLink {
+    min-height: var(--touch-target);
+  }
 }

@@ -54,7 +54,12 @@ function AccountLayout({ items, navLabel, summary, outletContext }) {
           <div className={styles.identity}>
             <p className={styles.name}>{fullName || email}</p>
             {/* Chưa có họ tên thì dòng trên đã là email, không lặp lại */}
-            {fullName && <p className={styles.email}>{email}</p>}
+            {/* title: email dài bị rút gọn "..." ở khu ứng viên thì rê chuột vẫn xem đủ */}
+            {fullName && (
+              <p className={styles.email} title={email}>
+                {email}
+              </p>
+            )}
           </div>
           {(badge || meta) && (
             <div className={styles.meta}>

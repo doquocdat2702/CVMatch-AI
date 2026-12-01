@@ -91,8 +91,20 @@
   }
 }
 
+/* W9B: mỗi biểu đồ nằm trong một khung kiểu Panel (nền Giấy, viền Viền, bo --radius-md, bóng nghỉ), tiêu đề trong khung */
 .chartSection {
   min-width: 0;
+  padding: var(--space-5);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-1);
+}
+
+.chartSection > h2 {
+  margin-top: 0;
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
 }
 
 .sub {

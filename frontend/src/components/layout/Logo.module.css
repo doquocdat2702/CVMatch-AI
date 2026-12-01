@@ -11,7 +11,7 @@
   transition: color var(--duration-fast) ease;
 }
 
-/* Hover chỉ đổi màu chữ của tên, ô chữ giữ nguyên */
+/* Hover chỉ đổi màu chữ của tên, hình chữ D giữ nguyên */
 .logo:hover {
   color: var(--color-primary);
 }
@@ -21,33 +21,26 @@
   outline-offset: var(--focus-ring-offset);
 }
 
-/* Ô vuông Xanh mực, chữ trắng (5.69:1), font tiêu đề */
+/* Hình chữ D (SVG, theo mẫu của chủ dự án): 28px, chuyển màu Xanh mực -> xanh ngọc */
 .mark {
-  display: inline-flex;
+  display: block;
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
   width: var(--logo-mark-size);
   height: var(--logo-mark-size);
-  font-family: var(--font-serif);
-  font-size: var(--text-lg);
-  line-height: var(--logo-mark-size);
-  font-weight: var(--weight-semibold);
-  color: var(--color-on-primary);
-  background-color: var(--color-primary);
-  border-radius: var(--radius-sm);
 }
 
-/* Tên hệ thống: font tiêu đề, đậm, Mực đen; dài thì cắt "..." thay vì đẩy header rộng ra */
+/* Tên hệ thống: Be Vietnam Pro đậm (theo mẫu, trước là Source Serif), Mực đen, khít chữ một chút;
+   dài thì cắt "..." thay vì đẩy header rộng ra */
 .name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-serif);
-  font-size: var(--text-lg);
-  line-height: var(--leading-lg);
-  font-weight: var(--weight-semibold);
+  font-family: var(--font-sans);
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
 }
 
 /* Điện thoại (dưới 768px): không đủ chỗ cạnh nút Đăng nhập / Đăng ký hay email, chỉ giữ ô chữ */

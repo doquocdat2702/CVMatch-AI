@@ -1,0 +1,84 @@
+/* 3 chi nhánh: 3 cột từ 901px, 1 cột trên điện thoại. Mỗi chi nhánh là một tờ Giấy có vạch trên Xanh mực 3px
+   (đánh dấu "địa điểm", cùng độ dày vạch đánh dấu khác của hệ thống) */
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 901px) {
+  .list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.branch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-top: var(--border-accent-width) solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+
+/* Tên thành phố: Source Serif như tiêu đề trang, 24px */
+.name {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-2xl);
+  font-weight: var(--weight-semibold);
+}
+
+.address {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Số vị trí: giữ chỗ một dòng khi đang tải để thẻ không nhảy */
+.count {
+  min-height: var(--leading-md);
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+
+/* Link đẩy xuống đáy thẻ để 3 link thẳng hàng */
+.link {
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary);
+}
+
+.link:hover {
+  color: var(--color-primary-hover);
+}
+
+.link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (max-width: 900px) {
+  .branch {
+    padding: var(--space-4);
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+  }
+}

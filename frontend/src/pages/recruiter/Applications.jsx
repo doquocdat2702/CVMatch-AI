@@ -225,7 +225,7 @@ function Applications() {
       ),
     },
     ...(allJobs ? [jobColumn] : []),
-    { key: 'appliedAt', title: 'Ngày ứng tuyển', render: (application) => formatDate(application.appliedAt) },
+    { key: 'appliedAt', title: 'Ngày ứng tuyển', align: 'right', render: (application) => formatDate(application.appliedAt) },
     {
       // CV ứng viên chọn gửi kèm đơn (T35g). Đơn cũ chưa lưu CV: CV hiện tại của ứng viên kèm ghi chú
       key: 'cv',
@@ -303,21 +303,57 @@ function Applications() {
       </>
     )
   } else if (jobs.length === 0) {
+    // W9B: trạng thái rỗng canh giữa trong khung, có hành động
     content = (
-      <div className={styles.empty}>
-        <p className={styles.emptyText}>Chưa có tin tuyển dụng nào.</p>
-        <Link className={styles.link} to="/recruiter/jobs/new">
-          Đăng tin tuyển dụng
-        </Link>
-      </div>
+      <Table
+        panel
+        columns={columns}
+        data={[]}
+        empty={{
+          title: 'Chưa có tin tuyển dụng nào.',
+          text: 'Tạo tin đầu tiên để bắt đầu nhận hồ sơ.',
+          action: (
+            <Link className={styles.primaryLink} to="/recruiter/jobs/new">
+              Tạo tin mới
+            </Link>
+          ),
+        }}
+      />
     )
   } else {
-    let list
+    // W9B: 2 bộ lọc có sẵn nằm trong thanh công cụ ngay trên bảng (không thêm bộ lọc mới)
+    const filters = (
+      <div className={styles.filters}>
+        <Select
+          label="Tin tuyển dụng"
+          name="jobId"
+          options={[ALL_JOBS_OPTION, ...jobs.map((job) => ({ value: String(job.id), label: jobOptionLabel(job) }))]}
+          value={jobId}
+          onChange={(event) => updateParams({ jobId: event.target.value })}
+          disabled={updatingId !== null}
+        />
+        <Select
+          label="Lọc theo trạng thái"
+          name="status"
+          options={FILTER_OPTIONS}
+          value={statusFilter}
+          onChange={(event) => updateParams({ status: event.target.value })}
+          disabled={updatingId !== null}
+        />
+      </div>
+    )
+
     if (result.key !== requestKey) {
-      list = <Loading text="Đang tải đơn ứng tuyển..." />
-    } else if (result.error) {
-      list = (
+      content = (
         <>
+          {filters}
+          <Loading text="Đang tải đơn ứng tuyển..." />
+        </>
+      )
+    } else if (result.error) {
+      content = (
+        <>
+          {filters}
           <p className={styles.alertError} role="alert">
             {result.error}
           </p>
@@ -335,11 +371,49 @@ function Applications() {
             totalPages: Math.max(1, result.data.pagination.totalPages),
           }
         : paginate(result.data.items, page)
-      let emptyText = allJobs ? 'Các tin đã đăng chưa có đơn ứng tuyển nào.' : 'Tin này chưa có đơn ứng tuyển nào.'
-      if (statusFilter) emptyText = `Không có đơn nào ở trạng thái "${statusLabel(statusFilter)}".`
-      list = (
+      const total = allJobs ? result.data.pagination.total : result.data.items.length
+      let empty
+      if (statusFilter) {
+        empty = {
+          title: `Không có đơn nào ở trạng thái "${statusLabel(statusFilter)}".`,
+          text: 'Chọn trạng thái khác hoặc bỏ lọc để xem tất cả đơn.',
+          action: (
+            <Button variant="secondary" size="sm" onClick={() => updateParams({ status: '' })}>
+              Xem tất cả trạng thái
+            </Button>
+          ),
+        }
+      } else if (allJobs) {
+        empty = {
+          title: 'Chưa có đơn ứng tuyển nào.',
+          text: 'Đơn sẽ hiện ở đây khi ứng viên nộp hồ sơ vào các tin đã đăng.',
+          action: (
+            <Link className={styles.primaryLink} to="/recruiter/jobs">
+              Xem tin tuyển dụng
+            </Link>
+          ),
+        }
+      } else {
+        empty = {
+          title: 'Tin này chưa có đơn ứng tuyển nào.',
+          text: 'Đơn sẽ hiện ở đây khi ứng viên nộp hồ sơ vào tin này.',
+          action: (
+            <Button variant="secondary" size="sm" onClick={() => updateParams({ jobId: '' })}>
+              Xem đơn của tất cả tin
+            </Button>
+          ),
+        }
+      }
+      content = (
         <>
-          <Table columns={columns} data={pageItems} emptyText={emptyText} />
+          <Table
+            panel
+            columns={columns}
+            data={pageItems}
+            empty={empty}
+            toolbar={filters}
+            summary={total > 0 ? `Hiển thị ${pageItems.length} trong ${total}` : null}
+          />
           <div className={styles.pagination}>
             <Pagination page={currentPage} totalPages={totalPages} onChange={handlePageChange} />
           </div>
@@ -348,30 +422,6 @@ function Applications() {
         </>
       )
     }
-
-    content = (
-      <>
-        <div className={styles.filters}>
-          <Select
-            label="Tin tuyển dụng"
-            name="jobId"
-            options={[ALL_JOBS_OPTION, ...jobs.map((job) => ({ value: String(job.id), label: jobOptionLabel(job) }))]}
-            value={jobId}
-            onChange={(event) => updateParams({ jobId: event.target.value })}
-            disabled={updatingId !== null}
-          />
-          <Select
-            label="Lọc theo trạng thái"
-            name="status"
-            options={FILTER_OPTIONS}
-            value={statusFilter}
-            onChange={(event) => updateParams({ status: event.target.value })}
-            disabled={updatingId !== null}
-          />
-        </div>
-        {list}
-      </>
-    )
   }
 
   return (

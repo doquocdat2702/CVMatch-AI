@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { forgotPassword } from '../../api/auth.api'
 import { getErrorMessage } from '../../utils/apiError'
+import { CONTACT_EMAIL } from '../../utils/appConfig'
 import { isValidEmail } from '../../utils/validation'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import AuthLayout from './AuthLayout'
@@ -84,7 +85,16 @@ function ForgotPassword() {
         </>
       )}
 
-      <p className={styles.note}>Nhà tuyển dụng quên mật khẩu, vui lòng liên hệ quản trị viên.</p>
+      {/* W2: câu chung cho mọi tài khoản, không nhắc vai. Không khai báo VITE_CONTACT_EMAIL thì ẩn cả dòng */}
+      {CONTACT_EMAIL && (
+        <p className={styles.note}>
+          Không nhận được email sau vài phút? Vui lòng liên hệ bộ phận tuyển dụng qua{' '}
+          <a className={styles.link} href={`mailto:${CONTACT_EMAIL}`}>
+            {CONTACT_EMAIL}
+          </a>
+          .
+        </p>
+      )}
       <p className={styles.note}>
         <Link className={styles.link} to="/login">
           Quay lại đăng nhập

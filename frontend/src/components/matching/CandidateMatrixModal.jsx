@@ -3,6 +3,7 @@ import { getApplicationDetail } from '../../api/application.api'
 import { getMatchingDetail } from '../../api/matching.api'
 import { getErrorMessage } from '../../utils/apiError'
 import { formatNumber } from '../../utils/format'
+import ApplicationProgress from '../application/ApplicationProgress'
 import Button from '../common/Button'
 import Loading from '../common/Loading'
 import Modal from '../common/Modal'
@@ -65,6 +66,8 @@ function CandidateMatrixModal({ title, applicationId, jobId, candidateId, onClos
       )}
       {!loading && detail && (
         <div className={styles.body}>
+          {/* W9B: mở từ một đơn thì hiện tiến trình đơn (cùng component phía ứng viên) */}
+          {fromApplication && detail.status && <ApplicationProgress status={detail.status} />}
           <div className={styles.summary}>
             <p className={styles.coverage}>
               {fromApplication && 'Hiện tại: '}

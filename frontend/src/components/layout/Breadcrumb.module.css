@@ -1,0 +1,45 @@
+/* W9B: 13px; mục cha Xanh mực (5.69:1 trên Giấy), trang hiện tại Chì (6.44:1), dấu "/" Viền đậm (chỉ trang trí) */
+.breadcrumb {
+  margin-bottom: var(--space-3);
+  font-size: var(--header-company-size);
+  line-height: var(--leading-sm);
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.parent {
+  font-weight: var(--weight-medium);
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.parent:hover {
+  text-decoration: underline;
+}
+
+.parent:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.separator {
+  margin-inline: var(--space-2);
+  color: var(--color-border-strong);
+}
+
+.current {
+  color: var(--color-text-muted);
+}

@@ -7,6 +7,7 @@ import { getJobs } from '../../api/job.api'
 import { getRecommendedJobs } from '../../api/matching.api'
 import Button from '../../components/common/Button'
 import Pagination from '../../components/common/Pagination'
+import Panel from '../../components/layout/Panel'
 import JobCard from '../../components/job/JobCard'
 import JobCardList from '../../components/job/JobCardList'
 import JobCardSkeleton from '../../components/job/JobCardSkeleton'
@@ -14,6 +15,8 @@ import { useAuth } from '../../hooks/useAuth'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { getErrorMessage } from '../../utils/apiError'
 import { APP_NAME } from '../../utils/appConfig'
+import { BRANCHES, findBranch } from '../../utils/branches'
+import { companyDisplayName } from '../../utils/jobText'
 import { CARD_PAGE_SIZE, readPage, withPage } from '../../utils/pagination'
 import { ROLES } from '../../utils/roles'
 import RecommendedJobsPanel from './RecommendedJobsPanel'
@@ -25,6 +28,24 @@ const VIEW_RECOMMENDED = 'recommended'
 
 // Gợi ý: lấy cả danh sách (mức tối đa API cho phép, recommend.service MAX_LIMIT) rồi phân trang phía client
 const RECOMMENDED_LIMIT = 50
+// Cỡ trang lớn nhất GET /jobs nhận (MAX_PAGE_SIZE của backend, QA-06)
+const JOB_DETAILS_PAGE_SIZE = 50
+
+// W11: API gợi ý chỉ trả mã, tên, địa điểm của tin; thẻ tin của tab Gợi ý cần thêm mức lương, kỹ năng, đoạn đầu
+// mô tả, ngày đăng. Lấy từ GET /jobs có sẵn (gợi ý chỉ gồm tin đang mở, GET /jobs trả đúng các tin đó), đọc hết
+// các trang rồi tra theo mã tin. Không thêm endpoint
+async function loadOpenJobDetails() {
+  const details = new Map()
+  let page = 1
+  let totalPages = 1
+  do {
+    const result = await getJobs({ page, limit: JOB_DETAILS_PAGE_SIZE })
+    result.data.items.forEach((job) => details.set(job.id, job))
+    totalPages = result.data.pagination.totalPages
+    page += 1
+  } while (page <= totalPages)
+  return details
+}
 
 // Ô tìm kiếm nhận tối đa bằng độ dài cột title của Job
 const SEARCH_MAX_LENGTH = 255
@@ -32,14 +53,19 @@ const SEARCH_MAX_LENGTH = 255
 // Khối mở đầu trang chủ (T35f), chung cho khách và ứng viên: nền Xanh mực đặc, tên công ty serif lớn,
 // số vị trí đang tuyển và ô tìm (tham số keyword của GET /jobs). T35j: keyword khớp tiêu đề tin HOẶC tên / alias kỹ năng
 // trong yêu cầu của tin; dưới ô tìm có hàng "Tìm nhanh:" gồm các kỹ năng xuất hiện ở nhiều tin nhất (topSkills).
-// T35g bỏ ô địa điểm: địa điểm vẫn hiện trên thẻ tin và trang chi tiết.
+// T35g bỏ ô địa điểm; sau đó chủ dự án yêu cầu thêm hàng lọc "Chi nhánh" (3 chi nhánh, utils/branches.js, ?location=).
 // Form không điều khiển (defaultValue) và đổi key theo URL: bấm Back / Xóa bộ lọc thì ô nhập lấy lại giá trị trên URL.
 //   companyName: undefined khi đang tải (giữ chỗ để chữ không nhảy); openTotal: null khi chưa có số
 //   topSkills: [tên Skill] cho hàng Tìm nhanh (rỗng thì ẩn hàng)
 //   contained: HR / Admin xem trang này trong MainLayout (có Sidebar) nên khối không tràn hết bề ngang
-function SearchHero({ companyName, openTotal, keyword, topSkills, onSearch, contained }) {
+const HERO_VALUE =
+  'Các vị trí đang tuyển thuộc nhiều phòng ban khác nhau. Mỗi tin nêu rõ yêu cầu để bạn biết cần chuẩn bị gì trước ' +
+  'khi nộp hồ sơ.'
+
+function SearchHero({ companyName, openTotal, keyword, topSkills, onSearch, branch, onBranch, contained }) {
   const keywordId = useId()
   const quickLabelId = useId()
+  const branchLabelId = useId()
 
   function handleSubmit(event) {
     event.preventDefault()
@@ -54,14 +80,38 @@ function SearchHero({ companyName, openTotal, keyword, topSkills, onSearch, cont
   return (
     <section className={contained ? `${styles.hero} ${styles.heroContained}` : styles.hero}>
       <div className={styles.heroInner}>
+        {/* W6: số vị trí thành huy hiệu dạng viên thuốc phía trên tên công ty (thay dòng dưới tên, không lặp).
+            Chưa có số thì huy hiệu chỉ giữ chỗ, trình đọc màn hình bỏ qua */}
+        <p
+          className={openTotal === null ? `${styles.heroBadge} ${styles.heroBadgePending}` : styles.heroBadge}
+          aria-hidden={openTotal === null ? true : undefined}
+        >
+          {countText}
+        </p>
         <h1 className={styles.heroTitle}>
           <span className={styles.heroLead}>Cơ hội nghề nghiệp tại</span>{' '}
-          <span className={styles.heroCompany}>{companyName === undefined ? ' ' : companyName}</span>
+          {/* W7: tên bỏ tiền tố loại hình doanh nghiệp ("DTSOFTWARE"); tên pháp lý đầy đủ ở footer, trang Giới thiệu */}
+          <span className={styles.heroCompany}>{companyName === undefined ? ' ' : companyDisplayName(companyName)}</span>
         </h1>
-        <p className={styles.heroCount}>{countText}</p>
+        {/* W4: một dòng giá trị ngắn, không "chúng tôi" (quy ước T35h) */}
+        <p className={styles.heroValue}>{HERO_VALUE}</p>
 
         <form key={keyword} className={styles.search} role="search" onSubmit={handleSubmit}>
           <div className={styles.field}>
+            {/* Kính lúp (W6): icon chức năng duy nhất của ô tìm, SVG viết tay 16px, chỉ hiện trong SiteLayout */}
+            <svg
+              className={styles.searchIcon}
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <circle cx="7" cy="7" r="4.75" />
+              <path d="M10.5 10.5 14 14" />
+            </svg>
             <label className={styles.srOnly} htmlFor={keywordId}>
               Vị trí hoặc kỹ năng
             </label>
@@ -80,6 +130,31 @@ function SearchHero({ companyName, openTotal, keyword, topSkills, onSearch, cont
             Tìm
           </button>
         </form>
+
+        {/* Lọc theo chi nhánh (theo yêu cầu chủ dự án, thay quyết định bỏ lọc địa điểm của T35g): "Tất cả" + 3 chi nhánh,
+            giữ trên URL ?location=, dùng tham số location có sẵn của GET /jobs. aria-pressed báo chi nhánh đang chọn */}
+        <div className={styles.quick}>
+          <span id={branchLabelId} className={styles.quickLabel}>
+            Chi nhánh:
+          </span>
+          <ul className={styles.quickList} aria-labelledby={branchLabelId}>
+            {[{ key: 'all', name: 'Tất cả', query: '' }, ...BRANCHES].map((item) => {
+              const selected = (branch ? branch.query : '') === item.query
+              return (
+                <li key={item.key}>
+                  <button
+                    type="button"
+                    className={selected ? `${styles.quickButton} ${styles.quickSelected}` : styles.quickButton}
+                    aria-pressed={selected}
+                    onClick={() => onBranch(item.query)}
+                  >
+                    {item.name}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
 
         {/* Tìm nhanh theo kỹ năng: bấm là tìm theo kỹ năng đó, đang chọn thì bấm lại để bỏ (aria-pressed) */}
         {topSkills.length > 0 && (
@@ -122,10 +197,73 @@ const PROCESS_STEPS = [
   'Theo dõi trạng thái đơn ở mục Đơn ứng tuyển.',
 ]
 
+// Khối "Về <tên công ty>" (W4) ngay sau danh sách tin, trước Quy trình ứng tuyển: phần giới thiệu từ
+// GET /company/public, tối đa 4 dòng + "Tìm hiểu thêm" sang /about. Giới thiệu trống (hoặc chưa tải được) thì
+// không render gì. Một dải trắng tràn bề ngang, xen giữa danh sách và Quy trình (nền Nền) để trang có nhịp
+// Khối "Vì sao làm việc tại <tên công ty>" (W8): sau danh sách tin, trước Quy trình ứng tuyển, chỉ SiteLayout.
+// TODO(chủ dự án): nội dung do chủ dự án cung cấp, sửa tại đây. Mảng rỗng (hoặc mọi mục rỗng) thì ẨN HẲN cả khối,
+// không hiện ô trống. Mỗi ô một Panel: tiêu đề ngắn + một câu, không icon trang trí
+const WHY_ITEMS = [
+  {
+    tieuDe: 'Dự án thực tế',
+    moTa: 'Bạn tham gia trực tiếp vào các sản phẩm đang được sử dụng, không dừng ở môi trường thử nghiệm.',
+  },
+  {
+    tieuDe: 'Học từ đội ngũ chuyên môn',
+    moTa: 'Mỗi dự án đều có người kèm cặp, trao đổi kỹ thuật và rà soát mã nguồn trong nhóm.',
+  },
+  {
+    tieuDe: 'Không gian thử thách',
+    moTa: 'Bạn nhận phần việc đúng năng lực và mở rộng dần phạm vi khi đã sẵn sàng.',
+  },
+  {
+    tieuDe: 'Phát triển lâu dài',
+    moTa: 'Lộ trình công việc được trao đổi rõ ràng để bạn biết cần chuẩn bị gì cho bước tiếp theo.',
+  },
+]
+
+function WhyBlock({ name }) {
+  const items = WHY_ITEMS.filter((item) => (item.tieuDe || '').trim() && (item.moTa || '').trim())
+  if (items.length === 0 || !name) return null
+  return (
+    <section className={styles.why} aria-labelledby="why-title">
+      <h2 id="why-title" className={`${styles.sectionTitle} ${styles.whyTitle}`}>
+        Vì sao làm việc tại {companyDisplayName(name)}
+      </h2>
+      <ul className={styles.whyGrid}>
+        {items.map((item) => (
+          <li key={item.tieuDe}>
+            <Panel>
+              <h3 className={styles.whyItemTitle}>{item.tieuDe}</h3>
+              <p className={styles.whyItemText}>{item.moTa}</p>
+            </Panel>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function CompanyBlock({ name, description }) {
+  const text = (description || '').trim()
+  if (!name || !text) return null
+  return (
+    <section className={styles.company} aria-labelledby="company-title">
+      <h2 id="company-title" className={styles.sectionTitle}>
+        Về {name}
+      </h2>
+      <p className={styles.companyText}>{text}</p>
+      <Link className={styles.companyLink} to="/about">
+        Tìm hiểu thêm
+      </Link>
+    </section>
+  )
+}
+
 function ProcessBlock({ action }) {
   return (
     <section className={styles.process} aria-labelledby="process-title">
-      <h2 id="process-title" className={styles.processTitle}>
+      <h2 id="process-title" className={`${styles.sectionTitle} ${styles.processTitle}`}>
         Quy trình ứng tuyển
       </h2>
       <ol className={styles.steps}>
@@ -167,12 +305,15 @@ function JobBoard() {
   const jobsPage = view === VIEW_ALL ? page : 1
   const recommendedPage = view === VIEW_RECOMMENDED ? page : 1
   const keyword = (searchParams.get('keyword') || '').trim()
-  const filterActive = Boolean(keyword)
+  // Chi nhánh đang lọc (?location=), chỉ nhận đúng 3 chi nhánh của utils/branches.js
+  const branch = findBranch(searchParams.get('location') || '')
+  const location = branch ? branch.query : ''
+  const filterActive = Boolean(keyword || location)
 
   // Kết quả gắn với đúng truy vấn đã gửi: truy vấn trên URL đổi (đổi trang, tìm kiếm, bấm Back) thì
   // key khác nhau nghĩa là đang tải, không phải tự bật / tắt cờ loading ở từng chỗ
   const [reloadKey, setReloadKey] = useState(0)
-  const queryKey = JSON.stringify([jobsPage, keyword, reloadKey])
+  const queryKey = JSON.stringify([jobsPage, keyword, location, reloadKey])
   const [jobsResult, setJobsResult] = useState({ key: null, data: null, error: '' })
   const loading = jobsResult.key !== queryKey
   const data = loading ? null : jobsResult.data
@@ -184,6 +325,8 @@ function JobBoard() {
   const [topSkills, setTopSkills] = useState([])
   // undefined = đang tải tên công ty; lỗi thì dùng tên hệ thống
   const [companyName, setCompanyName] = useState(undefined)
+  // Phần giới thiệu công ty cho khối "Về <tên công ty>" (W4); rỗng thì ẩn khối
+  const [companyDescription, setCompanyDescription] = useState('')
 
   // Gợi ý theo CV: tải ngay khi vào trang (kể cả đang ở tab Tất cả) để tab hiện được số tin
   const [recommended, setRecommended] = useState(null)
@@ -206,7 +349,9 @@ function JobBoard() {
     let ignore = false
     getPublicCompany()
       .then((result) => {
-        if (!ignore) setCompanyName(result.data.name || APP_NAME)
+        if (ignore) return
+        setCompanyName(result.data.name || APP_NAME)
+        setCompanyDescription(result.data.description || '')
       })
       .catch(() => {
         if (!ignore) setCompanyName(APP_NAME)
@@ -252,7 +397,7 @@ function JobBoard() {
   useEffect(() => {
     let ignore = false
     const key = queryKey
-    getJobs({ page: jobsPage, limit: CARD_PAGE_SIZE, keyword })
+    getJobs({ page: jobsPage, limit: CARD_PAGE_SIZE, keyword, location })
       .then((result) => {
         if (!ignore) setJobsResult({ key, data: result.data, error: '' })
       })
@@ -264,15 +409,17 @@ function JobBoard() {
     return () => {
       ignore = true
     }
-  }, [queryKey, jobsPage, keyword])
+  }, [queryKey, jobsPage, keyword, location])
 
   // Chỉ ứng viên mới gọi API gợi ý (API chỉ cho role CANDIDATE)
   useEffect(() => {
     if (!isCandidate) return undefined
     let ignore = false
     getRecommendedJobs(RECOMMENDED_LIMIT)
-      .then((result) => {
-        if (!ignore) setRecommended(result.data)
+      .then(async (result) => {
+        // Không tải được chi tiết tin thì thẻ chỉ có tên, địa điểm và dòng đối chiếu
+        const details = await loadOpenJobDetails().catch(() => new Map())
+        if (!ignore) setRecommended({ ...result.data, details })
       })
       .catch((err) => {
         if (!ignore) setRecommendedError(getErrorMessage(err, 'Không tải được việc làm gợi ý.'))
@@ -292,6 +439,7 @@ function JobBoard() {
     if (nextView === VIEW_RECOMMENDED) {
       params.set('view', VIEW_RECOMMENDED)
       params.delete('keyword')
+      params.delete('location')
     } else {
       params.delete('view')
     }
@@ -314,20 +462,33 @@ function JobBoard() {
     tabRefs[nextView].current.focus()
   }
 
-  // Tìm: về tab Tất cả, trang 1. Ô để trống thì bỏ tham số đó khỏi URL
-  // ?location= của link cũ (trước T35g) cũng bỏ luôn
+  // Tìm: về tab Tất cả, trang 1, giữ chi nhánh đang chọn. Ô để trống thì bỏ tham số đó khỏi URL
   function handleSearch(nextKeyword) {
     const params = withPage(searchParams, 1)
     params.delete('view')
     if (nextKeyword) params.set('keyword', nextKeyword)
     else params.delete('keyword')
-    params.delete('location')
+    setSearchParams(params)
+  }
+
+  // Chọn chi nhánh: về tab Tất cả, trang 1, giữ từ khóa. Chuỗi rỗng (Tất cả) thì bỏ ?location=
+  function handleBranch(nextLocation) {
+    const params = withPage(searchParams, 1)
+    params.delete('view')
+    if (nextLocation) params.set('location', nextLocation)
+    else params.delete('location')
     setSearchParams(params)
   }
 
   function clearFilter() {
-    handleSearch('')
+    const params = withPage(searchParams, 1)
+    params.delete('keyword')
+    params.delete('location')
+    setSearchParams(params)
   }
+
+  // Câu mô tả bộ lọc: 'khớp với “React” tại Hà Nội' / 'tại Đà Nẵng'
+  const filterPhrase = [keyword && `khớp với “${keyword}”`, branch && `tại ${branch.name}`].filter(Boolean).join(' ')
 
   function scrollToResults() {
     if (resultsRef.current) resultsRef.current.scrollIntoView({ block: 'start' })
@@ -371,8 +532,10 @@ function JobBoard() {
   } else if (data.pagination.total === 0 && filterActive) {
     content = (
       <div className={styles.empty}>
-        <p className={styles.emptyTitle}>Không có vị trí nào khớp với “{keyword}”.</p>
-        <p className={styles.emptyText}>Thử tên vị trí hoặc kỹ năng khác.</p>
+        <p className={styles.emptyTitle}>Không có vị trí nào {filterPhrase}.</p>
+        <p className={styles.emptyText}>
+          {keyword ? 'Thử tên vị trí, kỹ năng hoặc chi nhánh khác.' : 'Thử chọn chi nhánh khác hoặc xem tất cả vị trí.'}
+        </p>
         <Button variant="secondary" onClick={clearFilter}>
           Xóa bộ lọc
         </Button>
@@ -415,7 +578,7 @@ function JobBoard() {
   const filterSummary = filterActive && data && data.pagination.total > 0 && (
     <div className={styles.filterSummary}>
       <p className={styles.filterText} role="status">
-        {data.pagination.total} vị trí khớp với “{keyword}”
+        {data.pagination.total} vị trí {filterPhrase}
       </p>
       <Button variant="ghost" size="sm" onClick={clearFilter}>
         Xóa bộ lọc
@@ -453,6 +616,8 @@ function JobBoard() {
       keyword={keyword}
       topSkills={topSkills}
       onSearch={handleSearch}
+      branch={branch}
+      onBranch={handleBranch}
       contained={!inSiteLayout}
     />
   )
@@ -463,9 +628,15 @@ function JobBoard() {
       <>
         {hero}
         <div ref={resultsRef} className={styles.results}>
-          <h2 className={styles.resultsTitle}>Vị trí đang tuyển</h2>
+          {/* W6: kèm tổng số tin đang mở, chữ nhạt (không theo bộ lọc; đang lọc thì dòng kết quả nói số khớp) */}
+          <h2 className={`${styles.sectionTitle} ${styles.resultsTitle}`}>
+            Vị trí đang tuyển
+            {openTotal !== null && <span className={styles.titleCount}> ({openTotal})</span>}
+          </h2>
           {allPanel}
         </div>
+        {inSiteLayout && <CompanyBlock name={companyName} description={companyDescription} />}
+        {inSiteLayout && <WhyBlock name={companyName} />}
         {inSiteLayout && <ProcessBlock action={{ to: '/register', label: 'Đăng ký tài khoản' }} />}
       </>
     )
@@ -537,6 +708,8 @@ function JobBoard() {
           />
         </div>
       </div>
+      <CompanyBlock name={companyName} description={companyDescription} />
+      <WhyBlock name={companyName} />
       <ProcessBlock action={cvState === 'none' ? { to: '/candidate/cvs', label: 'Tải CV lên' } : null} />
     </>
   )

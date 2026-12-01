@@ -15,10 +15,24 @@
   outline-offset: var(--focus-ring-offset);
 }
 
-/* Cùng viền dưới với Header của MainLayout */
+/* Cùng viền dưới với Header của MainLayout.
+   W8: dính trên cùng khi cuộn, nền kính mờ (trắng 88% + blur 14px). Trình duyệt không hỗ trợ backdrop-filter thì
+   giữ nền Giấy đặc. Chữ trên thanh: Mực đen >= 12.95:1, Chì >= 5.07:1, Xanh mực 5.69:1 trên nền trắng
+   (4.48:1 trong trường hợp xấu nhất là đè lên một mảng Mực đen đặc; trang SiteLayout không có mảng như vậy) */
 .header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
   background-color: var(--color-surface);
   border-bottom: var(--border-width) solid var(--color-border);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .header {
+    background-color: var(--color-glass);
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
+  }
 }
 
 /* 3 cột: Logo | menu chính (đúng giữa) | tài khoản.

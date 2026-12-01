@@ -12,13 +12,21 @@
 }
 
 /* h1 dùng style chung (serif 24px, index.css), chỉ bỏ lề dưới để sát câu mô tả */
+/* W9A: 24px đậm Mực đen (giữ font tiêu đề serif) */
 .title {
   margin: 0;
+  font-size: var(--text-2xl);
+  line-height: var(--leading-2xl);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
   overflow-wrap: anywhere;
 }
 
+/* W9A: mô tả 14px Chì, cách tiêu đề 4px */
 .description {
   margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
   color: var(--color-text-muted);
 }
 

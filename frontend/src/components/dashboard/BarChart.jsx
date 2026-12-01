@@ -33,7 +33,7 @@ function xTickClass(index, count, dense) {
 //   label: chữ dưới cột ('' thì không ghi, dùng khi cột dày như 30 ngày); tooltip: tên đầy đủ khi rê chuột (mặc định = label)
 // title: tên biểu đồ, làm tiêu đề bảng số liệu ẩn cho trình đọc màn hình; xLabel, yLabel: nhãn trục
 // Tổng các giá trị bằng 0 thì hiện emptyText thay cho biểu đồ
-function BarChart({ title, data, xLabel, yLabel, emptyText = 'Chưa có dữ liệu' }) {
+function BarChart({ title, data, xLabel, yLabel, emptyText = 'Chưa có dữ liệu trong khoảng thời gian này.' }) {
   const rows = data || []
   const total = rows.reduce((sum, item) => sum + item.value, 0)
   if (total === 0) {

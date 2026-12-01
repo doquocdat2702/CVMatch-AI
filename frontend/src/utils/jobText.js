@@ -105,3 +105,52 @@ export function summarizeJobDescription(description) {
   const text = lines.map((line) => (/[.!?;:]$/.test(line) ? line : `${line}.`)).join(' ')
   return text.length > SUMMARY_LENGTH ? text.slice(0, SUMMARY_LENGTH) : text
 }
+
+// Mức lương hiển thị (W5): chữ HR nhập, trống thì "Thỏa thuận" (thẻ và trang chi tiết không bao giờ để trống chỗ này).
+// Chỉ để hiển thị, không dùng cho phân tích hay đối chiếu
+export const SALARY_FALLBACK = 'Thỏa thuận'
+
+export function salaryText(salary) {
+  const text = typeof salary === 'string' ? salary.trim() : ''
+  return text || SALARY_FALLBACK
+}
+
+// Chữ trong ô logo của thẻ tin (W5): lấy từ TÊN CÔNG TY (không phải VITE_APP_NAME, đổi COMPANY_NAME thì ô đổi theo).
+// Bỏ các tiền tố loại hình doanh nghiệp ở đầu tên (không phân biệt hoa thường, bỏ lặp nếu nhiều cái liên tiếp) rồi lấy
+// chữ cái đầu của từ còn lại đầu tiên, viết hoa. Bỏ hết mà không còn từ nào thì lấy chữ cái đầu của tên gốc.
+// Ví dụ: "Công Ty TNHH DTSOFTWARE" -> "DTSOFTWARE" -> "D"
+const COMPANY_PREFIXES = [
+  'doanh nghiệp tư nhân',
+  'một thành viên',
+  'công ty',
+  'cổ phần',
+  'tập đoàn',
+  'cty',
+  'tnhh',
+  'mtv',
+  'dntn',
+  'cp',
+].map((prefix) => prefix.split(' '))
+
+// Tên công ty bỏ tiền tố loại hình doanh nghiệp (W7, W5; ô logo dùng chữ cái đầu đã bỏ ở W11): "Công Ty TNHH DTSOFTWARE" ->
+// "DTSOFTWARE". Dùng cho tiêu đề khối mở đầu trang chủ; tên pháp lý đầy đủ giữ nguyên ở footer, trang Giới thiệu.
+// Bỏ hết mà không còn từ nào thì trả lại tên gốc
+export function companyDisplayName(companyName) {
+  const name = (companyName || '').normalize('NFC').trim()
+  const words = name.split(/\s+/).filter(Boolean)
+  let index = 0
+  let removed = true
+  while (removed && index < words.length) {
+    removed = false
+    for (const prefix of COMPANY_PREFIXES) {
+      const candidate = words.slice(index, index + prefix.length).map((w) => w.toLocaleLowerCase('vi'))
+      if (candidate.length === prefix.length && candidate.every((w, i) => w === prefix[i])) {
+        index += prefix.length
+        removed = true
+        break
+      }
+    }
+  }
+  return index < words.length ? words.slice(index).join(' ') : name
+}
+

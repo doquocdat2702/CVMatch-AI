@@ -1,36 +1,121 @@
+<div align="center">
+
 # CVMatch-AI
 
-Hệ thống CV Parsing và Job Description Matching cho một công ty: đọc CV, tách yêu cầu từ mô tả công việc và đối chiếu
-hồ sơ ứng viên với từng yêu cầu. Gồm `backend/` (Node.js, Express, Prisma, MySQL) và `frontend/` (React, Vite).
+**Phân tích CV và đối chiếu với mô tả công việc, hỗ trợ tuyển dụng cho doanh nghiệp**
 
-## Vận hành
+![Node.js](https://img.shields.io/badge/Node.js-20+-339933?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-2D3748?logo=prisma&logoColor=white)
+![Gemini](https://img.shields.io/badge/Gemini_API-8E75B2?logo=googlegemini&logoColor=white)
 
-Các lệnh dưới đây chạy trong thư mục `backend`, đọc cấu hình từ `backend/.env`.
+</div>
 
-| Việc | Lệnh |
+## Giới thiệu
+
+CVMatch-AI giúp nhà tuyển dụng thấy nhanh **hồ sơ ứng viên đáp ứng những yêu cầu nào** của một vị trí.
+
+- Ứng viên tải CV lên, hệ thống đọc CV thành hồ sơ: kỹ năng, kinh nghiệm, học vấn.
+- Nhà tuyển dụng đăng tin, hệ thống tách mô tả công việc thành từng yêu cầu: bắt buộc, ưu tiên, không bắt buộc.
+- Hệ thống đối chiếu từng yêu cầu với hồ sơ và chỉ ra bằng chứng, kết quả dạng **"5/8 yêu cầu có bằng chứng"**.
+
+AI chỉ hỗ trợ phân tích và đối chiếu, quyết định tuyển dụng luôn thuộc về nhà tuyển dụng.
+
+## Cách hoạt động
+
+```mermaid
+flowchart LR
+    CV[CV ứng viên<br/>PDF, DOCX] --> P1[Đọc chữ và<br/>phân tích CV] --> H[Hồ sơ ứng viên]
+    JD[Mô tả công việc] --> P2[Tách và<br/>phân loại yêu cầu] --> R[Danh sách yêu cầu]
+    H --> M[Đối chiếu<br/>từng yêu cầu]
+    R --> M
+    M --> K[Bảng đối chiếu<br/>và gợi ý]
+```
+
+Hệ thống có hai chế độ phân tích:
+
+| Chế độ | Cách làm |
 |---|---|
-| Áp dụng migration lên database (sao lưu database trước) | `npx prisma migrate deploy` |
-| Tạo dữ liệu nền: vai trò, công ty, quản trị viên, kỹ năng | `npm run seed` |
-| Chạy server khi phát triển | `npm run dev` |
-| Chạy server | `npm start` |
-| Đặt lại mật khẩu quản trị viên | `node scripts/reset-admin-password.js` |
+| `rule` | Bộ quy tắc và từ điển kỹ năng, không gọi AI |
+| `hybrid` | Kết hợp bộ quy tắc với Gemini API để đọc thêm kinh nghiệm, học vấn và phân loại yêu cầu |
 
-### Đặt lại mật khẩu quản trị viên
+## Tính năng
 
-Quên mật khẩu qua email chỉ dành cho ứng viên. Mật khẩu của nhà tuyển dụng do quản trị viên đặt lại trong trang
-Tài khoản. Khi quản trị viên duy nhất quên mật khẩu:
+| Ứng viên | Nhà tuyển dụng | Quản trị viên |
+|---|---|---|
+| Tìm việc theo vị trí, kỹ năng | Đăng, sửa, đóng tin tuyển dụng | Tạo tài khoản nhà tuyển dụng |
+| Tải CV, xem kết quả phân tích | Tách mô tả công việc thành yêu cầu | Khóa, mở khóa, xóa tài khoản |
+| Việc làm gợi ý theo CV | Xem ứng viên gợi ý cho từng tin | Phân quyền |
+| Xem bảng đối chiếu từng yêu cầu | Xử lý đơn ứng tuyển | Quản lý mọi tin tuyển dụng |
+| Ứng tuyển, theo dõi đơn | Xem CV ứng viên đã nộp | Thống kê toàn hệ thống |
+| Xuất CV theo 3 mẫu | Thống kê tin và đơn | |
 
-1. Đặt mật khẩu mới vào `ADMIN_PASSWORD` trong `backend/.env` (ít nhất 6 ký tự).
-2. Chạy `node scripts/reset-admin-password.js` trong thư mục `backend`.
+## Bắt đầu nhanh
 
-Lệnh đặt lại mật khẩu cho tài khoản `ADMIN_EMAIL`. Tài khoản đang bị khóa thì lệnh vẫn đổi mật khẩu nhưng in cảnh báo,
-cần mở khóa thì mới đăng nhập được.
+### Yêu cầu
 
-### Đổi tên công ty
+- Node.js 20 trở lên
+- MySQL 8
+- Gemini API key (chỉ cần cho chế độ `hybrid`)
 
-Sửa `COMPANY_NAME` trong `backend/.env` rồi khởi động lại server. Mỗi lần khởi động, server đặt tên công ty theo biến
-này.
+### Cài đặt
 
-### Triển khai sau proxy
+```bash
+git clone <địa chỉ repo>
+cd CVMatch-AI
+```
 
-Chạy trực tiếp thì KHÔNG bật `trust proxy`; đặt sau Nginx hoặc proxy khác thì thêm `app.set('trust proxy', <số tầng proxy>)` vào `backend/src/app.js` (một tầng Nginx là `1`, không dùng `true`) để giới hạn theo IP tính đúng người dùng.
+Tạo database:
+
+```sql
+CREATE DATABASE cvmatch CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+Backend:
+
+```bash
+cd backend
+npm install
+cp .env.example .env          # điền DATABASE_URL, JWT_SECRET, COMPANY_NAME, tài khoản admin...
+npx prisma migrate deploy
+npm run seed                  # tạo vai trò, công ty, quản trị viên, từ điển kỹ năng
+```
+
+Frontend:
+
+```bash
+cd frontend
+npm install
+cp .env.example .env          # điền VITE_API_URL, VITE_APP_NAME...
+```
+
+Mỗi biến đều có chú thích trong file `.env.example`.
+
+### Chạy
+
+```bash
+cd backend && npm run dev      # API:       http://localhost:5000
+cd frontend && npm run dev     # Giao diện: http://localhost:5173
+```
+
+Đăng nhập quản trị viên bằng `ADMIN_EMAIL` và `ADMIN_PASSWORD` đã khai báo trong `backend/.env`.
+
+## Kiểm thử
+
+Kiểm thử chạy trên database riêng, cấu hình trong `backend/.env.test` (tạo từ `.env.test.example`):
+
+```bash
+cd backend
+npm run test:smoke
+```
+
+## Công nghệ
+
+| Phần | Công nghệ |
+|---|---|
+| Backend | Node.js, Express, Prisma, MySQL 8, JWT, Multer, pdf-parse, mammoth, Nodemailer |
+| Frontend | React, Vite, React Router, axios, CSS Modules |
+| Phân tích | Bộ quy tắc, từ điển kỹ năng, Gemini API |

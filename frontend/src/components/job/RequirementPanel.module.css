@@ -1,0 +1,330 @@
+/* W10: cột phải màn Tạo / Sửa tin, khung kiểu Panel như form bên trái */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-5);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-1);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.headText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.sub {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-muted);
+}
+
+/* ===== Dòng yêu cầu: ngăn bằng viền Viền, không kẻ dọc ===== */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-border);
+  transition: background-color var(--duration-fast) ease;
+}
+
+.row:hover {
+  background-color: var(--color-bg);
+}
+
+/* Nhãn loại: ô chọn dạng viên thuốc 11px in hoa đậm; mũi tên nhỏ vẽ bằng viền (màu theo chữ) */
+.typeWrap {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  /* cùng bề rộng cho cả 3 loại để câu gốc thẳng hàng; đủ cho "KHÔNG BẮT BUỘC" */
+  width: calc(var(--space-8) * 2 + var(--space-5));
+  border-radius: var(--radius-pill);
+}
+
+.typeWrap::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  width: var(--space-1);
+  height: var(--space-1);
+  border-right: calc(var(--border-width) * 1.5) solid currentColor;
+  border-bottom: calc(var(--border-width) * 1.5) solid currentColor;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.typeSelect {
+  width: 100%;
+  margin: 0;
+  padding: var(--space-1) calc(var(--space-3) + var(--space-3)) var(--space-1) var(--space-3);
+  font-family: var(--font-sans);
+  font-size: var(--pill-size);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: inherit;
+  background-color: transparent;
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-pill);
+  appearance: none;
+  cursor: pointer;
+}
+
+/* Danh sách xổ xuống hiện chữ thường trên nền mặc định của trình duyệt */
+.typeSelect option {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  text-transform: none;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+}
+
+.typeSelect:disabled {
+  cursor: default;
+}
+
+.typeSelect:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Bắt buộc: nền Xanh mực chữ trắng (5.69:1) */
+.required {
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
+}
+
+/* Ưu tiên: nền Xanh nhạt chữ Xanh mực (4.99:1) */
+.preferred {
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+/* Không bắt buộc: nền Nền chữ Chì (5.99:1), viền Viền để viên thuốc không chìm vào dòng đang rê chuột */
+.optional {
+  color: var(--color-text-muted);
+  background-color: var(--color-bg);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-border);
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.raw {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  overflow-wrap: anywhere;
+}
+
+/* Chip số năm: Chì trên Nền (5.99:1) */
+.years {
+  flex: none;
+  padding: 0 var(--space-2);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  background-color: var(--color-bg);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+}
+
+.actions {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-1);
+}
+
+/* Nút icon: bình thường màu Viền đậm (3.16:1, đủ mức 3:1 cho thành phần giao diện), rê chuột vào dòng
+   hoặc focus thì rõ hẳn (Mực đen); vùng bấm 32px như nút nhỏ */
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  padding: 0;
+  color: var(--color-border-strong);
+  background-color: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
+}
+
+.row:hover .iconButton,
+.row:focus-within .iconButton {
+  color: var(--color-text);
+}
+
+.iconButton:hover {
+  background-color: var(--color-surface);
+}
+
+.row:hover .danger:hover,
+.danger:focus-visible {
+  color: var(--color-danger-text);
+}
+
+.iconButton:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+
+.iconButton:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.icon {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+/* Thiết bị cảm ứng không rê chuột được: nút luôn rõ */
+@media (hover: none) {
+  .iconButton {
+    color: var(--color-text);
+  }
+}
+
+/* ===== Trạng thái rỗng ===== */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+  border: var(--border-width) dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.emptyTitle {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.emptyText {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-muted);
+}
+
+/* ===== Hộp thêm / sửa ===== */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.readonly {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.modalText {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ===== Thông báo ===== */
+.alertSuccess,
+.alertWarning,
+.alertError {
+  margin: 0;
+  padding: var(--space-3);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
+}
+
+.alertSuccess {
+  color: var(--color-success-text);
+  background-color: var(--color-success-bg);
+  border: var(--border-width) solid var(--color-success-border);
+}
+
+.alertWarning {
+  color: var(--color-warning-text);
+  background-color: var(--color-warning-bg);
+  border: var(--border-width) solid var(--color-warning-border);
+}
+
+.alertError {
+  color: var(--color-danger-text);
+  background-color: var(--color-danger-bg);
+  border: var(--border-width) solid var(--color-danger-border);
+}
+
+@media (max-width: 480px) {
+  .panel {
+    padding: var(--space-4);
+  }
+
+  /* Điện thoại: nhãn loại + chip năm + nút một hàng trên, câu gốc xuống hàng dưới */
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .main {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .actions {
+    margin-left: auto;
+  }
+}

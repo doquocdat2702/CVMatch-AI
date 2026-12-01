@@ -26,7 +26,9 @@ async function loadDetail(jobId) {
 
 // Chi tiết đối chiếu của ứng viên với một tin (T35j):
 // kết quả tổng ở đầu (x/y + thanh + đếm theo trạng thái), bảng chia nhóm theo loại (Badge trạng thái có chú thích),
-// mô tả công việc trình bày như trang chi tiết tin. Không hiện note của API (CLAUDE.md mục 5)
+// mô tả công việc trình bày như trang chi tiết tin. Không hiện note của API (CLAUDE.md mục 5).
+// Làm lại giao diện: đối chiếu dạng "sổ đối chiếu" (RequirementEvidenceMatrix layout="ledger"); dòng đếm theo trạng thái
+// dùng đúng hình đường nối của sổ làm chú giải (nét liền / nét đứt / vòng rỗng)
 function MatchingDetail() {
   const { jobId } = useParams()
   const [detail, setDetail] = useState(null)
@@ -121,7 +123,7 @@ function MatchingDetail() {
             <ul className={styles.counts} aria-label="Số yêu cầu theo trạng thái">
               {counts.map((item) => (
                 <li key={item.status} className={styles.countItem}>
-                  <span className={`${styles.countMark} ${styles[`mark${item.status}`]}`} aria-hidden="true" />
+                  <span className={`${styles.glyph} ${styles[`glyph${item.status}`]}`} aria-hidden="true" />
                   {item.text}
                 </li>
               ))}
@@ -140,6 +142,7 @@ function MatchingDetail() {
           matrix={matching.matrix}
           emptyText={matching.message || 'Tin tuyển dụng chưa có yêu cầu để đối chiếu'}
           notFoundLink={NOT_FOUND_LINK}
+          layout="ledger"
         />
       </section>
 

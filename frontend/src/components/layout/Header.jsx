@@ -2,6 +2,8 @@ import { startTransition } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Button from '../common/Button'
 import { useAuth } from '../../hooks/useAuth'
+import { usePublicCompany } from '../../hooks/usePublicCompany'
+import { companyDisplayName } from '../../utils/jobText'
 import { ROLES } from '../../utils/roles'
 import Logo from './Logo'
 import NotificationBell from './NotificationBell'
@@ -13,6 +15,9 @@ const ROLES_WITH_NOTIFICATIONS = [ROLES.CANDIDATE, ROLES.RECRUITER]
 function Header() {
   const { user, role, logout } = useAuth()
   const navigate = useNavigate()
+  // W9B: tên công ty rút gọn cạnh Logo (bỏ tiền tố loại hình doanh nghiệp, vd "DTSOFTWARE"); chưa tải được thì ẩn
+  const company = usePublicCompany()
+  const companyName = company && company.name ? companyDisplayName(company.name) : ''
 
   // Đăng xuất về trang chủ "/" (bố cục khách), không mang theo trang cũ.
   // BrowserRouter đổi route trong startTransition, nên xóa phiên cũng đặt trong transition để hai thay đổi
@@ -28,11 +33,18 @@ function Header() {
     <header className={styles.header}>
       <div className={styles.brand}>
         <Logo />
+        {companyName && (
+          <>
+            <span className={styles.divider} aria-hidden="true" />
+            <span className={styles.company}>{companyName}</span>
+          </>
+        )}
       </div>
       <div className={styles.account}>
         {/* Admin không có chuông. key theo tài khoản: đổi tài khoản thì chuông bắt đầu lại từ đầu */}
         {user && ROLES_WITH_NOTIFICATIONS.includes(role) && <NotificationBell key={user.id} role={role} />}
         {user && <span className={styles.email}>{user.email}</span>}
+        <span className={styles.divider} aria-hidden="true" />
         <Button variant="secondary" size="sm" onClick={handleLogout}>
           Đăng xuất
         </Button>

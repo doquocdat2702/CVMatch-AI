@@ -1,9 +1,16 @@
+/* W9B: nền Giấy (trước là Nền) để trạng thái rê chuột "nền Nền" nhìn thấy được; chiều rộng giữ nguyên */
 .sidebar {
   flex-shrink: 0;
   width: var(--sidebar-width);
   padding: var(--space-4) 0;
-  background-color: var(--color-bg);
+  background-color: var(--color-surface);
   border-right: var(--border-width) solid var(--color-border);
+}
+
+/* Nhãn nhóm "ĐIỀU HƯỚNG" (lớp .label dùng chung: 12px in hoa, Chì 6.44:1); thẳng hàng với chữ của mục (8px lề + 12px đệm) */
+.group {
+  margin: 0 0 var(--space-2);
+  padding: 0 calc(var(--space-2) + var(--space-3));
 }
 
 .list {
@@ -15,38 +22,53 @@
   list-style: none;
 }
 
+/* W9B: mục dạng viên thuốc, cách mép sidebar 8px mỗi bên, bo góc 8px.
+   Mục thường: icon 18px + chữ Chì (6.44:1 trên Giấy); rê chuột nền Nền (Chì 5.99:1) */
 .link {
-  display: block;
-  padding: var(--space-2) var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
   font-weight: var(--weight-medium);
-  color: var(--color-text);
+  color: var(--color-text-muted);
   text-decoration: none;
-  border-left: var(--border-accent-width) solid transparent;
-  transition: background-color var(--duration-fast) ease;
+  transition:
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease;
 }
 
 .link:hover {
-  background-color: var(--color-hover);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+}
+
+.icon {
+  flex: none;
+  width: var(--sidebar-icon-size);
+  height: var(--sidebar-icon-size);
 }
 
 /* Viền focus vẽ vào trong để không đè lên vùng nội dung bên cạnh */
 .link:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-primary);
-  outline-offset: calc(var(--focus-ring-offset) * -1);
+  outline-offset: var(--focus-ring-offset);
 }
 
-/* Mục đang chọn: nền Xanh nhạt, chữ đậm, vạch trái Xanh mực (nhận ra được mà không cần phân biệt màu) */
+/* W9B: mục đang chọn nền Xanh mực đặc, chữ trắng đậm (5.69:1), thay vạch đứng 3px trước đây.
+   Khối nền đặc khác hẳn mục thường nên nhận ra được mà không cần phân biệt màu.
+   Viền focus của mục đang chọn tách ra ngoài 2px (offset) nên vẫn thấy trên nền Xanh mực */
 .active,
 .active:hover {
   font-weight: var(--weight-semibold);
-  color: var(--color-primary-soft-text);
-  background-color: var(--color-primary-soft);
-  border-left-color: var(--color-primary);
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
 }
 
-/* Màn hình hẹp: sidebar thành hàng menu dưới header, tự xuống dòng, vạch đánh dấu chuyển xuống dưới */
+/* Màn hình hẹp: sidebar thành hàng menu dưới header, tự xuống dòng; mục đang chọn vẫn là viên thuốc nền đặc */
 @media (max-width: 900px) {
   .sidebar {
     width: auto;
@@ -55,19 +77,18 @@
     border-bottom: var(--border-width) solid var(--color-border);
   }
 
+  .group {
+    display: none;
+  }
+
   .list {
     flex-direction: row;
     flex-wrap: wrap;
   }
 
   .link {
+    gap: var(--space-2);
+    margin: 0;
     padding: var(--space-2) var(--space-3);
-    border-left: none;
-    border-bottom: var(--border-accent-width) solid transparent;
-  }
-
-  .active,
-  .active:hover {
-    border-bottom-color: var(--color-primary);
   }
 }

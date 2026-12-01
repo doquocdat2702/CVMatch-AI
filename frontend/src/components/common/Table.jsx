@@ -3,14 +3,28 @@ import styles from './Table.module.css'
 const ALIGN_CLASS = { right: styles.alignRight, center: styles.alignCenter }
 
 // columns: [{ key, title, align: 'left' | 'right' | 'center', render: (row, index) => nội dung ô }]
-//   không có render thì hiện row[key]; cột số, cột thao tác dùng align 'right'
+//   không có render thì hiện row[key]; cột số, cột ngày, cột thao tác dùng align 'right'
 // data: mảng bản ghi; rowKey: tên trường làm key của hàng (mặc định 'id')
-function Table({ columns, data, rowKey = 'id', emptyText = 'Chưa có dữ liệu' }) {
+//
+// W9B (khu HR / Admin), các prop tùy chọn; không truyền thì bảng giữ nguyên như trước (bảng phía ứng viên không đổi):
+//   panel: đặt cả thanh công cụ + bảng trong một khung kiểu Panel (nền Giấy, viền, bo góc, bóng)
+//   toolbar: ô tìm / bộ lọc có sẵn của trang, nằm bên trái thanh công cụ ngay trên bảng
+//   summary: chữ bên phải thanh công cụ, vd "Hiển thị 10 trong 96"
+//   empty: { title, text, action } khi không có dòng nào: khối canh giữa gồm một dòng đậm nói rõ trạng thái,
+//     một dòng Chì gợi ý việc tiếp theo, và nút / link hành động (nếu có) thay cho dòng "Chưa có dữ liệu"
+function Table({ columns, data, rowKey = 'id', emptyText = 'Chưa có dữ liệu', panel = false, toolbar, summary, empty }) {
   const rows = data || []
+  const showEmptyBlock = rows.length === 0 && empty
 
-  return (
+  const table = showEmptyBlock ? (
+    <div className={styles.emptyBlock} role="status">
+      <p className={styles.emptyTitle}>{empty.title}</p>
+      {empty.text && <p className={styles.emptyText}>{empty.text}</p>}
+      {empty.action && <div className={styles.emptyAction}>{empty.action}</div>}
+    </div>
+  ) : (
     // Bảng rộng hơn màn hình thì cuộn ngang trong khung, không cuộn cả trang
-    <div className={styles.wrapper}>
+    <div className={panel ? `${styles.wrapper} ${styles.flush}` : styles.wrapper}>
       <table className={styles.table}>
         <thead>
           <tr>
@@ -42,6 +56,24 @@ function Table({ columns, data, rowKey = 'id', emptyText = 'Chưa có dữ liệ
         </tbody>
       </table>
     </div>
+  )
+
+  if (!panel) return table
+
+  return (
+    <section className={styles.panel}>
+      {(toolbar || summary) && (
+        <div className={styles.toolbar}>
+          <div className={styles.toolbarFilters}>{toolbar}</div>
+          {summary && (
+            <p className={styles.summary} role="status">
+              {summary}
+            </p>
+          )}
+        </div>
+      )}
+      {table}
+    </section>
   )
 }
 

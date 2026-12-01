@@ -213,36 +213,55 @@ function JobList() {
         </Button>
       </>
     )
-  } else if (jobs.length === 0) {
-    content = (
-      <div className={styles.empty}>
-        <p className={styles.emptyText}>Chưa có tin tuyển dụng nào.</p>
-        {!isAdmin && (
-          <Link className={styles.primaryLink} to="/recruiter/jobs/new">
-            Tạo tin mới
-          </Link>
-        )}
-      </div>
-    )
   } else {
+    // W9B: bảng trong khung, thanh công cụ (lọc trạng thái có sẵn của admin) + "Hiển thị x trong y", trạng thái rỗng
+    // canh giữa có hành động. Không thêm bộ lọc mới
     const shownJobs = statusFilter ? jobs.filter((job) => job.isOpen === (statusFilter === 'open')) : jobs
     const { pageItems, page: currentPage, totalPages } = paginate(shownJobs, page)
+    let empty
+    if (jobs.length === 0) {
+      empty = isAdmin
+        ? { title: 'Chưa có tin tuyển dụng nào.', text: 'Tin do nhà tuyển dụng đăng sẽ hiện ở đây.' }
+        : {
+            title: 'Chưa có tin tuyển dụng nào.',
+            text: 'Tạo tin đầu tiên để bắt đầu nhận hồ sơ.',
+            action: (
+              <Link className={styles.primaryLink} to="/recruiter/jobs/new">
+                Tạo tin mới
+              </Link>
+            ),
+          }
+    } else {
+      empty = {
+        title: 'Không có tin tuyển dụng nào ở trạng thái này.',
+        text: 'Chọn trạng thái khác để xem các tin còn lại.',
+        action: (
+          <Button variant="secondary" size="sm" onClick={() => handleStatusChange({ target: { value: '' } })}>
+            Xem tất cả tin
+          </Button>
+        ),
+      }
+    }
     content = (
       <>
-        {isAdmin && (
-          <div className={styles.filters}>
-            <Select label="Lọc theo trạng thái" name="status" options={STATUS_OPTIONS} value={statusFilter} onChange={handleStatusChange} />
-          </div>
-        )}
-        {shownJobs.length === 0 ? (
-          <p className={styles.emptyText}>Không có tin tuyển dụng nào ở trạng thái này.</p>
-        ) : (
-          <Table columns={columns} data={pageItems} />
-        )}
+        <Table
+          panel
+          columns={columns}
+          data={pageItems}
+          empty={empty}
+          toolbar={
+            isAdmin && jobs.length > 0 ? (
+              <div className={styles.filters}>
+                <Select label="Lọc theo trạng thái" name="status" options={STATUS_OPTIONS} value={statusFilter} onChange={handleStatusChange} />
+              </div>
+            ) : null
+          }
+          summary={shownJobs.length > 0 ? `Hiển thị ${pageItems.length} trong ${shownJobs.length}` : null}
+        />
         <div className={styles.pagination}>
           <Pagination page={currentPage} totalPages={totalPages} onChange={handlePageChange} />
         </div>
-        <p className={styles.note}>Tin đã có đơn ứng tuyển không xóa được, chỉ đóng được.</p>
+        {jobs.length > 0 && <p className={styles.note}>Tin đã có đơn ứng tuyển không xóa được, chỉ đóng được.</p>}
       </>
     )
   }

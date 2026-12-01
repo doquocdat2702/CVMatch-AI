@@ -1,14 +1,5 @@
 /* ===== Ảnh đại diện (T35k) ===== */
 
-/* Ảnh tròn bên trái, nút + gợi ý + lỗi bên phải; hẹp thì xuống hàng */
-.avatarRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-4);
-  margin: 0 0 var(--space-5);
-}
-
 .avatarImage,
 .avatarInitials {
   flex: none;
@@ -34,17 +25,11 @@
   background-color: var(--color-primary-soft);
 }
 
-.avatarSide {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
 .avatarActions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  justify-content: center;
+  gap: var(--space-1);
 }
 
 .avatarHint {
@@ -68,36 +53,6 @@
 
 /* ===== Thông tin cá nhân ===== */
 
-/* Mục tiêu nghề nghiệp (T35k): chiếm cả hàng của lưới 2 cột, giữ xuống dòng như lúc nhập */
-.fullRow {
-  grid-column: 1 / -1;
-}
-
-.multiline {
-  max-width: var(--text-measure);
-  white-space: pre-line;
-}
-
-/* Chế độ xem: nhãn nhỏ màu Chì, giá trị bên dưới; máy tính 2 cột */
-.details {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4) var(--space-6);
-  margin: 0 0 var(--space-5);
-}
-
-.term {
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--color-text-muted);
-}
-
-.value {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
 .empty {
   color: var(--color-text-muted);
 }
@@ -111,14 +66,6 @@
 
 .link:hover {
   color: var(--color-primary-hover);
-}
-
-/* Chế độ sửa */
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  max-width: var(--form-max);
 }
 
 /* Email chỉ đọc trong form: nhãn + giá trị + gợi ý, cùng nhịp với ô nhập */
@@ -137,13 +84,6 @@
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
   color: var(--color-text-muted);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-top: var(--space-2);
 }
 
 /* ===== Kỹ năng: chip chỉ đọc ===== */
@@ -317,11 +257,169 @@
   border: var(--border-width) solid var(--color-danger-border);
 }
 
-@media (max-width: 900px) {
-  .details {
+/* ===== Làm lại giao diện theo bản mẫu của chủ dự án: hai cột + thanh lưu ===== */
+
+/* Từ 1200px: trái (thông tin, mục tiêu, kỹ năng) rộng hơn, phải (kinh nghiệm, học vấn). Hẹp hơn xếp dọc */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (min-width: 1200px) {
+  .layout {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+/* Khoảng cách giữa các khung trong cột do Panel lo (.panel + .panel cách 24px), cột không thêm gap */
+.colMain,
+.colSide {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Khối thông tin: ảnh tròn + nút bên trái, ô nhập bên phải; hẹp thì ảnh lên trên */
+.identity {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-5) var(--space-6);
+  align-items: start;
+}
+
+.avatarBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: calc(var(--avatar-size) + var(--space-7));
+  text-align: center;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* Hai ô cạnh nhau (điện thoại / địa chỉ, GitHub / LinkedIn) */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+/* Email chỉ đọc: nhãn dùng lớp .label chung (cùng kiểu nhãn ô nhập); hộp như ô nhập bị khóa (nền Nền, chữ Chì 5.99:1) */
+.readonlyBox {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  overflow: hidden;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background-color: var(--color-bg);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+/* Liên kết đã lưu (mở tab mới) ngay dưới hai ô liên kết */
+.savedLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: calc(var(--space-2) * -1) 0 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+/* Kỹ năng đã xác nhận: nền xanh lá nhạt, viền xanh lá, dấu tích tròn (chữ Mực đen 13.9:1 trên nền) */
+.chipConfirmed {
+  align-items: center;
+  background-color: var(--color-success-bg);
+  border-color: var(--color-success-border);
+}
+
+.chipTick {
+  flex: none;
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+/* Kinh nghiệm / học vấn: tên bên trái, thời gian canh phải cùng hàng */
+.itemHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+}
+
+.itemHead .itemPeriod {
+  white-space: nowrap;
+}
+
+/* Thanh Lưu / Hủy: hết bề ngang lưới, dính đáy màn hình khi cuộn; nền Giấy, viền trên, bóng */
+.saveBar {
+  position: sticky;
+  bottom: var(--space-4);
+  z-index: 1;
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
+}
+
+.saveNote {
+  margin-right: auto;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-muted);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Khung thông tin hẹp (máy tính bảng, điện thoại): ảnh lên trên, hai ô cạnh nhau thành một cột */
+@media (max-width: 700px) {
+  .identity {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .avatarBlock {
+    width: auto;
+  }
+
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .saveBar {
+    bottom: var(--space-2);
+  }
+}
+
+@media (max-width: 900px) {
   .guideLink,
   .editLink,
   .avatarActions > button {

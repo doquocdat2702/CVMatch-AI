@@ -4,11 +4,14 @@
   gap: var(--space-2);
 }
 
+/* W9A: nhãn kiểu .label dùng chung (12px in hoa, giãn chữ, Chì 6.44:1, đậm 600) */
 .label {
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
+  font-size: var(--label-size);
+  line-height: var(--leading-xs);
   font-weight: var(--weight-semibold);
-  color: var(--color-text);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
 }
 
 .required {
@@ -26,9 +29,18 @@
   border-radius: var(--radius-sm);
 }
 
+/* W9A: focus = viền Xanh mực (5.69:1 trên Giấy) + vòng mềm --ring. Viền thường giữ Viền đậm (3.16:1, WCAG 1.4.11
+   cho ranh giới ô nhập; màu Viền chỉ 1.3:1 nên không dùng) */
+.input {
+  transition:
+    border-color var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease;
+}
+
 .input:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-primary);
-  outline-offset: var(--focus-ring-offset);
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: var(--ring);
 }
 
 .input:disabled {

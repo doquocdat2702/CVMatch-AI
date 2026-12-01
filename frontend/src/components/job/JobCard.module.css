@@ -1,4 +1,4 @@
-/* Lưới thẻ: 1 cột đến 900px, 2 cột từ 901px (mốc bố cục chung 900px, docs/design.md mục 6) */
+/* Lưới thẻ: 1 cột đến 900px, 2 cột từ 901px (mốc bố cục chung 900px, docs/design.md mục 6), 3 cột từ 1400px (W4) */
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -18,30 +18,96 @@
   }
 }
 
+@media (min-width: 1400px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 /* Tờ Giấy viền mảnh, không đổ bóng. position: relative để link ở tiêu đề phủ kín thẻ */
+/* W11: không còn ô logo; khối nội dung chiếm trọn bề ngang thẻ */
 .card {
   position: relative;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-4);
   padding: var(--space-5);
   background-color: var(--color-surface);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
-  transition: border-color var(--duration-base) ease;
+  transition:
+    border-color var(--duration-base) ease,
+    background-color var(--duration-base) ease;
 }
 
-/* Rê chuột: viền Xanh mực (thành phần giao diện 5.69:1 trên Giấy), không bóng */
+/* Rê chuột (W4): viền Xanh mực (5.69:1 trên Giấy), nền Xanh nhạt. Không nhấc thẻ.
+   Chữ Mực đen 14.44:1, Chì 5.65:1 trên Xanh nhạt (đạt AA).
+   W11: thêm vạch dọc 3px Xanh mực ở mép trái (bóng trong, theo đúng bo góc của thẻ, không đẩy nội dung) */
 .card:hover {
   border-color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+  box-shadow: inset var(--border-accent-width) 0 0 var(--color-primary);
 }
 
-/* Tiêu đề tin: font giao diện đậm (T35j, trước là serif). Cỡ 18px để 2 cột vẫn đủ chỗ cho tên vị trí dài */
+/* W6: trong SiteLayout (khách, ứng viên) thẻ bo góc 12px, bóng nghỉ rất nhẹ; rê chuột bóng đậm hơn một bậc + viền
+   Xanh mực ở trên, không dịch chuyển thẻ. HR / Admin xem "/" trong MainLayout thì giữ T27 (8px, không bóng) */
+:global([data-layout='site']) .card {
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+  transition:
+    border-color var(--duration-base) ease,
+    background-color var(--duration-base) ease,
+    box-shadow var(--duration-base) ease;
+}
+
+:global([data-layout='site']) .card:hover {
+  box-shadow:
+    inset var(--border-accent-width) 0 0 var(--color-primary),
+    var(--shadow-2);
+}
+
+:global([data-layout='site']) .link::after {
+  border-radius: var(--radius-lg);
+}
+
+:global([data-layout='site']) .skeletonCard:hover {
+  box-shadow: var(--shadow-1);
+}
+
+/* Icon chức năng (W6): 16px, nét theo màu chữ, chỉ hiện trong SiteLayout (khu HR / Admin không có icon) */
+.icon {
+  display: none;
+  flex: none;
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+:global([data-layout='site']) .icon {
+  display: inline-block;
+}
+
+/* Một mục của hàng cuối: icon + chữ */
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* Khối nội dung: cột dọc, hàng cuối đẩy xuống đáy (min-width: 0 để chữ dài xuống dòng, không đẩy thẻ rộng ra) */
+.body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* Tiêu đề tin: font giao diện đậm (T35j, trước là serif). W4: 21px; W11: thêm một bậc lên 24px, chiếm trọn bề ngang */
 .title {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: var(--text-lg);
-  line-height: var(--leading-lg);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-2xl);
   font-weight: var(--weight-semibold);
   overflow-wrap: anywhere;
 }
@@ -76,7 +142,7 @@
   font-weight: var(--weight-medium);
 }
 
-/* Đoạn đầu JD, 1 dòng (T35j), phần thừa thành "..." */
+/* Đoạn đầu JD, 2 dòng (W4, trước là 1 dòng), phần thừa thành "..." */
 .summary {
   display: -webkit-box;
   margin: 0;
@@ -85,24 +151,45 @@
   line-height: var(--leading-sm);
   color: var(--color-text-muted);
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
-/* Chân thẻ đẩy xuống đáy để ngày đăng của các thẻ cùng hàng thẳng nhau */
+/* Hàng cuối (W4): địa điểm + thời gian đăng cùng một hàng, nhãn "Đã ứng tuyển" (nếu có) dồn sang phải.
+   Đẩy xuống đáy thẻ để hàng cuối của các thẻ cùng hàng thẳng nhau */
 .footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-2) var(--space-3);
   margin-top: auto;
   padding-top: var(--space-2);
 }
 
+.footer > :last-child:not(:first-child):not(.posted) {
+  margin-left: auto;
+}
+
+/* Mức lương (W5): đậm, Xanh mực (5.69:1 trên Giấy, 4.99:1 trên Xanh nhạt khi rê chuột), đứng đầu hàng cuối */
+.salary {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary);
+  overflow-wrap: anywhere;
+}
+
+/* Tab Gợi ý: tin chưa có yêu cầu nào thì không có thanh, một câu nhỏ màu Chì */
+.noRequirement {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-muted);
+}
+
 .posted {
-  font-size: var(--text-xs);
-  line-height: var(--leading-xs);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
   color: var(--color-text-muted);
 }
 
@@ -111,6 +198,8 @@
 /* Thẻ giả không đổi viền khi rê chuột */
 .skeletonCard:hover {
   border-color: var(--color-border);
+  background-color: var(--color-surface);
+  box-shadow: none;
 }
 
 /* Thanh xám mờ - rõ chậm. prefers-reduced-motion (index.css) tắt nhịp, thanh đứng yên */
@@ -150,6 +239,14 @@
   }
   to {
     opacity: 0.5;
+  }
+}
+
+/* Điện thoại: tiêu đề về 21px để tên tin dài không chiếm quá nhiều dòng */
+@media (max-width: 480px) {
+  .title {
+    font-size: var(--text-xl);
+    line-height: var(--leading-xl);
   }
 }
 
