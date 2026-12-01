@@ -9,11 +9,11 @@ import { CONTACT_EMAIL, CONTACT_PHONE, FACEBOOK_URL, YOUTUBE_URL } from '../../u
 import { isWebLink, shortWebLink } from '../../utils/webLink'
 import styles from './Contact.module.css'
 
-// TODO(chủ dự án): giờ làm việc thật. Chuỗi rỗng thì ẩn dòng
-const WORKING_HOURS = 'Thứ Hai - Thứ Sáu, 08:00 - 17:30'
+// Giờ làm việc (chủ dự án duyệt). Chuỗi rỗng thì ẩn dòng
+const WORKING_HOURS = 'Thứ 2 – Thứ 6, 8:00 – 17:00'
 
-// TODO(chủ dự án): thời gian phản hồi dự kiến, ví dụ 'Trong vòng 7 ngày làm việc.'. Chuỗi rỗng thì ẩn câu hỏi này
-const RESPONSE_TIME_ANSWER = ''
+// Thời gian phản hồi dự kiến (chủ dự án duyệt). Chuỗi rỗng thì ẩn câu hỏi này
+const RESPONSE_TIME_ANSWER = 'Chúng tôi phản hồi trong vòng 24 giờ làm việc.'
 
 // Câu hỏi thường gặp: chỉ trả lời đúng điều hệ thống đang làm (định dạng CV, rút đơn, quên mật khẩu... theo CLAUDE.md)
 const FAQ = [
