@@ -186,11 +186,13 @@ function JobList() {
               Đóng
             </Button>
           )}
-          {/* Backend chặn xóa tin đã có đơn: tin đó chỉ đóng được */}
-          {job.applicationCount === 0 && (
+          {/* Backend chặn xóa tin đã có đơn: tin đó chỉ đóng được. Thay nút Xóa bằng ghi chú để biết vì sao không xóa */}
+          {job.applicationCount === 0 ? (
             <Button variant="ghost" size="sm" onClick={() => openConfirm('delete', job)}>
               Xóa
             </Button>
+          ) : (
+            <span className={styles.actionNote}>Đã có đơn, không xóa được</span>
           )}
         </div>
       ),

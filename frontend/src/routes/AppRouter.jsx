@@ -12,6 +12,7 @@ import Contact from '../pages/public/Contact'
 import Privacy from '../pages/public/Privacy'
 import Terms from '../pages/public/Terms'
 import ChangePassword from '../pages/common/ChangePassword'
+import AuthLayout from '../pages/auth/AuthLayout'
 import Login from '../pages/auth/Login'
 import Register from '../pages/auth/Register'
 import ForgotPassword from '../pages/auth/ForgotPassword'
@@ -82,10 +83,13 @@ function AppRouter() {
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
           </Route>
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
+          {/* Khung chung của 4 trang tài khoản (AuthLayout giữ nguyên khi đổi qua lại giữa các trang: tab trượt, chuyển cảnh) */}
+          <Route element={<AuthLayout />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
+          </Route>
           <Route path="/403" element={<Forbidden />} />
 
           {/* Ứng viên. Mục "Việc làm" dùng trang chung "/", các trang riêng mở từ AccountMenu */}
@@ -150,6 +154,8 @@ function AppRouter() {
               {/* Khu "Tài khoản" (T35i), như nhà tuyển dụng */}
               <Route element={<AdminAccountLayout />}>
                 <Route path="profile" element={<AdminProfile />} />
+                {/* /admin/account: đường dẫn dễ nhớ, chuyển tới trang Hồ sơ trong khu Tài khoản */}
+                <Route path="account" element={<Navigate to="/admin/profile" replace />} />
                 <Route path="change-password" element={<ChangePassword />} />
               </Route>
             </Route>

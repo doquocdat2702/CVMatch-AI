@@ -85,6 +85,12 @@
   display: inline-block;
 }
 
+/* Icon của địa điểm / thời gian đăng màu chữ mờ (chỉ đồ họa, 3:1); icon mức lương theo màu mức lương */
+.meta .icon,
+.posted .icon {
+  color: var(--color-text-faint);
+}
+
 /* Một mục của hàng cuối: icon + chữ */
 .metaItem {
   display: inline-flex;
@@ -175,7 +181,8 @@
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
   font-weight: var(--weight-semibold);
-  color: var(--color-primary);
+  /* Màu điểm nhấn tích cực: mặc định = Xanh mực như cũ, trang chủ là xanh ngọc đậm (bảng màu trang chủ) */
+  color: var(--color-accent);
   overflow-wrap: anywhere;
 }
 

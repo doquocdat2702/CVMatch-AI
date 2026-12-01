@@ -7,6 +7,12 @@ import styles from './ChangePasswordForm.module.css'
 
 const EMPTY_FORM = { oldPassword: '', newPassword: '', confirmPassword: '' }
 
+// Dữ liệu mẫu cho nút "Điền thử dữ liệu mẫu" (theo yêu cầu chủ dự án): đủ để cả 3 điều kiện chuyển sang "đạt".
+// Chỉ điền vào ô, KHÔNG gửi; mật khẩu hiện tại là chuỗi mẫu nên bấm Đổi mật khẩu sẽ bị từ chối (sai mật khẩu hiện tại).
+// Nút chỉ có khi chạy bản phát triển (npm run dev, import.meta.env.DEV), bản build chạy thật không có
+const SAMPLE_FORM = { oldPassword: 'MatKhauCu123', newPassword: 'MatKhauMoi2026', confirmPassword: 'MatKhauMoi2026' }
+const SHOW_SAMPLE_FILL = import.meta.env.DEV
+
 // Quy tắc giống trang đăng ký: mật khẩu mới đủ độ dài, xác nhận phải khớp.
 // Kiểm thêm "khác mật khẩu cũ" ngay trên form, đúng quy tắc backend đã có (auth.service.js)
 function validate(form) {
@@ -114,6 +120,13 @@ function ChangePasswordForm() {
     setSuccess(false)
   }
 
+  function fillSample() {
+    setForm(SAMPLE_FORM)
+    setFieldErrors({})
+    setError('')
+    setSuccess(false)
+  }
+
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
@@ -157,6 +170,11 @@ function ChangePasswordForm() {
       <Button type="submit" loading={submitting}>
         {submitting ? 'Đang đổi mật khẩu...' : 'Đổi mật khẩu'}
       </Button>
+      {SHOW_SAMPLE_FILL && (
+        <Button variant="ghost" onClick={fillSample} disabled={submitting}>
+          Điền thử dữ liệu mẫu
+        </Button>
+      )}
     </div>
   )
 
@@ -166,47 +184,57 @@ function ChangePasswordForm() {
       {successBox}
       {errorBox}
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
-        <PasswordField
-          label="Mật khẩu hiện tại"
-          name="oldPassword"
-          autoComplete="current-password"
-          value={form.oldPassword}
-          onChange={handleChange}
-          error={fieldErrors.oldPassword}
-          disabled={submitting}
-        />
-        <PasswordField
-          label="Mật khẩu mới"
-          name="newPassword"
-          autoComplete="new-password"
-          value={form.newPassword}
-          onChange={handleChange}
-          error={fieldErrors.newPassword}
-          disabled={submitting}
-          describedBy={rulesId}
-        />
-        <PasswordField
-          label="Xác nhận mật khẩu mới"
-          name="confirmPassword"
-          autoComplete="new-password"
-          value={form.confirmPassword}
-          onChange={handleChange}
-          error={fieldErrors.confirmPassword}
-          disabled={submitting}
-          describedBy={rulesId}
-        />
+        {/* Bảng màu ấm (phía ứng viên): 2 cột, ô nhập bên trái, khung điều kiện bên phải. HR / Admin: xếp dọc như cũ */}
+        <div className={styles.columns}>
+          <div className={styles.fieldsCol}>
+            <PasswordField
+              label="Mật khẩu hiện tại"
+              name="oldPassword"
+              autoComplete="current-password"
+              value={form.oldPassword}
+              onChange={handleChange}
+              error={fieldErrors.oldPassword}
+              disabled={submitting}
+            />
+            <PasswordField
+              label="Mật khẩu mới"
+              name="newPassword"
+              autoComplete="new-password"
+              value={form.newPassword}
+              onChange={handleChange}
+              error={fieldErrors.newPassword}
+              disabled={submitting}
+              describedBy={rulesId}
+            />
+            <PasswordField
+              label="Xác nhận mật khẩu mới"
+              name="confirmPassword"
+              autoComplete="new-password"
+              value={form.confirmPassword}
+              onChange={handleChange}
+              error={fieldErrors.confirmPassword}
+              disabled={submitting}
+              describedBy={rulesId}
+            />
+          </div>
 
-        {/* Không đặt aria-live: đọc lại cả danh sách mỗi lần gõ phím rất ồn.
-            Ô mật khẩu mới và ô xác nhận trỏ tới danh sách bằng aria-describedby */}
-        <ul id={rulesId} className={styles.rules} aria-label="Điều kiện của mật khẩu mới">
-          {rules.map((rule) => (
-            <li key={rule.key} className={rule.ok ? `${styles.rule} ${styles.ruleOk}` : styles.rule}>
-              <span className={styles.ruleMark} aria-hidden="true" />
-              {rule.text}
-              <span className={styles.srOnly}>{rule.ok ? ': đã đạt' : ': chưa đạt'}</span>
-            </li>
-          ))}
-        </ul>
+          <div className={styles.rulesBox}>
+            <p className={styles.rulesTitle} aria-hidden="true">
+              Điều kiện mật khẩu mới
+            </p>
+            {/* Không đặt aria-live: đọc lại cả danh sách mỗi lần gõ phím rất ồn.
+                Ô mật khẩu mới và ô xác nhận trỏ tới danh sách bằng aria-describedby */}
+            <ul id={rulesId} className={styles.rules} aria-label="Điều kiện của mật khẩu mới">
+              {rules.map((rule) => (
+                <li key={rule.key} className={rule.ok ? `${styles.rule} ${styles.ruleOk}` : styles.rule}>
+                  <span className={styles.ruleMark} aria-hidden="true" />
+                  {rule.text}
+                  <span className={styles.srOnly}>{rule.ok ? ': đã đạt' : ': chưa đạt'}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
 
         {submitButton}
       </form>

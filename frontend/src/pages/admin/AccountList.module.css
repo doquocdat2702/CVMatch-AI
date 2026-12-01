@@ -173,3 +173,39 @@
   background-color: var(--color-danger-bg);
   border: var(--border-width) solid var(--color-danger-border);
 }
+
+/* Avatar chữ cái đầu bên trái email: vòng tròn 32px nền Primary Soft, chữ navy (9.26:1) */
+.accountRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  font-size: var(--text-xs);
+  line-height: 1;
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary-soft-text);
+  background-color: var(--color-primary-soft);
+  border-radius: var(--radius-pill);
+}
+
+/* Nhãn "Tài khoản đang đăng nhập" ở dòng của chính admin (thay chữ mờ): viên thuốc viền navy nhạt */
+.selfTag {
+  display: inline-block;
+  padding: calc(var(--space-1) - var(--border-width)) var(--space-3);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary-soft-text);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-primary-line);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}

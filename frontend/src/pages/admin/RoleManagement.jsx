@@ -1,17 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { getUsers, updateUserRole } from '../../api/admin.api'
 import Badge from '../../components/common/Badge'
 import Button from '../../components/common/Button'
 import Input from '../../components/common/Input'
 import Loading from '../../components/common/Loading'
-import Modal from '../../components/common/Modal'
 import Pagination from '../../components/common/Pagination'
 import Select from '../../components/common/Select'
 import Table from '../../components/common/Table'
 import { useAuth } from '../../hooks/useAuth'
 import { getErrorMessage } from '../../utils/apiError'
 import { ROLES, ROLE_LABEL } from '../../utils/roles'
+import { getInitials } from '../../utils/initials'
 import styles from './RoleManagement.module.css'
 
 const PAGE_SIZE = 10
@@ -114,6 +114,20 @@ function RoleManagement() {
     if (!saving) setConfirm(null)
   }
 
+  // Thanh xác nhận: focus vào nút Lưu khi mở, Esc để hủy (như hộp thoại cũ)
+  const saveButtonRef = useRef(null)
+  useEffect(() => {
+    if (!confirm) return undefined
+    if (saveButtonRef.current) saveButtonRef.current.focus()
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') closeConfirm()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+    // closeConfirm đọc saving mới nhất qua closure của lần render này; chỉ cần gắn lại khi thanh mở / đóng
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [confirm])
+
   async function handleSave() {
     const { user, role } = confirm
     setSaving(true)
@@ -139,9 +153,15 @@ function RoleManagement() {
       key: 'email',
       title: 'Tài khoản',
       render: (user) => (
-        <div className={styles.account}>
-          <span className={styles.email}>{user.email}</span>
-          {user.fullName && <span className={styles.muted}>{user.fullName}</span>}
+        // Avatar chữ cái đầu như trang Tài khoản người dùng (chỉ trang trí)
+        <div className={styles.accountRow}>
+          <span className={styles.avatar} aria-hidden="true">
+            {getInitials(user.fullName, user.email)}
+          </span>
+          <div className={styles.account}>
+            <span className={styles.email}>{user.email}</span>
+            {user.fullName && <span className={styles.muted}>{user.fullName}</span>}
+          </div>
         </div>
       ),
     },
@@ -150,7 +170,7 @@ function RoleManagement() {
       title: 'Vai trò hiện tại',
       render: (user) => (
         <div className={styles.roleCell}>
-          <span>{roleLabel(user.role)}</span>
+          <Badge status={user.role}>{roleLabel(user.role)}</Badge>
           {/* Tài khoản bị khóa vẫn đổi được vai trò, chỉ nhắc để admin biết */}
           {!user.isActive && <Badge status="LOCKED">Đã khóa</Badge>}
         </div>
@@ -162,7 +182,7 @@ function RoleManagement() {
       render: (user) => {
         // Backend chặn admin tự đổi vai trò của chính mình
         if (currentUser && user.id === currentUser.id) {
-          return <span className={styles.muted}>Tài khoản đang đăng nhập</span>
+          return <span className={styles.selfTag}>Tài khoản đang đăng nhập</span>
         }
         // value luôn rỗng: vai trò thật ở cột bên cạnh, ô chọn chỉ để chọn vai trò mới rồi hỏi xác nhận
         return (
@@ -296,31 +316,17 @@ function RoleManagement() {
 
       {list}
 
-      <Modal
-        open={confirm !== null}
-        onClose={closeConfirm}
-        title="Xác nhận đổi vai trò"
-        footer={
-          <>
-            <Button variant="secondary" onClick={closeConfirm} disabled={saving}>
-              Hủy
-            </Button>
-            <Button onClick={handleSave} loading={saving}>
-              {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
-            </Button>
-          </>
-        }
-      >
-        {confirm && (
-          <div className={styles.modalBody}>
-            <p className={styles.modalText}>
+      {/* Thanh xác nhận (thay hộp thoại): trượt lên từ đáy khi chọn vai trò mới, dính đáy màn hình để vẫn thấy bảng.
+          Cùng nội dung và hai nút như hộp cũ; Esc = Hủy; mở ra thì focus vào nút Lưu thay đổi */}
+      {confirm && (
+        <section className={styles.confirmBar} aria-labelledby="role-confirm-title">
+          <div className={styles.confirmText}>
+            <p id="role-confirm-title" className={styles.confirmTitle}>
               Đổi vai trò của <strong>{confirm.user.email}</strong> từ "{roleLabel(confirm.user.role)}" sang "
               {roleLabel(confirm.role)}"?
             </p>
             <ul className={styles.consequences}>
-              <li>
-                Thay đổi có hiệu lực ngay. Người dùng tải lại trang hoặc đăng nhập lại để thấy menu mới.
-              </li>
+              <li>Thay đổi có hiệu lực ngay. Người dùng tải lại trang hoặc đăng nhập lại để thấy menu mới.</li>
               <li>
                 {confirm.role === ROLES.RECRUITER
                   ? 'Nếu tài khoản chưa có thông tin nhà tuyển dụng, thông tin tối thiểu sẽ được tạo và gán vào công ty.'
@@ -334,8 +340,16 @@ function RoleManagement() {
               </p>
             )}
           </div>
-        )}
-      </Modal>
+          <div className={styles.confirmActions}>
+            <Button variant="secondary" onClick={closeConfirm} disabled={saving}>
+              Hủy
+            </Button>
+            <Button ref={saveButtonRef} onClick={handleSave} loading={saving}>
+              {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
+            </Button>
+          </div>
+        </section>
+      )}
     </>
   )
 }

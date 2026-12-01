@@ -593,7 +593,7 @@ function JobBoard() {
       <p className={styles.reminder}>
         {cvState === 'none'
           ? 'Tải CV để ứng tuyển nhanh và xem gợi ý việc làm theo hồ sơ.'
-          : 'Phân tích CV để ứng tuyển nhanh và xem gợi ý việc làm theo hồ sơ.'}{' '}
+          : 'Phân tích CV để xem gợi ý việc làm theo hồ sơ.'}{' '}
         <Link className={styles.reminderLink} to="/candidate/cvs">
           {cvState === 'none' ? 'Tải CV lên' : 'Đến CV của tôi'}
         </Link>

@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { applyJob, getMyApplications } from '../../api/application.api'
-import { getCVs } from '../../api/cv.api'
+import { getCVs, uploadCV } from '../../api/cv.api'
 import { getErrorMessage } from '../../utils/apiError'
-import { CV_UPLOAD_STEP_TEXT, uploadAndAnalyzeCv, validateCvFile } from '../../utils/cvUpload'
+import { validateCvFile } from '../../utils/cvUpload'
 import { formatDate, formatDateTime } from '../../utils/format'
 import { APPLICATION_STATUS_LABEL, CV_STATUS_LABEL } from '../../utils/labels'
 import Badge from '../common/Badge'
@@ -22,7 +22,8 @@ const EMPTY_CVS = { loading: false, items: [], error: '' }
 //   - Còn lại: nút "Ứng tuyển ngay" mở hộp ứng tuyển
 // Hộp ứng tuyển (T35g): ứng viên chọn CV gửi kèm đơn (radio, chọn sẵn CV mới nhất), đơn lưu đúng CV đã chọn
 // (Application.cvId). Đối chiếu yêu cầu vẫn dùng hồ sơ hiện tại (lần phân tích CV gần nhất), nên CV đang chọn khác
-// CV đã phân tích thì hộp nói rõ. "Tải CV mới" tải + phân tích ngay trong hộp rồi tự chọn CV đó.
+// CV đã phân tích thì hộp nói rõ. Từ 01/12/2026 (chủ dự án duyệt) không bắt buộc phân tích CV trước khi ứng tuyển:
+// "Tải CV mới" chỉ tải file lên rồi tự chọn CV đó, gửi đơn được ngay; phân tích là việc tùy chọn ở trang CV của tôi.
 //   autoOpen: tự mở hộp một lần (khách đăng nhập xong quay lại /jobs/:id?apply=1); onAutoOpened báo đã xử lý
 //   variant: 'panel' cho khung ứng tuyển của trang chi tiết tin (T35f): nút rộng hết khung, trạng thái đơn
 //   gọn trên một dòng để dưới 900px khung dính ở đáy màn hình không cao quá
@@ -33,8 +34,8 @@ function ApplyAction({ jobId, jobTitle, isOpen, autoOpen = false, onAutoOpened, 
 
   const [modalOpen, setModalOpen] = useState(false)
   const [cvs, setCvs] = useState(EMPTY_CVS)
-  // Tải CV trong hộp: bước đang chạy ('upload' | 'extract' | 'parse') hoặc null
-  const [uploadStep, setUploadStep] = useState(null)
+  // Đang tải CV lên trong hộp
+  const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
@@ -106,7 +107,7 @@ function ApplyAction({ jobId, jobTitle, isOpen, autoOpen = false, onAutoOpened, 
     loadCvs()
   }
 
-  const busy = submitting || uploadStep !== null
+  const busy = submitting || uploading
 
   // Đang gửi hoặc đang tải CV thì không cho đóng hộp giữa chừng
   function closeModal() {
@@ -125,18 +126,16 @@ function ApplyAction({ jobId, jobTitle, isOpen, autoOpen = false, onAutoOpened, 
       setUploadError(invalid)
       return
     }
-    // CV vừa tải lên được chọn sẵn, kể cả khi phân tích lỗi (file vẫn gửi kèm đơn được)
+    // Chỉ tải lên, không phân tích: CV vừa tải được chọn sẵn và gửi kèm đơn được ngay
     let uploadedId
+    setUploading(true)
     try {
-      const uploaded = await uploadAndAnalyzeCv(file, setUploadStep)
-      uploadedId = uploaded.id
+      const uploaded = await uploadCV(file)
+      uploadedId = uploaded.data.id
     } catch (err) {
-      if (err.cv) uploadedId = err.cv.id
-      const prefix = { upload: 'Tải CV lên thất bại', extract: 'Đọc nội dung CV thất bại', parse: 'Phân tích CV thất bại' }
-      setUploadError(`${prefix[err.step] || 'Lỗi'}: ${getErrorMessage(err)}`)
+      setUploadError(`Tải CV lên thất bại: ${getErrorMessage(err)}`)
     } finally {
-      setUploadStep(null)
-      // Lấy lại danh sách: CV vừa phân tích xong là CV dùng cho hồ sơ, nút gửi đơn mở khóa
+      setUploading(false)
       loadCvs(uploadedId)
     }
   }
@@ -158,8 +157,7 @@ function ApplyAction({ jobId, jobTitle, isOpen, autoOpen = false, onAutoOpened, 
     }
   }
 
-  // CV đã dùng để phân tích hồ sơ = CV đã phân tích (COMPLETED) có lần phân tích gần nhất.
-  // Chưa có CV nào đã phân tích thì chưa ứng tuyển được (backend chặn), hộp hướng dẫn tải CV ngay tại đây
+  // CV đã dùng để phân tích hồ sơ = CV đã phân tích (COMPLETED) có lần phân tích gần nhất (có thể chưa có)
   const analysedCv =
     cvs.items
       .filter((cv) => cv.status === 'COMPLETED')
@@ -192,9 +190,9 @@ function ApplyAction({ jobId, jobTitle, isOpen, autoOpen = false, onAutoOpened, 
     )
     const uploadStatus = (
       <>
-        {uploadStep && (
+        {uploading && (
           <p className={styles.stepText} role="status">
-            {CV_UPLOAD_STEP_TEXT[uploadStep]}
+            Đang tải CV lên...
           </p>
         )}
         {uploadError && (
@@ -228,8 +226,10 @@ function ApplyAction({ jobId, jobTitle, isOpen, autoOpen = false, onAutoOpened, 
               <ul className={styles.cvList}>
                 {cvs.items.map((cv) => {
                   const selected = cv.id === selectedCvId
-                  // CV phân tích lỗi vẫn gửi kèm được (QA-35); nhắc một dòng dưới CV đó khi đang được chọn
-                  const failedNoteId = selected && cv.status === 'FAILED' ? `${radioName}-failed-${cv.id}` : undefined
+                  // CV chưa phân tích / phân tích lỗi vẫn gửi kèm được (QA-35, 01/12/2026); nhắc một dòng dưới CV
+                  // đó khi đang được chọn
+                  const failedNoteId =
+                    selected && cv.status !== 'COMPLETED' ? `${radioName}-note-${cv.id}` : undefined
                   return (
                     <li key={cv.id} className={selected ? `${styles.cvItem} ${styles.cvItemSelected}` : styles.cvItem}>
                       <label className={styles.cvOption}>
@@ -253,7 +253,9 @@ function ApplyAction({ jobId, jobTitle, isOpen, autoOpen = false, onAutoOpened, 
                           </span>
                           {failedNoteId && (
                             <span id={failedNoteId} className={styles.cvNote}>
-                              CV này chưa phân tích được nên không cập nhật vào hồ sơ. Bạn vẫn gửi kèm đơn được.
+                              {cv.status === 'FAILED'
+                                ? 'CV này chưa phân tích được nên không cập nhật vào hồ sơ. Bạn vẫn gửi kèm đơn được.'
+                                : 'CV này chưa được phân tích nên không cập nhật vào hồ sơ. Bạn vẫn gửi kèm đơn được.'}
                             </span>
                           )}
                         </span>
@@ -274,12 +276,12 @@ function ApplyAction({ jobId, jobTitle, isOpen, autoOpen = false, onAutoOpened, 
           <p className={styles.attachNote} aria-live="polite">
             {cvs.items.length > 0 &&
               selectedDiffers &&
-              selectedCv.status !== 'FAILED' &&
+              selectedCv.status === 'COMPLETED' &&
               'Hồ sơ của bạn chưa được cập nhật từ CV này.'}
           </p>
 
-          {analysedCv ? (
-            // Đã có CV phân tích: "Tải CV mới" gọn một dòng, tải và phân tích xong thì tự chọn CV đó
+          {cvs.items.length > 0 ? (
+            // Đã có CV: "Tải CV mới" gọn một dòng, tải xong thì tự chọn CV đó
             <div className={styles.uploadRow}>
               {fileInput}
               <Button
@@ -295,13 +297,9 @@ function ApplyAction({ jobId, jobTitle, isOpen, autoOpen = false, onAutoOpened, 
               {uploadStatus}
             </div>
           ) : (
-            // Chưa có CV đã phân tích: tải ngay trong hộp, xong thì CV đó được chọn và hồ sơ có dữ liệu để đối chiếu
+            // Chưa có CV nào: tải ngay trong hộp, xong thì CV đó được chọn và gửi đơn được
             <div className={styles.uploadBox}>
-              <p className={styles.uploadText}>
-                {cvs.items.length === 0
-                  ? 'Bạn chưa có CV. Tải CV dạng PDF hoặc DOCX, tối đa 5 MB.'
-                  : 'Bạn chưa có CV đã phân tích. Tải CV dạng PDF hoặc DOCX, tối đa 5 MB.'}
-              </p>
+              <p className={styles.uploadText}>Bạn chưa có CV. Tải CV dạng PDF hoặc DOCX, tối đa 5 MB.</p>
               {fileInput}
               <Button
                 variant="secondary"
@@ -344,8 +342,8 @@ function ApplyAction({ jobId, jobTitle, isOpen, autoOpen = false, onAutoOpened, 
         className={styles.touch}
         onClick={handleSubmit}
         loading={submitting}
-        // Chưa có CV đã phân tích (hồ sơ trống) hoặc chưa chọn CV thì chưa gửi được
-        disabled={!analysedCv || !selectedCv || uploadStep !== null}
+        // Chỉ cần đã chọn một CV (không bắt buộc CV đã phân tích)
+        disabled={!selectedCv || uploading}
       >
         {submitting ? 'Đang gửi đơn...' : 'Gửi đơn ứng tuyển'}
       </Button>

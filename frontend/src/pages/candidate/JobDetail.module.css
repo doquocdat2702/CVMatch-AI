@@ -74,10 +74,18 @@
 }
 
 /* Tên tin là điểm nhấn của trang: serif 36px */
+/* Tên tin (serif 36px, 600 là độ đậm duy nhất đã tự host nên không đẩy lên bold giả): sắc hơn bằng màu mực đậm,
+   khít chữ nhẹ, bật kerning / ligature và làm mịn nét */
 .title {
   margin: 0;
   font-size: var(--text-3xl);
   line-height: var(--leading-3xl);
+  color: var(--color-text);
+  letter-spacing: -0.015em;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   overflow-wrap: anywhere;
 }
 

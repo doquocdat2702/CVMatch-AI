@@ -17,6 +17,10 @@ const STATUS_TONE = {
   // Trạng thái tài khoản (T35): đang hoạt động xanh lá, đã khóa đỏ
   ACTIVE: 'success',
   LOCKED: 'danger',
+  // Vai trò (phân loại, không mang nghĩa tốt / xấu): Quản trị viên navy, Nhà tuyển dụng xanh ngọc, Ứng viên xám
+  ADMIN: 'primary',
+  RECRUITER: 'accent',
+  CANDIDATE: 'neutral',
 }
 
 // status quyết định màu; chữ hiển thị là children (vd "Có bằng chứng"), không truyền thì hiện chính status.

@@ -14,6 +14,7 @@ import { getErrorMessage } from '../../utils/apiError'
 import { formatDate } from '../../utils/format'
 import { ROLES, ROLE_LABEL } from '../../utils/roles'
 import { MIN_PASSWORD_LENGTH } from '../../utils/validation'
+import { getInitials } from '../../utils/initials'
 import styles from './AccountList.module.css'
 
 // Bằng số mặc định của backend (GET /admin/users)
@@ -261,13 +262,23 @@ function AccountList() {
       key: 'email',
       title: 'Tài khoản',
       render: (user) => (
-        <div className={styles.account}>
-          <span className={styles.email}>{user.email}</span>
-          {user.fullName && <span className={styles.muted}>{user.fullName}</span>}
+        // Avatar chữ cái đầu (họ tên, không có thì email) bên trái email + họ tên; chỉ trang trí nên aria-hidden
+        <div className={styles.accountRow}>
+          <span className={styles.avatar} aria-hidden="true">
+            {getInitials(user.fullName, user.email)}
+          </span>
+          <div className={styles.account}>
+            <span className={styles.email}>{user.email}</span>
+            {user.fullName && <span className={styles.muted}>{user.fullName}</span>}
+          </div>
         </div>
       ),
     },
-    { key: 'role', title: 'Vai trò', render: (user) => ROLE_LABEL[user.role] || user.role },
+    {
+      key: 'role',
+      title: 'Vai trò',
+      render: (user) => <Badge status={user.role}>{ROLE_LABEL[user.role] || user.role}</Badge>,
+    },
     {
       key: 'isActive',
       title: 'Trạng thái',
@@ -283,7 +294,7 @@ function AccountList() {
         // Backend chặn admin tự khóa, tự xóa, tự đặt lại mật khẩu: ẩn hết thao tác trên dòng của chính mình.
         // Mật khẩu của mình đổi ở trang Hồ sơ.
         if (currentUser && user.id === currentUser.id) {
-          return <span className={styles.muted}>Tài khoản đang đăng nhập</span>
+          return <span className={styles.selfTag}>Tài khoản đang đăng nhập</span>
         }
         return (
           <div className={styles.rowActions}>

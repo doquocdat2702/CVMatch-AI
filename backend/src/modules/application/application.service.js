@@ -113,13 +113,8 @@ async function applyForJob(userId, { jobId, cvId } = {}) {
     throw createError('Tin tuyển dụng đã ngừng nhận đơn ứng tuyển.', 400);
   }
 
-  // 2. Có ít nhất một CV đã xử lý xong
-  const completedCvCount = await prisma.cV.count({
-    where: { candidateProfileId: profile.id, status: 'COMPLETED' },
-  });
-  if (completedCvCount === 0) {
-    throw createError('Bạn cần tải CV lên và phân tích trước khi ứng tuyển.', 400);
-  }
+  // 2. Không bắt buộc CV đã phân tích (chủ dự án duyệt, 01/12/2026): chỉ cần gửi kèm một CV còn file (bước 3).
+  //    Hồ sơ chưa có dữ liệu thì đối chiếu ra 0 yêu cầu có bằng chứng, HR vẫn mở được file CV gốc.
 
   // 3. Chưa từng ứng tuyển job này
   const existing = await prisma.application.findUnique({

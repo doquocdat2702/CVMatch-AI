@@ -4,7 +4,8 @@ import { resetPassword } from '../../api/auth.api'
 import { getErrorMessage } from '../../utils/apiError'
 import { MIN_PASSWORD_LENGTH } from '../../utils/validation'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import AuthLayout from './AuthLayout'
+import PasswordInput from './PasswordInput'
+import PasswordStrength from './PasswordStrength'
 import styles from './Auth.module.css'
 
 const INVALID_LINK = 'Liên kết đặt lại mật khẩu đã hết hạn hoặc đã được dùng. Vui lòng gửi yêu cầu mới.'
@@ -61,7 +62,7 @@ function ResetPassword() {
 
   if (linkInvalid) {
     return (
-      <AuthLayout>
+      <>
         <h1 className={styles.title}>Đặt lại mật khẩu</h1>
         <p className={styles.alertError} role="alert">
           {error || INVALID_LINK}
@@ -74,12 +75,12 @@ function ResetPassword() {
             Quay lại đăng nhập
           </Link>
         </div>
-      </AuthLayout>
+      </>
     )
   }
 
   return (
-    <AuthLayout>
+    <>
       <h1 className={styles.title}>Đặt lại mật khẩu</h1>
 
       {error && (
@@ -93,26 +94,28 @@ function ResetPassword() {
           <label className={styles.label} htmlFor="reset-newPassword">
             Mật khẩu mới
           </label>
-          <input
+          <PasswordInput
+            label="Mật khẩu mới"
             id="reset-newPassword"
             className={styles.input}
-            type="password"
             name="newPassword"
             autoComplete="new-password"
+            placeholder={`Ít nhất ${MIN_PASSWORD_LENGTH} ký tự`}
             value={form.newPassword}
             onChange={handleChange}
             disabled={submitting}
           />
+          {form.newPassword && <PasswordStrength password={form.newPassword} />}
         </div>
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="reset-confirmPassword">
             Xác nhận mật khẩu mới
           </label>
-          <input
+          <PasswordInput
+            label="Xác nhận mật khẩu mới"
             id="reset-confirmPassword"
             className={styles.input}
-            type="password"
             name="confirmPassword"
             autoComplete="new-password"
             value={form.confirmPassword}
@@ -128,7 +131,7 @@ function ResetPassword() {
 
       {/* Trang không kiểm token lúc vừa mở (không có API kiểm riêng): nói trước để người dùng biết vì sao link cũ báo lỗi */}
       <p className={styles.note}>Liên kết chỉ dùng được một lần và hết hạn sau 15 phút.</p>
-    </AuthLayout>
+    </>
   )
 }
 

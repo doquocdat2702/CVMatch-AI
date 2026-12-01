@@ -263,11 +263,11 @@
   }
 }
 
-/* ===== Khu ứng viên (SiteLayout), máy tính: làm lại giao diện =====
+/* ===== Máy tính: làm lại giao diện (từ lượt đổi màu toàn hệ thống, dùng cho cả ứng viên, HR, Admin) =====
    Tóm tắt + menu gộp thành MỘT tờ Giấy bo 16px, bóng nghỉ (W6), dính khi cuộn; mục đang mở là viên thuốc nền Xanh mực
-   chữ trắng (5.69:1) như Sidebar HR (W9B). Email một dòng, dài thì "..." (đủ trong title). Khu HR / Admin giữ nguyên */
+   chữ trắng như Sidebar HR (W9B). Email một dòng, dài thì "..." (đủ trong title) */
 @media (min-width: 901px) {
-  :global([data-layout='site']) .side {
+  .side {
     position: sticky;
     top: calc(var(--header-height) + var(--space-5));
     gap: 0;
@@ -278,7 +278,7 @@
     box-shadow: var(--shadow-1);
   }
 
-  :global([data-layout='site']) .summary {
+  .summary {
     padding: var(--space-4) var(--space-3) var(--space-4);
     background-color: transparent;
     border: none;
@@ -286,36 +286,52 @@
     border-radius: 0;
   }
 
-  :global([data-layout='site']) .email {
+  .email {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     overflow-wrap: normal;
   }
 
-  :global([data-layout='site']) .nav {
+  .nav {
     padding-top: var(--space-2);
   }
 
-  :global([data-layout='site']) .navLink {
+  .navLink {
     padding: 0 var(--space-3);
     color: var(--color-text-muted);
     border-left: none;
     border-radius: var(--radius-sm);
   }
 
-  :global([data-layout='site']) .navLink:hover {
+  .navLink:hover {
     color: var(--color-text);
     background-color: var(--color-bg);
   }
 
-  :global([data-layout='site']) .navActive,
-  :global([data-layout='site']) .navActive:hover {
+  .navActive,
+  .navActive:hover {
     color: var(--color-on-primary);
     background-color: var(--color-primary);
   }
 
-  :global([data-layout='site']) .navLink:focus-visible {
+  /* Vạch chỉ báo đứng 3px cùng màu nút đang chọn, nằm sát mép trái khung menu (ngoài viên thuốc 8px) */
+  .navLink {
+    position: relative;
+  }
+
+  .navActive::before {
+    content: '';
+    position: absolute;
+    top: var(--space-2);
+    bottom: var(--space-2);
+    left: calc(var(--space-2) * -1);
+    width: var(--border-accent-width);
+    background-color: var(--color-primary);
+    border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+  }
+
+  .navLink:focus-visible {
     outline-offset: var(--focus-ring-offset);
   }
 }

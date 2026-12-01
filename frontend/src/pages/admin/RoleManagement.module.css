@@ -69,17 +69,6 @@
   color: var(--color-text-muted);
 }
 
-.modalBody {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.modalText {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
 /* Hệ quả của việc đổi vai trò: chữ nhỏ màu Chì */
 .consequences {
   display: flex;
@@ -102,8 +91,8 @@
   overflow-wrap: anywhere;
 }
 
-/* Trong hộp xác nhận, khoảng cách đã do gap lo */
-.modalBody .alertError {
+/* Trong thanh xác nhận, khoảng cách đã do gap lo */
+.confirmText .alertError {
   margin: 0;
 }
 
@@ -117,4 +106,109 @@
   color: var(--color-danger-text);
   background-color: var(--color-danger-bg);
   border: var(--border-width) solid var(--color-danger-border);
+}
+
+/* ===== Avatar, nhãn tài khoản đang đăng nhập (như trang Tài khoản người dùng) ===== */
+.accountRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  font-size: var(--text-xs);
+  line-height: 1;
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary-soft-text);
+  background-color: var(--color-primary-soft);
+  border-radius: var(--radius-pill);
+}
+
+.selfTag {
+  display: inline-block;
+  padding: calc(var(--space-1) - var(--border-width)) var(--space-3);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary-soft-text);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-primary-line);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+/* ===== Thanh xác nhận đổi vai trò: dính đáy màn hình, trượt lên + hiện dần khi mở (0,22 giây) =====
+   Thẻ trắng, vạch trái navy 3px, bóng sâu để nổi trên bảng; chữ + nút trên một hàng, hẹp thì nút xuống dưới */
+.confirmBar {
+  position: sticky;
+  bottom: var(--space-4);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+  margin-top: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-left: var(--border-accent-width) solid var(--color-primary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-primary-hover);
+  animation: confirmBarIn 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes confirmBarIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.confirmText {
+  display: flex;
+  flex: 1 1 28rem;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.confirmTitle {
+  margin: 0;
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.confirmActions {
+  display: flex;
+  flex: none;
+  gap: var(--space-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confirmBar {
+    animation: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .confirmBar {
+    bottom: var(--space-2);
+    padding: var(--space-4);
+  }
+
+  .confirmActions {
+    width: 100%;
+    justify-content: flex-end;
+  }
 }

@@ -151,3 +151,11 @@
   background-color: var(--color-danger-bg);
   border: var(--border-width) solid var(--color-danger-border);
 }
+
+/* Ghi chú thay nút Xóa khi tin đã có đơn (backend chặn xóa, chỉ đóng được): chữ nhỏ màu Chì */
+.actionNote {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}

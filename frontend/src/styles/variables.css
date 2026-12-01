@@ -152,6 +152,20 @@
   /* Logo (theo mẫu của chủ dự án): chữ D chuyển màu Xanh mực -> xanh ngọc. Xanh ngọc chỉ dùng trong Logo và favicon
      (4.00:1 trên Giấy, 3.72:1 trên Nền: đủ 3:1 cho hình đồ họa). Ngoại lệ có chủ đích của quy tắc "không gradient" */
   --color-logo-accent: #0f8f7f;
+  /* Điểm nhấn "tích cực" (mức lương trên thẻ tin). Mặc định = Xanh mực như cũ; trang chủ đổi sang xanh ngọc đậm */
+  --color-accent: #0b63ce;
+  /* Nền phụ cho khung phụ / vùng trích dẫn. Mặc định = Nền như cũ */
+  --color-bg-subtle: #f4f7fb;
+  /* Chữ mờ: CHỈ cho icon / hình nhỏ đi kèm chữ (đạt 3:1 cho đồ họa, KHÔNG đạt 4.5:1 cho chữ). Mặc định = Viền đậm */
+  --color-text-faint: #8592a3;
+  /* Bóng của nút chính. Mặc định = bóng nghỉ như cũ; bảng màu ấm đổi sang bóng tông navy có độ sâu */
+  --shadow-primary: var(--shadow-1);
+  --shadow-primary-hover: var(--shadow-1);
+  /* Điều kiện "đã đạt" (form Đổi mật khẩu) và vòng sáng focus. Mặc định theo màu thành công / Xanh mực cũ */
+  --color-ok-text: #1f6b3a;
+  --color-ok-bg: #e5f3e9;
+  --color-ok-border: #b9dcc4;
+  --color-focus-soft: rgba(11, 99, 206, 0.14);
   --aside-width: 320px; /* khung ứng tuyển dính bên phải trang chi tiết tin (T35f) */
   --account-mark-size: 56px; /* ô chữ viết tắt họ tên ở khung tóm tắt khu Tài khoản (T35g) */
   --hero-text-max: 760px; /* cụm chữ và hàng "Tìm nhanh" của khối mở đầu trang chủ, căn giữa (W7) */
@@ -189,4 +203,45 @@
   --cv-gutter: 8mm;
   --cv-leading: 1.25rem; /* 20px */
   --cv-avatar-size: 32mm;
+}
+
+/* ===== Bảng màu ấm (theo bảng của chủ dự án: nền ngà + xanh navy) =====
+   Áp cho TOÀN BỘ hệ thống (khách, ứng viên, HR, Admin, hộp thoại): index.html gắn cố định data-palette="warm" lên <html>.
+   Các giá trị ở :root phía trên là bảng màu T27 cũ, chỉ còn là giá trị dự phòng khi bỏ thuộc tính này.
+   Chữ giao diện dùng Inter (tự host, fonts.css), tiêu đề lớn giữ Source Serif 4; Be Vietnam Pro là font dự phòng. Định nghĩa lại biến nên mọi component bên trong tự đổi theo, không sửa từng component.
+   Độ tương phản (WCAG): Ink Primary / Canvas 16.82; Ink Secondary / Canvas 6.46, / Surface 6.80; Primary / Surface
+   10.36; trắng / Primary 10.36; trắng / Primary Hover (nền khối đầu) 14.69; Primary / Primary Soft 9.26; Accent / Surface
+   5.47. Ink Muted #858FA6 chỉ 3.24:1 trên trắng nên chỉ dùng cho icon (--color-text-faint), chữ gợi ý dùng Ink Secondary.
+   Viền thẻ #E5E7EB (chủ dự án chọn); viền ô nhập giữ Viền đậm (3.16:1).
+   Nút chính có độ sâu: bóng hai lớp tông navy, rê chuột đậm hơn + nhấc 1px (Button.module.css) */
+[data-palette='warm'] {
+  --color-bg: #faf9f6; /* Canvas: nền trang trắng ngà */
+  --color-surface: #ffffff; /* Surface: thẻ, bảng, modal */
+  --color-bg-subtle: #f3f1ec; /* Subtle: khung phụ */
+  --color-hover: #f3f1ec;
+  --color-text: #141824; /* Ink Primary */
+  --color-text-muted: #525b70; /* Ink Secondary: mô tả, metadata, chữ gợi ý */
+  --color-text-faint: #858fa6; /* Ink Muted: chỉ icon */
+  --color-primary: #1e3a8a; /* Primary: nút chính, link, nhấn thương hiệu */
+  --color-primary-hover: #172554; /* Primary Hover; cũng là nền khối đầu trang chủ */
+  --color-primary-soft: #eef2ff; /* Primary Soft: badge, tab đang chọn, nhãn kỹ năng */
+  --color-primary-soft-text: #1e3a8a;
+  --color-primary-line: rgba(30, 58, 138, 0.3);
+  --color-accent: #0f766e; /* Accent phụ: điểm nhấn tích cực (mức lương) */
+  --color-logo-accent: #0f766e;
+  --color-border: #e5e7eb; /* viền mảnh của thẻ */
+  --shadow-primary: 0 1px 2px rgba(23, 37, 84, 0.2), 0 4px 12px rgba(30, 58, 138, 0.18);
+  --shadow-primary-hover: 0 2px 4px rgba(23, 37, 84, 0.24), 0 8px 20px rgba(30, 58, 138, 0.26);
+  --color-ok-text: #047857; /* xanh ngọc khi đạt chuẩn: 5.21:1 trên #ECFDF5, 5.48:1 trên trắng */
+  --color-ok-bg: #ecfdf5;
+  --color-ok-border: rgba(4, 120, 87, 0.3);
+  --color-focus-soft: rgba(30, 58, 138, 0.14); /* vòng sáng focus (trang trí; chỉ báo chính là viền navy) */
+  --color-hero-glow-strong: rgba(30, 58, 138, 0.09);
+  --color-hero-glow: rgba(30, 58, 138, 0.07);
+  --color-hero-glow-soft: rgba(30, 58, 138, 0.06);
+  --color-glass: rgba(250, 249, 246, 0.9);
+  --font-sans: 'Inter', 'Be Vietnam Pro', Arial, sans-serif;
+  /* Chữ kế thừa (không tự khai font-family) cũng lấy Inter: đặt lại font ngay trên khung trang */
+  font-family: var(--font-sans);
+  color: var(--color-text);
 }

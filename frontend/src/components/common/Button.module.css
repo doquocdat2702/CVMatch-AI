@@ -46,6 +46,33 @@
   border-color: var(--color-primary-hover);
 }
 
+/* Bảng màu ấm (trang chủ, chi tiết tin): nút chính có độ sâu (bóng tông navy), rê chuột đậm màu + bóng sâu hơn +
+   nhấc 1px, chuyển mượt 150ms (--duration-base); bấm thì hạ về. Người dùng chọn giảm chuyển động thì không nhấc */
+:global([data-palette='warm']) .primary {
+  box-shadow: var(--shadow-primary);
+  transition:
+    background-color var(--duration-base) ease,
+    border-color var(--duration-base) ease,
+    box-shadow var(--duration-base) ease,
+    transform var(--duration-base) ease;
+}
+
+:global([data-palette='warm']) .primary:hover:not(:disabled) {
+  box-shadow: var(--shadow-primary-hover);
+  transform: translateY(-1px);
+}
+
+:global([data-palette='warm']) .primary:active:not(:disabled) {
+  box-shadow: var(--shadow-primary);
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global([data-palette='warm']) .primary:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
 /* W9A: nút phụ nền Giấy, viền Viền, chữ Mực đen; rê chuột nền Nền */
 .secondary {
   color: var(--color-text);

@@ -6,8 +6,9 @@ import { getErrorMessage } from '../../utils/apiError'
 import { getRoleHome } from '../../utils/roles'
 import { MIN_PASSWORD_LENGTH, isValidEmail } from '../../utils/validation'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import AuthLayout from './AuthLayout'
+import FieldIcon from './FieldIcon'
 import PasswordInput from './PasswordInput'
+import PasswordStrength from './PasswordStrength'
 import styles from './Auth.module.css'
 
 const EMPTY_FORM = { fullName: '', email: '', password: '', confirmPassword: '' }
@@ -108,7 +109,7 @@ function Register() {
   }
 
   return (
-    <AuthLayout tab="register" from={from}>
+    <>
       {/* Tab "Đăng ký ứng viên" đã nói tên trang: h1 chỉ cho trình đọc màn hình */}
       <h1 className={styles.srOnly}>Đăng ký tài khoản ứng viên</h1>
 
@@ -123,13 +124,16 @@ function Register() {
           <label className={styles.label} htmlFor="register-fullName">
             Họ và tên
           </label>
-          <input
-            type="text"
-            autoComplete="name"
-            maxLength={255}
-            placeholder="Nhập họ và tên của bạn"
-            {...inputProps('fullName')}
-          />
+          <div className={styles.inputWrap}>
+            <FieldIcon name="user" />
+            <input
+              type="text"
+              autoComplete="name"
+              maxLength={255}
+              placeholder="Nhập họ và tên của bạn"
+              {...inputProps('fullName')}
+            />
+          </div>
           {renderFieldError('fullName')}
         </div>
 
@@ -137,14 +141,19 @@ function Register() {
           <label className={styles.label} htmlFor="register-email">
             Email
           </label>
-          <input
-            type="email"
-            autoComplete="email"
-            maxLength={191}
-            placeholder="Nhập email của bạn"
-            {...inputProps('email')}
-          />
+          <div className={styles.inputWrap}>
+            <FieldIcon name="mail" />
+            <input
+              type="email"
+              autoComplete="email"
+              maxLength={191}
+              placeholder="Nhập email của bạn"
+              {...inputProps('email')}
+            />
+          </div>
           {renderFieldError('email')}
+          {/* Nhãn trạng thái: email đúng định dạng thì báo ngay (email đã có tài khoản hay chưa do máy chủ báo khi tạo) */}
+          {!fieldErrors.email && isValidEmail(form.email.trim()) && <p className={styles.fieldOk}>Email đúng định dạng</p>}
         </div>
 
         <div className={styles.field}>
@@ -158,6 +167,7 @@ function Register() {
             {...inputProps('password')}
           />
           {renderFieldError('password')}
+          {form.password && <PasswordStrength password={form.password} />}
         </div>
 
         <div className={styles.field}>
@@ -166,6 +176,12 @@ function Register() {
           </label>
           <PasswordInput label="Nhập lại mật khẩu" autoComplete="new-password" {...inputProps('confirmPassword')} />
           {renderFieldError('confirmPassword')}
+          {/* Nhãn trạng thái của ô nhập lại: khớp thì xanh ngọc, chưa khớp thì chữ Chì (chưa phải lỗi cho tới khi bấm Tạo) */}
+          {form.confirmPassword && !fieldErrors.confirmPassword && (
+            <p className={form.confirmPassword === form.password ? styles.fieldOk : styles.fieldPending}>
+              {form.confirmPassword === form.password ? 'Mật khẩu đã khớp' : 'Chưa khớp với mật khẩu vừa nhập'}
+            </p>
+          )}
         </div>
 
         <button className={styles.button} type="submit" disabled={submitting}>
@@ -179,7 +195,7 @@ function Register() {
           Đăng nhập
         </Link>
       </p>
-    </AuthLayout>
+    </>
   )
 }
 

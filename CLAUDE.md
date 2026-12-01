@@ -156,8 +156,9 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
   Frontend `openCvFile` (utils/cvFile.js) tải blob qua axios: PDF mở tab mới bằng object URL, DOCX tải về.
 - CV gửi kèm đơn (T35g): `POST /applications` nhận `{ jobId, cvId }`, `cvId` bắt buộc với đơn mới; CV phải thuộc chính
   ứng viên và còn file, sai -> 400 ("Vui lòng chọn CV gửi kèm đơn ứng tuyển." / "Mã CV không hợp lệ." / "Không tìm thấy
-  CV đã chọn. Vui lòng chọn CV khác." / "File của CV đã chọn không còn trên hệ thống. Vui lòng chọn CV khác."). Vẫn cần
-  ít nhất một CV đã phân tích (COMPLETED) như trước. Đơn trả `cv { id, fileName, fileType } | null` + `cvLegacy` (cả
+  CV đã chọn. Vui lòng chọn CV khác." / "File của CV đã chọn không còn trên hệ thống. Vui lòng chọn CV khác."). **Từ 01/12/2026
+  KHÔNG bắt buộc CV đã phân tích** (chủ dự án duyệt): hộp ứng tuyển "Tải CV mới" chỉ tải file lên rồi chọn sẵn, gửi đơn
+  ngay; CV chưa phân tích thì hồ sơ không đổi, coverage tính trên hồ sơ hiện tại (có thể 0). Đơn trả `cv { id, fileName, fileType } | null` + `cvLegacy` (cả
   `GET /applications/my` và `GET /applications/job/:id`); đơn cũ `cvId` null thì `cv` là CV hiện tại (mới nhất
   COMPLETED) và `cvLegacy = true`, giao diện ghi "Đang hiển thị CV hiện tại của bạn" (HR: "... của ứng viên"). Đã bỏ
   trường `currentCv`.

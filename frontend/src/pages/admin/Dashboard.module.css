@@ -3,31 +3,6 @@
   color: var(--color-text-muted);
 }
 
-/* Mỗi nhóm ô số liệu có tiêu đề riêng, cách nhóm sau một khoảng trắng (không dùng card) */
-.group {
-  margin-bottom: var(--space-6);
-}
-
-/* Hàng ô số liệu: tự xuống dòng theo bề ngang */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--sidebar-width) * 0.85)), 1fr));
-  gap: var(--space-4);
-}
-
-/* Biểu đồ: 1 cột, 2 cột từ 1200px (cùng mốc với lưới bảng tin) */
-.charts {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
-}
-
-@media (min-width: 1200px) {
-  .charts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 /* W9B: mỗi biểu đồ nằm trong một khung kiểu Panel (nền Giấy, viền Viền, bo --radius-md, bóng nghỉ), tiêu đề trong khung */
 .chartSection {
   min-width: 0;
@@ -61,4 +36,203 @@
   border: var(--border-width) solid var(--color-danger-border);
   border-radius: var(--radius-sm);
   overflow-wrap: anywhere;
+}
+
+/* ===== Bố cục mới (theo yêu cầu chủ dự án) ===== */
+
+/* Tầng 1: 4 thẻ chỉ số đều nhau; dưới 1100px 2 cột, dưới 600px 1 cột */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4) var(--space-5);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-1);
+}
+
+/* Nhãn như StatCard (12px in hoa, Chì), con số lớn đậm */
+.kpiLabel {
+  margin: 0;
+  font-size: var(--label-size);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.kpiValue {
+  margin: 0;
+  font-size: var(--stat-size);
+  line-height: var(--stat-leading);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpiEmpty {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: var(--stat-leading);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+}
+
+.kpiHint {
+  margin: 0;
+  margin-top: auto;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-text-muted);
+}
+
+/* Thanh tiến độ: nền Viền, phần đã có navy */
+.progress {
+  height: var(--space-2);
+  overflow: hidden;
+  background-color: var(--color-border);
+  border-radius: var(--radius-pill);
+}
+
+.progressFill {
+  height: 100%;
+  background-color: var(--color-primary);
+  border-radius: var(--radius-pill);
+}
+
+/* Thanh phân bổ vai trò: các đoạn xếp liền, độ dài theo số tài khoản (flex-grow), khe 2px */
+.stackBar {
+  display: flex;
+  gap: 2px;
+  height: var(--space-2);
+  overflow: hidden;
+  background-color: var(--color-border);
+  border-radius: var(--radius-pill);
+}
+
+.stackPart {
+  min-width: var(--space-1);
+}
+
+/* Màu vai trò, cùng tông với badge vai trò: Ứng viên xám xanh, Nhà tuyển dụng xanh ngọc, Quản trị viên navy */
+.role_CANDIDATE {
+  background-color: var(--color-neutral-text);
+}
+
+.role_RECRUITER {
+  background-color: var(--color-accent);
+}
+
+.role_ADMIN {
+  background-color: var(--color-primary);
+}
+
+/* Chú giải dưới thanh: chấm màu + tên + số (đọc được không cần phân biệt màu) */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-text-muted);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.legendDot {
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+}
+
+/* Tầng 2: biểu đồ 2/3 + bảng 1/3 từ 1100px; hẹp hơn xếp dọc */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: stretch;
+  margin-bottom: var(--space-5);
+}
+
+@media (min-width: 1100px) {
+  .split {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+/* Bảng tài khoản theo vai trò: mỗi dòng tên bên trái, số bên phải, ngăn bằng vạch Viền */
+.roleTable {
+  margin: 0;
+}
+
+.roleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.roleRow:last-child {
+  border-bottom: none;
+}
+
+.roleName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-weight: var(--weight-medium);
+}
+
+.roleNote {
+  flex-basis: 100%;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-regular);
+  color: var(--color-text-muted);
+}
+
+.roleCount {
+  margin: 0;
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dòng "Tài khoản bị khóa" tách khỏi 3 vai trò bằng vạch đậm hơn ở trên */
+.roleRowLocked {
+  margin-top: var(--space-2);
+  border-top: var(--border-width) solid var(--color-border-strong);
+}
+
+@media (max-width: 1100px) {
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

@@ -1,5 +1,5 @@
 import { startTransition } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import Button from '../common/Button'
 import { useAuth } from '../../hooks/useAuth'
 import { usePublicCompany } from '../../hooks/usePublicCompany'
@@ -11,6 +11,9 @@ import styles from './Header.module.css'
 
 // Hệ thống chỉ sinh thông báo cho ứng viên (đơn đổi trạng thái) và nhà tuyển dụng (có đơn mới)
 const ROLES_WITH_NOTIFICATIONS = [ROLES.CANDIDATE, ROLES.RECRUITER]
+
+// Nút tài khoản ở góc phải (email): mở khu Tài khoản của role (Hồ sơ, Đổi mật khẩu)
+const ACCOUNT_PATH = { [ROLES.ADMIN]: '/admin/profile', [ROLES.RECRUITER]: '/recruiter/profile' }
 
 function Header() {
   const { user, role, logout } = useAuth()
@@ -43,7 +46,15 @@ function Header() {
       <div className={styles.account}>
         {/* Admin không có chuông. key theo tài khoản: đổi tài khoản thì chuông bắt đầu lại từ đầu */}
         {user && ROLES_WITH_NOTIFICATIONS.includes(role) && <NotificationBell key={user.id} role={role} />}
-        {user && <span className={styles.email}>{user.email}</span>}
+        {user &&
+          (ACCOUNT_PATH[role] ? (
+            <Link className={styles.accountLink} to={ACCOUNT_PATH[role]} title="Tài khoản">
+              <span className={styles.srOnly}>Tài khoản: </span>
+              <span className={styles.email}>{user.email}</span>
+            </Link>
+          ) : (
+            <span className={styles.email}>{user.email}</span>
+          ))}
         <span className={styles.divider} aria-hidden="true" />
         <Button variant="secondary" size="sm" onClick={handleLogout}>
           Đăng xuất

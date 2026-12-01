@@ -4,7 +4,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { getErrorMessage } from '../../utils/apiError'
 import { belongsToOtherRole, getRoleHome } from '../../utils/roles'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import AuthLayout from './AuthLayout'
+import FieldIcon from './FieldIcon'
 import PasswordInput from './PasswordInput'
 import styles from './Auth.module.css'
 
@@ -76,7 +76,7 @@ function Login() {
   }
 
   return (
-    <AuthLayout tab="login" from={from}>
+    <>
       {/* Tab "Đăng nhập" đã nói tên trang: h1 chỉ cho trình đọc màn hình */}
       <h1 className={styles.srOnly}>Đăng nhập</h1>
 
@@ -92,17 +92,20 @@ function Login() {
           <label className={styles.label} htmlFor="login-email">
             Email
           </label>
-          <input
-            id="login-email"
-            className={styles.input}
-            type="email"
-            name="email"
-            autoComplete="email"
-            placeholder="Nhập email của bạn"
-            value={form.email}
-            onChange={handleChange}
-            disabled={submitting}
-          />
+          <div className={styles.inputWrap}>
+            <FieldIcon name="mail" />
+            <input
+              id="login-email"
+              className={styles.input}
+              type="email"
+              name="email"
+              autoComplete="email"
+              placeholder="Nhập email của bạn"
+              value={form.email}
+              onChange={handleChange}
+              disabled={submitting}
+            />
+          </div>
         </div>
 
         <div className={styles.field}>
@@ -138,7 +141,7 @@ function Login() {
           Đăng ký ứng viên
         </Link>
       </p>
-    </AuthLayout>
+    </>
   )
 }
 

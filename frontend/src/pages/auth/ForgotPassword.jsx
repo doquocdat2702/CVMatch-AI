@@ -5,7 +5,7 @@ import { getErrorMessage } from '../../utils/apiError'
 import { CONTACT_EMAIL } from '../../utils/appConfig'
 import { isValidEmail } from '../../utils/validation'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import AuthLayout from './AuthLayout'
+import FieldIcon from './FieldIcon'
 import styles from './Auth.module.css'
 
 // Luôn hiện cùng một câu dù email có tài khoản hay không,
@@ -46,7 +46,7 @@ function ForgotPassword() {
   }
 
   return (
-    <AuthLayout>
+    <>
       <h1 className={styles.title}>Quên mật khẩu</h1>
 
       {sent ? (
@@ -66,16 +66,19 @@ function ForgotPassword() {
               <label className={styles.label} htmlFor="forgot-email">
                 Email
               </label>
-              <input
-                id="forgot-email"
-                className={styles.input}
-                type="email"
-                name="email"
-                autoComplete="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                disabled={submitting}
-              />
+              <div className={styles.inputWrap}>
+                <FieldIcon name="mail" />
+                <input
+                  id="forgot-email"
+                  className={styles.input}
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  disabled={submitting}
+                />
+              </div>
             </div>
 
             <button className={styles.button} type="submit" disabled={submitting}>
@@ -100,7 +103,7 @@ function ForgotPassword() {
           Quay lại đăng nhập
         </Link>
       </p>
-    </AuthLayout>
+    </>
   )
 }
 

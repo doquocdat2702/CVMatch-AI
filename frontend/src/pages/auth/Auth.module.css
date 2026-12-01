@@ -475,3 +475,326 @@
   line-height: var(--leading-xs);
   color: var(--color-primary);
 }
+
+/* ===== Làm lại trang đăng nhập / đăng ký (theo yêu cầu chủ dự án) ===== */
+
+/* --- Khung "Ví dụ minh họa" ở cột trái: thẻ đối chiếu mẫu trên tấm nền phụ --- */
+.preview {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-4);
+  background-color: var(--color-bg-subtle);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+/* Chú thích "Ví dụ minh họa": nói rõ đây là mẫu, không phải hồ sơ thật (Chì 6.02:1 trên nền phụ) */
+.previewCaption {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+}
+
+.previewCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-1);
+}
+
+.previewJob {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.previewRows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.previewRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) 0 var(--space-3) var(--space-3);
+  border-bottom: var(--border-width) solid var(--color-border);
+  border-left: var(--border-accent-width) solid transparent;
+}
+
+.previewRow:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.previewRowHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+.previewName {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-semibold);
+}
+
+/* Trạng thái: chấm + chữ cùng màu. Xanh ngọc (Có bằng chứng, 5.48:1), hổ phách (Chưa chắc chắn, 6.85:1) */
+.previewStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.previewDot {
+  width: var(--space-2);
+  height: var(--space-2);
+  background-color: currentColor;
+  border-radius: var(--radius-pill);
+}
+
+.preview_ok {
+  border-left-color: var(--color-ok-text);
+}
+
+.preview_ok .previewStatus {
+  color: var(--color-ok-text);
+}
+
+.preview_uncertain {
+  border-left-color: var(--color-warning-text);
+}
+
+.preview_uncertain .previewStatus {
+  color: var(--color-warning-text);
+}
+
+/* Câu trích nguyên văn từ CV mẫu: chữ nghiêng nhỏ, màu Chì */
+.previewQuote {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+
+/* --- Khung form nổi hai tầng: tấm nền Primary Soft lệch xuống phải phía sau + thẻ trắng viền sáng --- */
+.panelStack {
+  position: relative;
+  isolation: isolate;
+}
+
+.panelStack::before {
+  content: '';
+  position: absolute;
+  inset: var(--space-4) calc(var(--space-4) * -1) calc(var(--space-4) * -1) var(--space-4);
+  z-index: -1;
+  background-color: var(--color-primary-soft);
+  border: var(--border-width) solid var(--color-primary-line);
+  border-radius: var(--radius-lg);
+}
+
+/* Viền sáng: đường viền ngoài mảnh + một vạch sáng trắng ở mép trên trong (inset), bóng hai lớp tông navy */
+.panel {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(23, 37, 84, 0.06),
+    0 12px 32px rgba(23, 37, 84, 0.1);
+}
+
+/* --- Tab trượt: vạch chỉ báo riêng trượt giữa 2 tab (0,25 giây), thay gạch dưới cố định của từng tab --- */
+.tabs {
+  position: relative;
+}
+
+.tabActive,
+.tabActive:hover {
+  border-bottom-color: transparent;
+}
+
+.tabIndicator {
+  position: absolute;
+  bottom: calc(var(--border-width) * -1);
+  left: 0;
+  width: 50%;
+  height: calc(var(--border-width) * 2);
+  background-color: var(--color-primary);
+  border-radius: var(--radius-pill);
+  transition: transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tabIndicatorRight {
+  transform: translateX(100%);
+}
+
+/* --- Chuyển cảnh khi đổi trang trong khung: nội dung hiện dần + trượt lên 6px --- */
+.panelBody {
+  animation: authEnter 220ms ease-out;
+}
+
+@keyframes authEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- Ô nhập có icon dẫn hướng bên trái (18px, Ink Muted 3.24:1 đủ cho đồ họa; focus thì chuyển navy) --- */
+.inputWrap {
+  position: relative;
+}
+
+.fieldIcon {
+  position: absolute;
+  top: 50%;
+  left: var(--space-3);
+  color: var(--color-text-faint);
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: color var(--duration-base) ease;
+}
+
+.inputWrap:focus-within .fieldIcon {
+  color: var(--color-primary);
+}
+
+.inputWrap .input {
+  padding-left: calc(var(--space-3) + 18px + var(--space-2));
+}
+
+/* Focus ô nhập: viền navy (chỉ báo chính) + vòng sáng navy nhạt (như form Đổi mật khẩu) */
+.input {
+  transition:
+    border-color var(--duration-base) ease,
+    box-shadow var(--duration-base) ease;
+}
+
+.input:focus-visible {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus-soft);
+}
+
+.inputInvalid:focus-visible {
+  border-color: var(--color-danger-text);
+}
+
+/* --- Nhãn trạng thái dưới ô --- */
+.fieldOk,
+.fieldPending {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-medium);
+}
+
+.fieldOk {
+  color: var(--color-ok-text);
+}
+
+.fieldOk::before {
+  content: '';
+  width: var(--space-2);
+  height: var(--space-2);
+  background-color: currentColor;
+  border-radius: var(--radius-pill);
+}
+
+.fieldPending {
+  color: var(--color-text-muted);
+}
+
+/* --- Thanh độ mạnh mật khẩu: 4 đoạn, tô theo mức; chữ đi kèm cùng màu --- */
+.strength {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.strengthBar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.strengthSegment {
+  height: var(--space-1);
+  background-color: var(--color-border);
+  border-radius: var(--radius-pill);
+  transition: background-color var(--duration-base) ease;
+}
+
+.strengthLabel {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-medium);
+}
+
+.strength_weak .strengthOn {
+  background-color: var(--color-danger-text);
+}
+
+.strength_weak .strengthLabel {
+  color: var(--color-danger-text);
+}
+
+.strength_medium .strengthOn {
+  background-color: var(--color-warning-text);
+}
+
+.strength_medium .strengthLabel {
+  color: var(--color-warning-text);
+}
+
+.strength_good .strengthOn {
+  background-color: var(--color-ok-text);
+}
+
+.strength_good .strengthLabel {
+  color: var(--color-ok-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panelBody {
+    animation: none;
+  }
+
+  .tabIndicator,
+  .fieldIcon,
+  .input,
+  .strengthSegment {
+    transition: none;
+  }
+}
+
+/* Điện thoại: ẩn khung ví dụ (cột trái chỉ giữ Logo + tiêu đề), tấm nền sau thẻ lệch ít hơn */
+@media (max-width: 900px) {
+  .preview {
+    display: none;
+  }
+
+  .panelStack::before {
+    inset: var(--space-2) calc(var(--space-2) * -1) calc(var(--space-2) * -1) var(--space-2);
+  }
+}

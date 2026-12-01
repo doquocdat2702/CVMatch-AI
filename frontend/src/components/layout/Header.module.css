@@ -67,3 +67,44 @@
     display: none;
   }
 }
+
+/* Nút tài khoản (email) ở góc phải: viên thuốc viền mảnh, rê chuột nền Nền, chữ chuyển navy; mở khu Tài khoản */
+.accountLink {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  text-decoration: none;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  transition:
+    background-color var(--duration-base) ease,
+    border-color var(--duration-base) ease;
+}
+
+.accountLink:hover {
+  background-color: var(--color-bg);
+  border-color: var(--color-primary-line);
+}
+
+.accountLink:hover .email {
+  color: var(--color-primary);
+}
+
+.accountLink:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

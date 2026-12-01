@@ -34,3 +34,17 @@
   background-color: var(--color-neutral-bg);
   border-color: var(--color-neutral-border);
 }
+
+/* Tông vai trò: Quản trị viên chữ navy trên Primary Soft (9.26:1); Nhà tuyển dụng chữ xanh ngọc trên nền xanh ngọc nhạt
+   (5.20:1). Chỉ để phân loại vai trò */
+.primary {
+  color: var(--color-primary-soft-text);
+  background-color: var(--color-primary-soft);
+  border-color: var(--color-primary-line);
+}
+
+.accent {
+  color: var(--color-accent);
+  background-color: var(--color-ok-bg);
+  border-color: var(--color-ok-border);
+}
