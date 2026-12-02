@@ -1,13 +1,12 @@
 // Parser dựa trên LLM (Google Gemini), gọi qua HTTP bằng fetch có sẵn của Node.
+// O1: gọi thẳng Google hay qua OpenRouter do llm-client quyết (LLM_PROVIDER); file này không biết provider nào.
 // Nguyên tắc: lỗi mạng hay JSON hỏng đều KHÔNG throw, chỉ ghi log và trả về cấu trúc rỗng.
 // Thử lại theo quy tắc chung trong llm-retry: chỉ lỗi tạm thời (mạng, timeout, 5xx).
-const env = require('../../../config/env');
 const { isTransientLlmError, callWithRetry } = require('../llm-retry');
 const { checkIsoDate } = require('./llm-output.check');
+const { callLlm: callProvider, isOpenRouter, isLlmConfigured, llmKeyName, TIMEOUT_MS } = require('../llm-client');
 
-const API_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
 const MAX_TOKENS = 8000;
-const TIMEOUT_MS = 60000;
 
 // Gemini trả 400 và nhắc tới schema: model không hỗ trợ responseSchema
 function isSchemaRejected(err) {
@@ -219,71 +218,18 @@ function normalizeResult(parsed) {
   return result;
 }
 
-// Gọi API một lần, có timeout. useSchema = false để gọi lại khi API từ chối schema.
-async function callLlmOnce(userPrompt, useSchema) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-
-  const generationConfig = {
-    // Ép model trả JSON thuần, không kèm markdown
-    responseMimeType: 'application/json',
-    maxOutputTokens: MAX_TOKENS,
-    temperature: 0,
-  };
-
-  if (useSchema) {
-    generationConfig.responseSchema = RESPONSE_SCHEMA;
-  }
-
-  // Mỗi lần thật sự gửi request tới Gemini đều ghi một dòng, để kiểm tra chế độ rule không gọi Gemini
-  console.log('[GEMINI] Gửi request phân tích CV');
-
-  try {
-    const response = await fetch(`${API_BASE_URL}/${env.GEMINI_MODEL}:generateContent`, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        // Đặt key ở header, không đưa vào URL
-        'x-goog-api-key': env.GEMINI_API_KEY,
-      },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-        generationConfig,
-      }),
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      const detail = await response.text().catch(() => '');
-      const err = new Error(`LLM trả về HTTP ${response.status}: ${detail.slice(0, 200)}`);
-      err.httpStatus = response.status;
-      throw err;
-    }
-
-    const payload = await response.json();
-
-    if (payload.promptFeedback && payload.promptFeedback.blockReason) {
-      throw new Error(`LLM từ chối xử lý: ${payload.promptFeedback.blockReason}`);
-    }
-
-    const candidate = Array.isArray(payload.candidates) ? payload.candidates[0] : null;
-    const parts = candidate && candidate.content ? candidate.content.parts : null;
-    const text = Array.isArray(parts)
-      ? parts
-          .filter((part) => typeof part.text === 'string' && !part.thought)
-          .map((part) => part.text)
-          .join('')
-      : '';
-
-    if (!text.trim()) {
-      throw new Error('LLM không trả về nội dung text');
-    }
-
-    return text;
-  } finally {
-    clearTimeout(timer);
-  }
+// Gọi API một lần (timeout trong llm-client). useSchema = false để gọi lại khi Gemini (gọi thẳng) từ chối schema.
+// mimeFirst giữ đúng thứ tự khóa generationConfig như trước O1 (body gửi Google không đổi)
+function callLlmOnce(userPrompt, useSchema) {
+  return callProvider({
+    label: 'phân tích CV',
+    systemPrompt: SYSTEM_PROMPT,
+    userPrompt,
+    schema: useSchema ? RESPONSE_SCHEMA : null,
+    schemaName: 'cv_parse',
+    maxTokens: MAX_TOKENS,
+    mimeFirst: true,
+  });
 }
 
 async function parseByNlp(rawText, sections) {
@@ -292,8 +238,8 @@ async function parseByNlp(rawText, sections) {
     return emptyResult();
   }
 
-  if (!env.GEMINI_API_KEY) {
-    console.warn('[NLP] Thiếu GEMINI_API_KEY trong .env, bỏ qua bước NLP');
+  if (!isLlmConfigured()) {
+    console.warn(`[NLP] Thiếu ${llmKeyName()} trong .env, bỏ qua bước NLP`);
     return { ...emptyResult(), failed: true };
   }
 
@@ -318,8 +264,9 @@ async function parseByNlp(rawText, sections) {
       responseText = await callLlm(true);
     } catch (err) {
       // API từ chối responseSchema: gọi lại ngay không kèm schema
-      // (đổi cách gọi cho hợp model, không phải thử lại vì lỗi tạm thời)
-      if (!isSchemaRejected(err)) {
+      // (đổi cách gọi cho hợp model, không phải thử lại vì lỗi tạm thời).
+      // O1: chỉ khi gọi thẳng Google; qua OpenRouter thì 400 là lỗi (503), không tự bỏ khuôn JSON
+      if (!isSchemaRejected(err) || isOpenRouter()) {
         throw err;
       }
       console.warn('[NLP] API không chấp nhận responseSchema, gọi lại không dùng schema');

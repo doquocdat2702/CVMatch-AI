@@ -2,6 +2,7 @@ const env = require('./config/env');
 const app = require('./app');
 const prisma = require('./config/prisma');
 const { ensureSingleCompany, companySyncMessage } = require('./modules/company/company.service');
+const { describeLlm } = require('./modules/ai/llm-client');
 
 const NLP_MODE_DESCRIPTIONS = {
   hybrid: 'rule + Gemini',
@@ -30,6 +31,8 @@ async function start() {
   const onListening = () => {
     console.log(`Server is running at http://${env.HOST || 'localhost'}:${env.PORT}`);
     console.log(`NLP_MODE=${env.NLP_MODE}: phân tích CV / JD bằng ${NLP_MODE_DESCRIPTIONS[env.NLP_MODE]}`);
+    // O1: provider, model, mức suy luận (không ghi key). Chế độ rule không gọi LLM nhưng vẫn ghi để biết cấu hình
+    console.log(`LLM: ${describeLlm()}${env.NLP_MODE === 'rule' ? ' (chế độ rule không dùng)' : ''}`);
   };
 
   // HOST không đặt thì nghe mọi địa chỉ như trước

@@ -1,0 +1,51 @@
+{
+  "cv": "CV_01_Frontend_Fresher.pdf",
+  "ranAt": "2026-12-02T08:24:33.868Z",
+  "keySource": "backend/.env (chỉ OPENROUTER_API_KEY, OPENROUTER_MODEL)",
+  "llm": "provider=openrouter, model=google/gemini-3.5-flash, suy luận=medium",
+  "ok": true,
+  "networkCalls": 1,
+  "blockedCalls": 0,
+  "maxNetworkCalls": 2,
+  "calls": [
+    {
+      "at": "2026-12-02T08:24:24.882Z",
+      "httpStatus": 200,
+      "durationMs": 8973,
+      "error": null
+    }
+  ],
+  "responseTimeMs": 8973,
+  "costUsd": 0.0198315,
+  "costDetails": {
+    "upstream_inference_cost": 0.0198315,
+    "upstream_inference_prompt_cost": 0.0024435,
+    "upstream_inference_completions_cost": 0.017388
+  },
+  "tokens": {
+    "prompt": 1629,
+    "completion": 1932,
+    "reasoning": 1521,
+    "outputWithoutReasoning": 411,
+    "total": 3561
+  },
+  "googleCache23_11": {
+    "file": "evaluation\\cache\\8c53c8d16d578aa66c8f7cd9f9ca159d2fd9d2bc24d4f854beaf8a9bbceafa07.json",
+    "calledAt": "2026-11-23T09:28:10.795Z",
+    "tokens": {
+      "prompt": 1096,
+      "output": 454,
+      "thoughts": 2040
+    }
+  },
+  "cacheWritten": "evaluation\\cache\\667265c2ded5465946caa715a53f875849f7926f63a392669c14cc4870114151.json",
+  "llmOutputChecks": {
+    "google": [
+      "NGAY_RAC"
+    ],
+    "openrouter": [
+      "NAM_UOC_LUONG",
+      "NAM_UOC_LUONG"
+    ]
+  }
+}

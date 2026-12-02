@@ -29,6 +29,14 @@ if (!NLP_MODES.includes(nlpMode)) {
   throw new Error(`NLP_MODE phải là ${NLP_MODES.join(' hoặc ')} (đang là "${process.env.NLP_MODE}").`);
 }
 
+// Cách gọi Gemini ở chế độ hybrid (O1): google = gọi thẳng Gemini API (mặc định, như trước), openrouter = gọi cùng model
+// qua OpenRouter. Sai giá trị thì không cho server khởi động, như NLP_MODE
+const LLM_PROVIDERS = ['google', 'openrouter'];
+const llmProvider = (process.env.LLM_PROVIDER || 'google').trim().toLowerCase();
+if (!LLM_PROVIDERS.includes(llmProvider)) {
+  throw new Error(`LLM_PROVIDER phải là ${LLM_PROVIDERS.join(' hoặc ')} (đang là "${process.env.LLM_PROVIDER}").`);
+}
+
 // Hệ thống phục vụ MỘT công ty, tên cố định theo COMPANY_NAME (G7): server tạo / đồng bộ công ty khi khởi động.
 // Thiếu, rỗng hoặc dài hơn cột Company.name (VarChar 255) thì không cho server khởi động
 const COMPANY_NAME_MAX_LENGTH = 255;
@@ -84,6 +92,11 @@ const env = {
   // Chế độ rule không dùng tới key này
   GEMINI_API_KEY: process.env.GEMINI_API_KEY || null,
   GEMINI_MODEL: process.env.GEMINI_MODEL || 'gemini-3.5-flash',
+  // O1: chọn cách gọi Gemini; openrouter cần OPENROUTER_API_KEY (thiếu thì parse CV / JD hybrid trả 503 như thiếu
+  // GEMINI_API_KEY). Key không bao giờ ghi ra log
+  LLM_PROVIDER: llmProvider,
+  OPENROUTER_API_KEY: (process.env.OPENROUTER_API_KEY || '').trim() || null,
+  OPENROUTER_MODEL: (process.env.OPENROUTER_MODEL || '').trim() || 'google/gemini-3.5-flash',
   // Gửi thư quên mật khẩu qua Gmail, không bắt buộc:
   // thiếu thì forgot-password chỉ ghi log lỗi, vẫn trả câu chung
   MAIL_USER: process.env.MAIL_USER || null,

@@ -125,13 +125,37 @@ Chế độ NLP đặt bằng biến `NLP_MODE` (`rule` hoặc `hybrid`, mặc �
   `YYYY-MM`, đang làm thì `endDate = null`.
 - `buildUserPrompt` gửi kèm các phần rule đã tách (để mô hình bám bố cục) và toàn bộ nội dung CV.
 - Gọi `generateContent` với `temperature: 0`, ép cấu trúc bằng `RESPONSE_SCHEMA` (structured output; `evidence` bắt
-  buộc). Model không nhận schema (400 nhắc "schema") thì gọi lại không kèm schema.
+  buộc). Model không nhận schema (400 nhắc "schema") thì gọi lại không kèm schema (chỉ khi gọi thẳng Google, mục 4.1b).
 - Kết quả được làm sạch (`normalizeResult`): bỏ kỹ năng không có tên, kinh nghiệm không có vị trí lẫn công ty, học vấn
   không có tên trường.
 - **Thử lại** (`llm-retry.js: callWithRetry`): chỉ lỗi tạm thời (mất mạng, quá thời gian 60 giây, HTTP 5xx), tối đa
   2 lần thử lại (chờ 3 giây rồi 8 giây). **Không** thử lại 429 (hết hạn mức), 401 / 403 (sai key), lỗi 4xx khác và
   lỗi nội dung.
-- Thiếu `GEMINI_API_KEY` hoặc vẫn lỗi: `parseByNlp` không ném lỗi mà trả kết quả rỗng kèm cờ `failed`.
+- Thiếu key của provider đang chọn (`GEMINI_API_KEY` hoặc `OPENROUTER_API_KEY`) hoặc vẫn lỗi: `parseByNlp` không ném lỗi mà
+  trả kết quả rỗng kèm cờ `failed`.
+
+### 4.1b Chọn cách gọi Gemini (O1, `llm-client.js`)
+
+`LLM_PROVIDER` trong `.env` chọn cách gọi **cùng model Gemini**; phần còn lại (gỡ rào, `JSON.parse`, `normalizeResult`,
+`llm-output.check.js`, gộp kết quả) không biết provider nào. Cả parse CV và phân loại JD đều đi qua `llm-client.js: callLlm`.
+
+| | `google` (mặc định) | `openrouter` |
+|---|---|---|
+| Địa chỉ | `generativelanguage.googleapis.com/.../generateContent` | `openrouter.ai/api/v1/chat/completions` |
+| Model | `GEMINI_MODEL` (mặc định `gemini-3.5-flash`) | `OPENROUTER_MODEL` (mặc định `google/gemini-3.5-flash`) |
+| Prompt | `SYSTEM_PROMPT` + prompt người dùng | Y nguyên, gửi dạng tin nhắn `system` + `user` |
+| `temperature` | 0 | 0 |
+| Giới hạn đầu ra | CV 8000, JD 8000 (O1 nâng JD từ 2000) | `max_tokens` CV 8000, JD 8000 (gồm cả token suy luận) |
+| Suy luận | Không đặt (mặc định của Google) | `reasoning: { effort: "medium" }` |
+| Ép khuôn JSON | `responseSchema` (khuôn Gemini) | `response_format` `json_schema`, `strict: true`: cùng khuôn đổi tự động (`toStrictJsonSchema`): kiểu viết thường, `additionalProperties: false`, mọi trường trong `required`, trường không bắt buộc cho phép `null` |
+| Khuôn bị từ chối (400) | Gọi lại không kèm khuôn | Lỗi (503), **không** tự bỏ khuôn |
+| Định tuyến | | `service_tier: "default"` (chỉ gói thường); `provider: { require_parameters: true, data_collection: "deny" }` |
+
+Thử lại (`llm-retry.js`) giữ quy tắc chung: mạng, quá 60 giây, HTTP 5xx. Riêng OpenRouter: **408** thử lại; **không** thử
+lại 400, 401, 402 (hết credit), 403, 429, lỗi nằm trong phản hồi HTTP 200 (`error` ở gốc hoặc `choices[0].error`),
+`finish_reason: "length"` và nội dung rỗng (log ghi số token đã dùng, không ghi nội dung CV). Mọi lỗi đều thành 503 ở
+tầng service như trước. Gói phục vụ khác `default` thì log cảnh báo. Thời gian chờ 60 giây ghi cứng trong code;
+`EXTRACT_TIMEOUT_MS` chỉ áp dụng cho bước đọc chữ từ file CV (mục 2), không áp dụng cho lần gọi LLM.
 
 ### 4.2 Gộp kết quả (`hybrid.parser.js: parseCV`)
 

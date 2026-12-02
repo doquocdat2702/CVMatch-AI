@@ -7,6 +7,8 @@
 //   node evaluation/run-eval.js --mode=nlp --cache-only --field-metrics --out=evaluation/results/t37c/nlp  (T37c)
 //   --field-metrics (T37c): chỉ ghi metrics.json, errors.json, run-info.json (P/R/F1 theo trường + phân loại lỗi), không
 //   ghi các file CSV / raw.json; không cho ghi vào evaluation/results/rule hay /hybrid (số liệu chính thức)
+//   O1: provider đọc từ LLM_PROVIDER trong backend/.env.test (google | openrouter, mặc định google); --allow-llm là
+//   tên mới của --allow-gemini (tên cũ vẫn nhận). Gọi thật qua OpenRouter cần OPENROUTER_API_KEY trong .env.test
 //   thêm --refresh-cache để bỏ qua cache và gọi Gemini lại (tốn hạn mức); --cache-only để chỉ đọc cache, trượt cache thì
 //   dừng chứ không gọi mạng
 //
@@ -40,7 +42,7 @@ function parseArgs(argv) {
   for (const arg of argv) {
     if (arg.startsWith('--mode=')) args.mode = arg.slice(7).trim().toLowerCase();
     else if (arg.startsWith('--out=')) args.out = arg.slice(6).trim();
-    else if (arg === '--allow-gemini') args.allowGemini = true;
+    else if (arg === '--allow-gemini' || arg === '--allow-llm') args.allowGemini = true;
     else if (arg === '--refresh-cache') args.refreshCache = true;
     else if (arg === '--cache-only') args.cacheOnly = true;
     else if (arg === '--field-metrics') args.fieldMetrics = true;
@@ -53,7 +55,7 @@ function parseArgs(argv) {
 
 const args = parseArgs(process.argv.slice(2));
 if (args.mode === 'hybrid' && !args.allowGemini) {
-  console.error('Chế độ hybrid gọi Gemini (tốn hạn mức). Thêm --allow-gemini nếu thật sự muốn chạy (T37).');
+  console.error('Chế độ hybrid gọi Gemini (tốn hạn mức / credit). Thêm --allow-llm (hoặc --allow-gemini) nếu thật sự muốn chạy (T37).');
   process.exit(1);
 }
 // Chế độ nlp (T37c) chỉ có trong bộ đo: kết quả Gemini KHÔNG gộp với rule. Bắt buộc --cache-only (đọc lại phản hồi đã lưu ở
@@ -85,8 +87,9 @@ if (dbName !== TEST_DB_NAME) {
 // NLP_MODE của hệ thống chỉ nhận rule | hybrid (env.js, CLAUDE.md 4.4); chế độ nlp của bộ đo chạy với hybrid
 process.env.NLP_MODE = args.mode === 'nlp' ? 'hybrid' : args.mode;
 if (args.mode === 'rule') {
-  // Bảo đảm không gọi Gemini dù code nào đó lỡ gọi
+  // Bảo đảm không gọi Gemini dù code nào đó lỡ gọi (cả gọi thẳng lẫn qua OpenRouter, O1)
   process.env.GEMINI_API_KEY = '';
+  process.env.OPENROUTER_API_KEY = '';
 }
 
 // ===== Lớp bọc fetch: chặn mạng (rule), cache lời gọi Gemini (hybrid, T37) =====
@@ -99,6 +102,10 @@ if (args.mode === 'rule') {
 // - Không có cache (hoặc --refresh-cache): gọi mạng thật, tối đa MAX_NETWORK_CALLS lần cả lượt chạy; gặp 429 thì dừng
 //   ngay, không thử lại, không gọi thêm lần nào. Chỉ lưu cache phản hồi 200 và 400 (400 là lỗi cố định, vd model không
 //   nhận schema); 429 / 5xx / 401 / 403 không lưu.
+// - O1: gọi qua OpenRouter (openrouter.ai) dùng khóa riêng = SHA-256 của { provider: 'openrouter', body, model, suy luận,
+//   phiên bản prompt }; model và mức suy luận lấy từ body. Khóa gọi thẳng Google GIỮ NGUYÊN công thức cũ (không có trường
+//   provider) để cache T37 vẫn đọc được; hai loại khóa không bao giờ trùng nhau. Không xóa cache cũ.
+//   Token: Google đọc usageMetadata, OpenRouter đọc usage (prompt_tokens, completion_tokens, reasoning_tokens, cost).
 // - File cache: khóa, thời điểm gọi, model, phiên bản prompt, mã CV / JD, mã HTTP, thời gian gọi, phản hồi THÔ. Không lưu
 //   API key (key chỉ nằm ở header của request, không bao giờ ghi ra file hay in ra màn hình).
 const crypto = require('crypto');
@@ -116,14 +123,28 @@ const network = {
   cacheMiss: null, // --cache-only mà trượt cache: mã CV / JD đang xử lý
   // Token do Gemini báo trong usageMetadata (cộng cả phản hồi đọc từ cache: là chi phí của lần gọi gốc)
   tokens: { prompt: 0, output: 0, thoughts: 0, total: 0 },
+  // O1: chi phí OpenRouter báo trong usage.cost (credit, USD); Google không báo
+  costUsd: 0,
 };
 function addUsage(text) {
   try {
-    const usage = JSON.parse(text).usageMetadata || {};
-    network.tokens.prompt += usage.promptTokenCount || 0;
-    network.tokens.output += usage.candidatesTokenCount || 0;
-    network.tokens.thoughts += usage.thoughtsTokenCount || 0;
-    network.tokens.total += usage.totalTokenCount || 0;
+    const payload = JSON.parse(text);
+    if (payload.usageMetadata) {
+      const usage = payload.usageMetadata;
+      network.tokens.prompt += usage.promptTokenCount || 0;
+      network.tokens.output += usage.candidatesTokenCount || 0;
+      network.tokens.thoughts += usage.thoughtsTokenCount || 0;
+      network.tokens.total += usage.totalTokenCount || 0;
+    } else if (payload.usage) {
+      // OpenRouter: completion_tokens đã gồm token suy luận; "output" giữ đúng nghĩa của Google (không gồm suy luận)
+      const usage = payload.usage;
+      const reasoning = (usage.completion_tokens_details && usage.completion_tokens_details.reasoning_tokens) || 0;
+      network.tokens.prompt += usage.prompt_tokens || 0;
+      network.tokens.output += Math.max((usage.completion_tokens || 0) - reasoning, 0);
+      network.tokens.thoughts += reasoning;
+      network.tokens.total += usage.total_tokens || 0;
+      network.costUsd += Number(usage.cost) || 0;
+    }
   } catch {
     // phản hồi không phải JSON (lỗi): không có token
   }
@@ -139,20 +160,47 @@ globalThis.fetch = async (url, init = {}) => {
     throw new Error('run-eval: chế độ rule không được gọi mạng');
   }
   const href = String(url);
-  if (!/generativelanguage\.googleapis\.com/.test(href)) {
+  const viaOpenRouter = /^https:\/\/openrouter\.ai\//.test(href);
+  if (!/generativelanguage\.googleapis\.com/.test(href) && !viaOpenRouter) {
     network.blocked += 1;
-    throw new Error(`run-eval: chỉ cho phép gọi Gemini, chặn ${new URL(href).host}`);
+    throw new Error(`run-eval: chỉ cho phép gọi Gemini (thẳng hoặc qua OpenRouter), chặn ${new URL(href).host}`);
   }
   const body = typeof init.body === 'string' ? init.body : '';
-  const model = (href.match(/models\/([^:/?]+)/) || [])[1] || 'unknown';
+  let model = 'unknown';
   let promptVersion = 'unknown';
-  try {
-    const parsedBody = JSON.parse(body);
-    promptVersion = sha256(JSON.stringify([parsedBody.systemInstruction || null, parsedBody.generationConfig || null])).slice(0, 12);
-  } catch {
-    promptVersion = 'unparsed';
+  let reasoning = null;
+  let key;
+  if (viaOpenRouter) {
+    // O1: phiên bản prompt = system prompt + khuôn JSON + cấu hình sinh (temperature, max_tokens, suy luận, gói, định tuyến)
+    try {
+      const parsedBody = JSON.parse(body);
+      model = parsedBody.model || 'unknown';
+      reasoning = parsedBody.reasoning || null;
+      const system = (parsedBody.messages || []).find((m) => m.role === 'system') || null;
+      const config = {
+        temperature: parsedBody.temperature,
+        max_tokens: parsedBody.max_tokens,
+        reasoning,
+        service_tier: parsedBody.service_tier,
+        provider: parsedBody.provider,
+      };
+      promptVersion = sha256(JSON.stringify([system, parsedBody.response_format || null, config])).slice(0, 12);
+    } catch {
+      promptVersion = 'unparsed';
+    }
+    key = sha256(JSON.stringify({ provider: 'openrouter', body, model, reasoning, promptVersion }));
+  } else {
+    model = (href.match(/models\/([^:/?]+)/) || [])[1] || 'unknown';
+    try {
+      const parsedBody = JSON.parse(body);
+      promptVersion = sha256(JSON.stringify([parsedBody.systemInstruction || null, parsedBody.generationConfig || null])).slice(0, 12);
+    } catch {
+      promptVersion = 'unparsed';
+    }
+    // Công thức khóa trước O1, giữ nguyên để đọc được cache T37 (provider google, suy luận mặc định của Google)
+    key = sha256(JSON.stringify({ body, model, promptVersion }));
   }
-  const key = sha256(JSON.stringify({ body, model, promptVersion }));
+  const provider = viaOpenRouter ? 'openrouter' : 'google';
   const cacheFile = path.join(CACHE_DIR, `${key}.json`);
 
   if (!args.refreshCache && fs.existsSync(cacheFile)) {
@@ -183,15 +231,16 @@ globalThis.fetch = async (url, init = {}) => {
   const durationMs = Date.now() - started;
   network.durationsMs.push(durationMs);
   network.statuses[res.status] = (network.statuses[res.status] || 0) + 1;
-  console.log(`[run-eval] Gọi Gemini thật lần ${network.calls} (${currentSubject}): HTTP ${res.status}, ${durationMs} ms`);
+  console.log(`[run-eval] Gọi Gemini thật lần ${network.calls} qua ${provider} (${currentSubject}): HTTP ${res.status}, ${durationMs} ms`);
   addUsage(text);
-  if (res.status === 429) {
+  // 402 (OpenRouter hết credit) dừng như 429: gọi tiếp cũng bị từ chối
+  if (res.status === 429 || res.status === 402) {
     network.quotaHit = true;
   } else if (res.status === 200 || res.status === 400) {
     fs.mkdirSync(CACHE_DIR, { recursive: true });
     fs.writeFileSync(
       cacheFile,
-      `${JSON.stringify({ key, subject: currentSubject, calledAt: new Date().toISOString(), model, promptVersion, httpStatus: res.status, durationMs, response: text }, null, 2)}\n`,
+      `${JSON.stringify({ key, subject: currentSubject, calledAt: new Date().toISOString(), provider, model, reasoning, promptVersion, httpStatus: res.status, durationMs, response: text }, null, 2)}\n`,
       'utf8',
     );
     network.cacheWrites += 1;
@@ -200,6 +249,16 @@ globalThis.fetch = async (url, init = {}) => {
 };
 
 const backend = (p) => require(path.join(BACKEND, 'src', p));
+// O1: provider / model / mức suy luận ghi vào run-info.json (chế độ rule không gọi LLM nên để null)
+const llmClient = backend('modules/ai/llm-client');
+function llmRunInfo() {
+  if (args.mode === 'rule') return { provider: null, model: null, reasoning: null };
+  return {
+    provider: (process.env.LLM_PROVIDER || 'google').trim().toLowerCase(),
+    model: llmClient.llmModel(),
+    reasoning: llmClient.llmReasoningLabel(),
+  };
+}
 const prisma = backend('config/prisma');
 const { extractText } = backend('modules/ai/text-extraction');
 const { parseCV, dedupeSkills } = backend('modules/ai/cv-parser/hybrid.parser');
@@ -1079,7 +1138,8 @@ function printModeComparison() {
         mode: args.mode,
         note,
         database: dbName,
-        model: args.mode !== 'rule' ? process.env.GEMINI_MODEL || 'gemini-3.5-flash' : null,
+        // O1: provider, model, mức suy luận theo llm-client (đọc LLM_PROVIDER của .env.test)
+        ...llmRunInfo(),
         cacheOnly: args.cacheOnly,
         ranAt: new Date().toISOString(),
         durationMs: Date.now() - started,
@@ -1174,7 +1234,8 @@ function printModeComparison() {
     `${JSON.stringify({
       mode: args.mode,
       database: dbName,
-      model: args.mode !== 'rule' ? process.env.GEMINI_MODEL || 'gemini-3.5-flash' : null,
+      // O1: provider, model, mức suy luận theo llm-client (đọc LLM_PROVIDER của .env.test)
+        ...llmRunInfo(),
       refreshCache: args.refreshCache,
       ranAt: new Date().toISOString(),
       durationMs,

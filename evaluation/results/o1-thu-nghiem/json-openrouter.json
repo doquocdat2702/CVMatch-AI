@@ -1,0 +1,34 @@
+{
+  "cv": "CV_01_Frontend_Fresher.pdf",
+  "httpStatus": 200,
+  "id": "gen-1796199865-OIget9xZflh9cUjDAJFA",
+  "model": "google/gemini-3.5-flash",
+  "provider": "Google",
+  "service_tier": "default",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 1629,
+    "completion_tokens": 1932,
+    "total_tokens": 3561,
+    "cost": 0.0198315,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0198315,
+      "upstream_inference_prompt_cost": 0.0024435,
+      "upstream_inference_completions_cost": 0.017388
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1521,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  },
+  "content": "{\"fullName\":\"Nguyễn Hoàng Minh\",\"headline\":\"Lập trình viên Frontend\",\"objective\":\"Sinh viên mới tốt nghiệp ngành Công nghệ thông tin, mong muốn làm việc ở vị trí Lập trình viên Frontend để áp dụng kiến thức về React và JavaScript vào sản phẩm thực tế. Trong hai năm tới, tôi đặt mục tiêu trở thành lập trình viên Frontend có thể đảm nhận độc lập một phân hệ.\",\"skills\":[{\"rawName\":\"JavaScript (ES6+)\",\"evidence\":\"JavaScript (ES6+)\"},{\"rawName\":\"React\",\"evidence\":\"React\"},{\"rawName\":\"HTML\",\"evidence\":\"HTML\"},{\"rawName\":\"CSS\",\"evidence\":\"CSS\"},{\"rawName\":\"Git\",\"evidence\":\"Git\"},{\"rawName\":\"REST API\",\"evidence\":\"REST API\"},{\"rawName\":\"Figma (cơ bản)\",\"evidence\":\"Figma (cơ bản)\"}],\"experiences\":[{\"position\":\"Thực tập sinh Frontend\",\"companyName\":\"Công ty TNHH Giải pháp Số Minh Khôi\",\"startDate\":\"2025-06\",\"endDate\":\"2025-12\",\"description\":\"Xây dựng giao diện trang quản trị nội bộ bằng React và CSS Module\\nKết nối giao diện với REST API do đội Backend cung cấp\\nSửa lỗi hiển thị trên trình duyệt di động, giảm số lỗi giao diện được báo xuống còn một nửa\",\"evidence\":\"Thực tập sinh Frontend 06/2025 - 12/2025\\nCông ty TNHH Giải pháp Số Minh Khôi\\nXây dựng giao diện trang quản trị nội bộ bằng React và CSS Module\\nKết nối giao diện với REST API do đội Backend cung cấp\\nSửa lỗi hiển thị trên trình duyệt di động, giảm số lỗi giao diện được báo xuống còn một nửa\"}],\"educations\":[{\"school\":\"Trường Đại học Khoa học Tự nhiên\",\"major\":\"Công nghệ thông tin\",\"degree\":\"Tốt nghiệp loại Khá\",\"startDate\":\"2021\",\"endDate\":\"2025\"}]}",
+  "error": null
+}

@@ -52,9 +52,12 @@ function Privacy() {
 
       <section className={styles.section}>
         <h2>3. Sử dụng AI để phân tích CV</h2>
+        {/* O1 (chủ dự án duyệt): câu theo điều kiện vì hằng ngày hệ thống chạy NLP_MODE=rule, không gửi CV đi đâu.
+            Câu đúng khi bật AI với LLM_PROVIDER=openrouter; đổi sang gọi thẳng Google thì phải sửa câu này */}
         <p>
-          Khi bạn phân tích CV, nội dung văn bản trích từ CV có thể được gửi tới dịch vụ AI Gemini của Google để đọc
-          kỹ năng, kinh nghiệm và học vấn. File CV gốc không được gửi đi.
+          Khi chức năng phân tích bằng AI được bật, nội dung văn bản trích từ CV được gửi tới mô hình Gemini thông qua
+          OpenRouter để đọc kỹ năng, kinh nghiệm và học vấn; tùy chọn cho phép dùng dữ liệu để huấn luyện đã được tắt. File
+          CV gốc không được gửi đi.
         </p>
         {/* CẦN CHỦ DỰ ÁN DUYỆT */}
         <p>Việc xử lý dữ liệu tại dịch vụ AI tuân theo điều khoản của nhà cung cấp dịch vụ.</p>

@@ -2,6 +2,8 @@
 // CHỈ thử lại lỗi tạm thời: mất mạng, quá thời gian chờ, HTTP 5xx.
 // KHÔNG thử lại: 429 (hết hạn mức), 401 / 403 (sai key, không có quyền), các mã 4xx khác,
 // và lỗi nội dung (JSON hỏng, bị chặn...) vì gọi lại cũng ra kết quả như cũ.
+// O1 (OpenRouter, llm-client): err.transient = true (HTTP 408 quá thời gian) -> thử lại; err.noRetry = true (lỗi nằm
+// trong phản hồi 200, hết giới hạn token, nội dung rỗng) -> không thử lại. Gọi thẳng Google không gắn hai cờ này.
 
 const MAX_RETRY = 2; // tối đa 2 lần thử lại, tổng cộng 3 lần gọi
 // Chờ giữa các lần thử để dịch vụ kịp hồi lại
@@ -15,6 +17,12 @@ function delay(ms) {
 function isTransientLlmError(err) {
   if (!err) {
     return false;
+  }
+  if (err.noRetry === true) {
+    return false;
+  }
+  if (err.transient === true) {
+    return true;
   }
   // Quá thời gian chờ (AbortController / AbortSignal.timeout)
   if (err.name === 'AbortError' || err.name === 'TimeoutError') {

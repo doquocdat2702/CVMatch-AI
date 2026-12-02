@@ -8,7 +8,8 @@
 //
 // classifyBatch gộp toàn bộ yêu cầu chưa quyết được vào MỘT lần gọi LLM;
 // lỗi tạm thời (mạng, timeout, 5xx) thì thử lại theo llm-retry, không thử lại 429 / 401 / 403;
-// thiếu GEMINI_API_KEY hoặc LLM vẫn lỗi thì throw lỗi 503, KHÔNG lùi về OPTIONAL.
+// thiếu key (GEMINI_API_KEY hoặc OPENROUTER_API_KEY theo LLM_PROVIDER, O1) hoặc LLM vẫn lỗi thì throw lỗi 503,
+// KHÔNG lùi về OPTIONAL.
 // classifyRequirement (phân loại lẻ một câu) vẫn lùi về OPTIONAL khi LLM lỗi.
 //
 // NLP_MODE=rule: KHÔNG gọi LLM; mục rule không quyết được -> PREFERRED
@@ -16,9 +17,11 @@
 
 const env = require('../../../config/env');
 const { callWithRetry } = require('../llm-retry');
+const { callLlm: callProvider, isLlmConfigured, llmKeyName, TIMEOUT_MS } = require('../llm-client');
 
-const API_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
-const TIMEOUT_MS = 60000;
+// Giới hạn token đầu ra (O1: 2000 -> 8000, bằng parse CV; token suy luận cũng tính vào đây, giới hạn cao không tốn
+// thêm tiền vì chỉ tính token thực dùng)
+const MAX_TOKENS = 8000;
 
 const REQUIREMENT_TYPES = ['REQUIRED', 'PREFERRED', 'OPTIONAL'];
 const DEFAULT_TYPE = 'OPTIONAL';
@@ -143,71 +146,18 @@ function pickType(text) {
   return words.length === 1 ? words[0] : null;
 }
 
-// Gọi Gemini một lần, có timeout. Lỗi thì throw, hàm gọi tự quyết lùi về OPTIONAL hay báo 503.
-async function callLlm(userPrompt, responseSchema) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-
-  const generationConfig = {
-    maxOutputTokens: 2000,
-    temperature: 0,
-  };
-
-  if (responseSchema) {
-    generationConfig.responseMimeType = 'application/json';
-    generationConfig.responseSchema = responseSchema;
-  }
-
-  // Mỗi lần thật sự gửi request tới Gemini đều ghi một dòng, để kiểm tra chế độ rule không gọi Gemini
-  console.log('[GEMINI] Gửi request phân loại yêu cầu JD');
-
-  try {
-    const response = await fetch(`${API_BASE_URL}/${env.GEMINI_MODEL}:generateContent`, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        // Đặt key ở header, không đưa vào URL
-        'x-goog-api-key': env.GEMINI_API_KEY,
-      },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-        generationConfig,
-      }),
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      const detail = await response.text().catch(() => '');
-      const err = new Error(`LLM trả về HTTP ${response.status}: ${detail.slice(0, 200)}`);
-      // Để llm-retry phân biệt lỗi tạm thời (5xx) với lỗi không thử lại (429, 401, 403...)
-      err.httpStatus = response.status;
-      throw err;
-    }
-
-    const payload = await response.json();
-
-    if (payload.promptFeedback && payload.promptFeedback.blockReason) {
-      throw new Error(`LLM từ chối xử lý: ${payload.promptFeedback.blockReason}`);
-    }
-
-    const candidate = Array.isArray(payload.candidates) ? payload.candidates[0] : null;
-    const parts = candidate && candidate.content ? candidate.content.parts : null;
-    const text = Array.isArray(parts)
-      ? parts
-          .filter((part) => typeof part.text === 'string' && !part.thought)
-          .map((part) => part.text)
-          .join('')
-      : '';
-
-    if (!text.trim()) {
-      throw new Error('LLM không trả về nội dung text');
-    }
-
-    return text;
-  } finally {
-    clearTimeout(timer);
-  }
+// Gọi LLM một lần (timeout và provider trong llm-client). Lỗi thì throw, hàm gọi tự quyết lùi về OPTIONAL hay báo 503.
+// responseSchema null: trả văn bản tự do (phân loại lẻ một câu)
+function callLlm(userPrompt, responseSchema) {
+  return callProvider({
+    label: 'phân loại yêu cầu JD',
+    systemPrompt: SYSTEM_PROMPT,
+    userPrompt,
+    schema: responseSchema,
+    schemaName: 'jd_classify',
+    maxTokens: MAX_TOKENS,
+    mimeFirst: false,
+  });
 }
 
 // ===== Hàm chính =====
@@ -228,8 +178,8 @@ async function classifyRequirement(rawText) {
     return RULE_MODE_TYPE;
   }
 
-  if (!env.GEMINI_API_KEY) {
-    console.warn('[JD] Thiếu GEMINI_API_KEY trong .env, mức độ yêu cầu mặc định OPTIONAL');
+  if (!isLlmConfigured()) {
+    console.warn(`[JD] Thiếu ${llmKeyName()} trong .env, mức độ yêu cầu mặc định OPTIONAL`);
     return DEFAULT_TYPE;
   }
 
@@ -289,7 +239,7 @@ function nlpUnavailableError() {
 // requirements nhận mảng string hoặc mảng { rawText, section } do extractRequirements trả về.
 // Toàn bộ mục rule không quyết được gộp vào MỘT lần gọi LLM.
 // Rule quyết được hết thì không gọi LLM. Chế độ hybrid còn mục phải hỏi LLM mà thiếu
-// GEMINI_API_KEY hoặc gọi LLM lỗi thì throw lỗi 503 (statusCode = 503).
+// key của LLM_PROVIDER hoặc gọi LLM lỗi thì throw lỗi 503 (statusCode = 503).
 async function classifyBatch(requirements) {
   if (!Array.isArray(requirements) || requirements.length === 0) {
     return { types: [], unresolvedCount: 0 };
@@ -331,8 +281,8 @@ async function classifyBatch(requirements) {
     return { types: results, unresolvedCount };
   }
 
-  if (!env.GEMINI_API_KEY) {
-    console.warn(`[JD] Thiếu GEMINI_API_KEY trong .env, ${pendingIndexes.length} yêu cầu chưa phân loại được`);
+  if (!isLlmConfigured()) {
+    console.warn(`[JD] Thiếu ${llmKeyName()} trong .env, ${pendingIndexes.length} yêu cầu chưa phân loại được`);
     throw nlpUnavailableError();
   }
 

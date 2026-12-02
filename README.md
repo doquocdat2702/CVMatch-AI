@@ -42,6 +42,15 @@ Hệ thống có hai chế độ phân tích:
 | `rule` | Bộ quy tắc và từ điển kỹ năng, không gọi AI |
 | `hybrid` | Kết hợp bộ quy tắc với Gemini API để đọc thêm kinh nghiệm, học vấn và phân loại yêu cầu |
 
+Ở chế độ `hybrid`, biến `LLM_PROVIDER` chọn cách gọi cùng model Gemini:
+
+| `LLM_PROVIDER` | Cách gọi | Biến cần có |
+|---|---|---|
+| `google` (mặc định) | Gọi thẳng Gemini API | `GEMINI_API_KEY`, `GEMINI_MODEL` |
+| `openrouter` | Gọi qua OpenRouter (trả trước bằng credit), chỉ gói thường, chỉ nhà cung cấp không lưu và không dùng dữ liệu để huấn luyện, suy luận mức `medium` | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` (mặc định `google/gemini-3.5-flash`) |
+
+Giá trị khác của `NLP_MODE` hoặc `LLM_PROVIDER` thì server không khởi động. Thiếu key của provider đang chọn thì phân tích CV / mô tả công việc ở chế độ `hybrid` trả 503. Khi khởi động, server ghi một dòng chế độ, provider, model và mức suy luận (không ghi key).
+
 ## Tính năng
 
 | Ứng viên | Nhà tuyển dụng | Quản trị viên |
@@ -59,7 +68,7 @@ Hệ thống có hai chế độ phân tích:
 
 - Node.js 20 trở lên
 - MySQL 8
-- Gemini API key (chỉ cần cho chế độ `hybrid`)
+- Gemini API key hoặc OpenRouter API key (chỉ cần cho chế độ `hybrid`, tùy `LLM_PROVIDER`)
 
 ### Cài đặt
 
@@ -92,7 +101,15 @@ npm install
 cp .env.example .env          # điền VITE_API_URL, VITE_APP_NAME...
 ```
 
-Mỗi biến đều có chú thích trong file `.env.example`.
+Mỗi biến đều có chú thích trong file `.env.example`. Các biến liên quan tới phân tích CV:
+
+| Biến (`backend/.env`) | Ý nghĩa |
+|---|---|
+| `NLP_MODE` | `rule` hoặc `hybrid` (mặc định `hybrid`) |
+| `LLM_PROVIDER` | `google` (mặc định) hoặc `openrouter`, chỉ dùng ở chế độ `hybrid` |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | Gọi thẳng Gemini API (`LLM_PROVIDER=google`); model mặc định `gemini-3.5-flash` |
+| `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | Gọi qua OpenRouter (`LLM_PROVIDER=openrouter`); model mặc định `google/gemini-3.5-flash` |
+| `EXTRACT_TIMEOUT_MS` | Thời gian tối đa đọc chữ từ một file CV (mặc định 15000 ms), quá thì CV chuyển trạng thái lỗi. Chỉ áp dụng cho bước đọc chữ; mỗi lần gọi Gemini có thời gian chờ cố định 60 giây trong code |
 
 ### Chạy
 

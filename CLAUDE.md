@@ -270,7 +270,27 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
 - **Gemini trả phí (Task F4, đã kiểm bằng fetch giả)**: 429 gọi 1 lần, không thử lại, CV / JD trả 503 câu "Phân tích
   bằng AI đang tạm gián đoạn...". Tên model đọc từ `GEMINI_MODEL` trong .env (không đặt thì `gemini-3.5-flash`, env.js).
   `.env.example` có ghi chú dùng key của project bật billing + giới hạn quota.
-- `EXTRACT_TIMEOUT_MS` (mặc định 15000).
+- **Gọi Gemini qua OpenRouter (O1, chủ dự án duyệt 02/12/2026)**: `LLM_PROVIDER=google|openrouter` (mặc định google = gọi
+  thẳng Gemini như trước; giá trị khác -> server không khởi động), `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` (mặc định
+  `google/gemini-3.5-flash`). Thiếu key của provider đang chọn -> hybrid 503 như thiếu GEMINI_API_KEY. Log khởi động một dòng
+  `LLM: provider=..., model=..., suy luận=...` (không ghi key). Code: `modules/ai/llm-client.js` (`callGoogle` /
+  `callOpenRouter` cùng đầu vào / đầu ra; nlp.parser, requirement.classifier không biết provider). Prompt giữ nguyên.
+  Cấu hình OpenRouter (hằng trong code, không đặt qua .env): `temperature: 0`, `max_tokens` 8000 (CV và JD; JD nâng từ 2000
+  ở CẢ hai provider; token suy luận tính vào đây), `reasoning: { effort: "medium" }` (gọi thẳng Google vẫn không đặt suy
+  luận), `service_tier: "default"` (chỉ gói thường), `provider: { require_parameters: true, data_collection: "deny" }`
+  (không dùng zdr), `response_format` json_schema `strict: true` đổi tự động từ khuôn Gemini (`toStrictJsonSchema`: kiểu
+  viết thường, `additionalProperties: false`, mọi trường trong required, trường không bắt buộc cho phép null);
+  `llm-output.check.js` vẫn chạy sau. Qua OpenRouter, 400 khuôn bị từ chối -> lỗi (503), KHÔNG gọi lại bỏ khuôn (nhánh
+  này chỉ còn khi gọi thẳng Google). Thử lại: mạng, quá 60 giây, 5xx, **408** (`err.transient`). Không thử lại: 400, 401,
+  402 (hết credit), 403, 429, lỗi trong phản hồi 200 (`error` ở gốc hoặc `choices[0].error`), `finish_reason "length"`,
+  nội dung rỗng (`err.noRetry`; log số token, không ghi nội dung CV). Gói phục vụ khác `default` -> log cảnh báo. Thời gian
+  chờ LLM 60 giây cố định trong code. Lần gọi thật đầu tiên mà bị 400 về khuôn hoặc 503 vì không còn nhà cung cấp:
+  DỪNG báo chủ dự án, không tự nới (`strict: false`, bỏ `data_collection`).
+  Bộ đo (`run-eval.js`): khóa cache OpenRouter = SHA-256 {provider, body, model, suy luận, phiên bản prompt}; khóa gọi thẳng
+  Google giữ công thức cũ (cache 23/11 vẫn đọc được 10/10); không xóa cache cũ; `run-info.json` ghi provider, model, suy
+  luận; `--allow-llm` = `--allow-gemini`; 402 dừng như 429. **/privacy chỉ đúng khi bật AI với OpenRouter** (câu theo điều
+  kiện "Khi chức năng phân tích bằng AI được bật..."); đổi sang gọi thẳng Google thì phải sửa câu đó.
+- `EXTRACT_TIMEOUT_MS` (mặc định 15000): CHỈ áp dụng bước đọc chữ từ file CV, không áp dụng lần gọi LLM (60 giây cố định).
 - Hạn mức Gemini miễn phí rất thấp: làm việc/test hằng ngày dùng `NLP_MODE=rule`; demo và đánh giá dùng hybrid.
 
 ### 4.5 Dashboard (ngoại lệ đã duyệt)
@@ -615,7 +635,9 @@ Bộ prompt đầy đủ theo từng task (T00–T38, G1–G6) nằm trong tài 
 - Lệnh (thư mục backend, 1 terminal, cổng 5001 phải trống):
   - `npm run test:smoke` — reset DB test + chạy toàn bộ kịch bản (tự bật server ở chế độ rule).
     Không reset (chạy trên dữ liệu hiện có, hậu tố riêng): `node --env-file=.env.test scripts/smoke-test.js`
-  - `npm run test:timeout`, `npm run test:nlp-fail`
+  - `npm run test:timeout`, `npm run test:nlp-fail` (O1: server test nạp `scripts/lib/fake-llm-fetch.js` qua NODE_OPTIONS, KHÔNG
+    gửi CV tới Google / OpenRouter; có giai đoạn OpenRouter key sai 401, hết credit 402, thiếu key)
+  - `node --env-file=.env.test scripts/test-o1-llm.js` — gọi LLM qua OpenRouter / Google bằng fetch giả (O1)
   - `node --env-file=.env.test scripts/test-real-mail.js <email>` — gửi mail thật, dán link khi được hỏi
 - Script tự dừng nếu DATABASE_URL không chứa `_test`.
 - **Lệnh reset DB do chủ dự án tự chạy**, AI không tự chạy lệnh xóa dữ liệu.
